@@ -723,7 +723,7 @@ item.classList.toggle("open");
   function init(){
     /* The existing JS may have inserted its old SVG headers; remove only those headers. */
     cleanOldRuntime();
-    makeAboutHero();
+    /* About hero banner intentionally omitted; keep the About page content. */
     Object.keys(REAL_HEADER_PHOTOS).forEach(setupHero);
   }
 
