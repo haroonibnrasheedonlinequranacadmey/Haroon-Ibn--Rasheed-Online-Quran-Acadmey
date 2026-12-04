@@ -45,8 +45,32 @@
 
   function setHeader(ctx){
     const name=String(ctx.teacher?.full_name || ctx.teacher?.name || ctx.user.user_metadata?.full_name || ctx.user.email || 'Teacher');
+    // Keep academy branding fixed in the logo/header; show the signed-in teacher only in the profile control.
+    document.querySelectorAll('.teacher-brand-name').forEach(x=>x.textContent='Haroon Ibn Rasheed');
+    document.querySelectorAll('.teacher-brand-sub').forEach(x=>x.textContent='Online Quran Academy');
     document.querySelectorAll('.teacher-profile-btn span').forEach(x=>x.textContent=name);
     const p=document.querySelector('.teacher-profile-btn'); if(p) p.setAttribute('title',name);
+    applyTeacherHeaderFooterFix();
+  }
+
+  function applyTeacherHeaderFooterFix(){
+    if(document.getElementById('teacher-academy-brand-footer-fix')) return;
+    const style=document.createElement('style');
+    style.id='teacher-academy-brand-footer-fix';
+    style.textContent=`
+      .teacher-brand-name{white-space:normal!important}
+      .teacher-final-footer{padding:22px 0 12px!important;margin-top:22px!important}
+      .teacher-final-footer .tf-grid{gap:22px!important}
+      .teacher-final-footer h3{margin:0 0 8px!important}
+      .teacher-final-footer p{margin:0 0 10px!important;line-height:1.45!important}
+      .teacher-final-footer li{margin:5px 0!important;line-height:1.35!important}
+      .teacher-final-footer .tf-copy{margin-top:16px!important;padding-top:10px!important}
+      @media(max-width:600px){
+        .teacher-final-footer{padding:18px 0 10px!important}
+        .teacher-final-footer .tf-grid{gap:14px!important}
+      }
+    `;
+    document.head.appendChild(style);
   }
 
   async function loadStudents(){
