@@ -105,11 +105,11 @@
       .hero{position:relative!important;overflow:hidden!important;background:#071a34!important;background-image:none!important;}
       .hero > .public-home-slideshow{position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;}
       .hero > .hero-content,.hero > .page-hero-content{position:relative!important;z-index:2!important;}
-      .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,17,35,.86),rgba(3,17,35,.48),rgba(3,17,35,.34));z-index:1;pointer-events:none;}
+      .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,34,58,.78),rgba(5,64,88,.50),rgba(7,57,74,.38));z-index:1;pointer-events:none;}
       .hero > *{position:relative;z-index:2;}
       .page-public-header{position:relative;min-height:330px;display:flex;align-items:center;overflow:hidden;color:#fff;background:#071a34;margin:0!important;}
       .page-public-header .ph-slides{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .65s ease;}
-      .page-public-header:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,17,35,.88),rgba(3,17,35,.54),rgba(3,17,35,.38));}
+      .page-public-header:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,34,58,.78),rgba(5,64,88,.50),rgba(7,57,74,.38));}
       .page-public-header .ph-inner{position:relative;z-index:2;width:min(1180px,92%);margin:auto;padding:70px 0 62px;}
       .page-public-header .ph-kicker{font-size:13px;letter-spacing:2px;font-weight:800;color:#f5c84b;margin-bottom:10px;}
       .page-public-header h1{margin:0 0 12px;font-size:clamp(34px,5vw,58px);line-height:1.08;color:#fff;}
@@ -201,7 +201,7 @@
     let bg=hero.querySelector('.public-home-slideshow');
     if (!bg) { bg=document.createElement('div'); bg.className='public-home-slideshow'; hero.prepend(bg); }
     hero.style.backgroundImage='none';
-    startBackgroundSlideshow(bg, slides.home, 6500);
+    startBackgroundSlideshow(bg, slides.home, 3000);
   }
 
   function makePageHero(page) {
@@ -305,7 +305,7 @@
           dot.classList.toggle('active', n === i);
         });
       }, 700);
-    }, 6500);
+    }, 3000);
   }
 
   function ensureAboutPage() {
