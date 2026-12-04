@@ -330,7 +330,7 @@
   function init() {
     injectStyles();
     updateBranding();
-    ensureAboutPage();
+    /* The dedicated about.html page already exists; do not inject a duplicate About section on Home. */
     ensureAboutNav();
     const file=(location.pathname.split('/').pop()||'index.html').toLowerCase().replace('.html','');
     const page=file==='index'?'home':(file==='faq'?'faq':file);
