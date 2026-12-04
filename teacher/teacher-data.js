@@ -46,7 +46,6 @@
   function setHeader(ctx){
     const name=String(ctx.teacher?.full_name || ctx.teacher?.name || ctx.user.user_metadata?.full_name || ctx.user.email || 'Teacher');
     document.querySelectorAll('.teacher-profile-btn span').forEach(x=>x.textContent=name);
-    document.querySelectorAll('.teacher-brand-name').forEach(x=>x.textContent=name);
     const p=document.querySelector('.teacher-profile-btn'); if(p) p.setAttribute('title',name);
   }
 
