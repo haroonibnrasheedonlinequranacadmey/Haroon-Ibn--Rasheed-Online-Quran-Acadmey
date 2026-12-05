@@ -741,7 +741,7 @@ item.classList.toggle("open");
     /* The About page is the only public page whose hero markup is missing. */
     if(!page){
       var file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-      page = file.replace(/\\.html?$/, '');
+      page = file.replace(/\.html?$/, '');
       if(!page || page === 'index') page = 'home';
       if(page === 'about'){
         makeAboutHero();
