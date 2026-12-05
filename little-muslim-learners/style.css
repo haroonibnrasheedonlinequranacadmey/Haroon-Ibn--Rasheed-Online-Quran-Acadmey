@@ -636,3 +636,39 @@ html[data-quran-theme="dark"] .ayah-card.playing .translation{color:#fff1d2!impo
 @media(max-width:340px){
  body>.tabs.menu-open{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* Menu v33: real icon elements above each menu label (not pseudo-elements). */
+@media(max-width:760px){
+ body>.tabs.menu-open .tab{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-height:92px!important;
+  padding:10px 5px!important;
+  text-align:center!important;
+  white-space:normal!important;
+ }
+ body>.tabs.menu-open .tab::before{content:none!important;display:none!important}
+ body>.tabs.menu-open .tab .menu-icon{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:40px!important;height:40px!important;min-width:40px!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,#eaf4ef,#dcebe4)!important;
+  color:#98712b!important;
+  font-size:25px!important;line-height:1!important;
+  visibility:visible!important;opacity:1!important;
+ }
+ body>.tabs.menu-open .tab .menu-label{
+  display:block!important;
+  width:100%!important;
+  color:inherit!important;
+  font-size:11px!important;font-weight:800!important;line-height:1.25!important;
+  text-align:center!important;visibility:visible!important;opacity:1!important;
+ }
+ body>.tabs.menu-open .tab.active .menu-icon{background:#ffffff20!important;color:#fff!important}
+}
