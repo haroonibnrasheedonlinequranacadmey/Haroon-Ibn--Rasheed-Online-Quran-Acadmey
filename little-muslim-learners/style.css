@@ -358,3 +358,184 @@ html[data-quran-theme="sepia"] .settings-panel .setting-card{background:#fff8e9;
  .quran-settings .settings-footer button{padding:9px 8px;font-size:11px}
  .quran-settings .settings-footer .settings-reset{margin-right:auto}
 }
+
+
+/* Complete reader contrast system: dark and automatic dark-mode surfaces */
+body{background:#101820!important;color:#edf3f8!important}
+.view{background:#101820!important;color:#edf3f8!important}
+.view h2{}
+.quran-hero{background:linear-gradient(135deg,#102b46,#173c59)!important;color:#f4f7fb!important}
+.quran-progress-box{background:#203548!important;color:#edf3f8!important}
+.quran-toolbar{background:#1c2935!important;color:#edf3f8!important;border-color:#40505d!important}
+.quran-search{background:#1c2935!important;color:#edf3f8!important;border-color:#40505d!important}
+.quran-toolbar label{}
+.quran-toolbar select{background:#142432!important;color:#f0f5fa!important;border-color:#526779!important}
+.quran-toolbar input{background:#142432!important;color:#f0f5fa!important;border-color:#526779!important}
+.quran-search input{background:#142432!important;color:#f0f5fa!important;border-color:#526779!important}
+.quran-search select{background:#142432!important;color:#f0f5fa!important;border-color:#526779!important}
+.surah-header{background:#1c2935!important;color:#edf3f8!important;border-color:#40505d!important}
+.surah-header h3{color:#f1f5f9!important}
+.surah-header p{color:#b6c4cf!important}
+.surah-number{background:#29465c!important;color:#e4f2ff!important}
+.opening-bismillah{}
+.ayah-card{background:#1c2935!important;color:#edf3f8!important;border-color:#40505d!important}
+.ayah-card.playing{background:#302d25!important;color:#fff4d8!important;border-color:#a98b4b!important}
+.ayah-top{color:#b6c4cf!important}
+.ayah-ref{color:#b6c4cf!important}
+.ayah-badges span{background:#29465c!important;color:#e4f2ff!important}
+.ayah-badges .sajda{background:#594827!important;color:#ffe6a3!important}
+.ayah-arabic{color:#fff1d2!important}
+.quran-ayah-end{color:#fff1d2!important}
+.translation{color:#e3ebf2!important}
+.translation small{color:#aebdca!important}
+.translation.muted{color:#e3ebf2!important}
+.ayah-actions button{background:#29465c!important;color:#f0f6fb!important;border-color:#526b7d!important}
+.practice-panel button{background:#29465c!important;color:#f0f6fb!important;border-color:#526b7d!important}
+.word-panel{background:#243746!important;color:#edf3f8!important;border-color:#435b6d!important}
+.tafsir-panel{background:#243746!important;color:#edf3f8!important;border-color:#435b6d!important}
+.practice-panel{background:#243746!important;color:#edf3f8!important;border-color:#435b6d!important}
+.word-grid span{background:#1d3040!important;color:#edf3f8!important;border-color:#40596d!important}
+.word-grid strong{color:#fff1d2!important}
+.word-grid small{color:#e3ebf2!important}
+.tafsir-panel b{}
+.tafsir-panel p{color:#e3ebf2!important}
+.tafsir-panel small{color:#aebdca!important}
+.quran-bottom button{background:#29465c!important;color:#f0f6fb!important;border-color:#526b7d!important}
+.search-head{background:#1c2935!important;color:#edf3f8!important;border-color:#40505d!important}
+.search-head h3{color:#f1f5f9!important}
+.search-result{background:#1c2935!important;color:#edf3f8!important;border-color:#40505d!important}
+.search-result p{color:#e3ebf2!important}
+.search-result a{color:#9ed2ff!important}
+.search-result button{background:#29465c!important;color:#f0f6fb!important;border-color:#526b7d!important}
+.surah-choice{background:#1d3040!important;color:#edf3f8!important;border-color:#40596d!important}
+.surah-choice b{}
+.surah-choice small{color:#b6c4cf!important}
+.surah-choice-num{background:#29465c!important;color:#e4f2ff!important}
+.quran-info-dialog{background:#101820!important;color:#edf3f8!important}
+.quran-info-dialog>div{background:#1c2935!important;color:#edf3f8!important;border-color:#40505d!important}
+.quran-settings{background:#101820!important;color:#edf3f8!important}
+.settings-head{background:#1b3448!important;color:#f0f6fb!important;border-color:#40596d!important}
+.settings-tabs{background:#172a39!important;border-color:#40596d!important}
+.settings-tab{background:#29465c!important;color:#f0f6fb!important;border-color:#526b7d!important}
+.settings-tab.active{background:#174d78!important;color:#fff!important;border-color:#438ac0!important}
+.settings-panel{background:#101820!important;color:#edf3f8!important}
+.setting-card{background:#1d3040!important;color:#edf3f8!important;border-color:#40596d!important}
+.setting-card select{background:#142432!important;color:#f0f5fa!important;border-color:#526779!important}
+.settings-panel select{background:#142432!important;color:#f0f5fa!important;border-color:#526779!important}
+.switch-row{color:#edf3f8!important;border-color:#40505d!important}
+.personal-note{background:#243746!important;color:#edf3f8!important;border-color:#435b6d!important}
+.settings-footer{background:#172a39!important;border-color:#40596d!important}
+.settings-footer button:not(.primary){background:#29465c!important;color:#f0f6fb!important;border-color:#526b7d!important}
+.font-preview{background:#243746!important;color:#edf3f8!important;border-color:#435b6d!important}
+.size-step button{background:#29465c!important;color:#f0f6fb!important;border-color:#526b7d!important}
+.quran-status{color:#c4d0da!important}
+.quran-status.ok{background:#183b32!important;color:#a8e5c7!important}
+.quran-status.warn{background:#493b1d!important;color:#ffe5a0!important}
+.quran-status.error{background:#48282b!important;color:#ffc7c7!important}
+.empty-state{color:#b6c4cf!important}
+.loading{color:#b6c4cf!important}
+.quran-credit{color:#b6c4cf!important}
+.quran-error{background:#48282b!important;color:#ffc7c7!important}
+html[data-quran-theme="dark"] .settings-head p,
+html[data-quran-theme="dark"] .settings-kicker,
+html[data-quran-theme="dark"] .setting-card small,
+html[data-quran-theme="dark"] .switch-row small,
+html[data-quran-theme="dark"] .personal-note p{color:#c4d0da!important}
+html[data-quran-theme="dark"] .settings-tab{color:#e5edf5!important}
+html[data-quran-theme="dark"] .settings-tab.active{color:#fff!important}
+html[data-quran-theme="dark"] .settings-footer .primary,
+html[data-quran-theme="dark"] .settings-footer button.primary{background:#176fb6!important;color:#fff!important}
+html[data-quran-theme="dark"] .quran-toolbar button,
+html[data-quran-theme="dark"] .quran-search button,
+html[data-quran-theme="dark"] .surah-tools button{background:#245778!important;color:#fff!important}
+html[data-quran-theme="dark"] .translation{border-color:#40505d!important}
+html[data-quran-theme="dark"] .ayah-card.playing .translation{color:#fff1d2!important}
+@media(prefers-color-scheme:dark){
+ html[data-quran-theme="auto"] body,
+ html[data-quran-theme="auto"] .view,
+ html[data-quran-theme="auto"] .quran-settings,
+ html[data-quran-theme="auto"] .quran-info-dialog,
+ html[data-quran-theme="auto"] .settings-panel{background:#101820!important;color:#edf3f8!important}
+ html[data-quran-theme="auto"] .view h2,
+ html[data-quran-theme="auto"] .quran-hero,
+ html[data-quran-theme="auto"] .quran-progress-box,
+ html[data-quran-theme="auto"] .quran-toolbar,
+ html[data-quran-theme="auto"] .quran-search,
+ html[data-quran-theme="auto"] .quran-toolbar label,
+ html[data-quran-theme="auto"] .quran-toolbar select,
+ html[data-quran-theme="auto"] .quran-toolbar input,
+ html[data-quran-theme="auto"] .quran-search input,
+ html[data-quran-theme="auto"] .quran-search select,
+ html[data-quran-theme="auto"] .surah-header,
+ html[data-quran-theme="auto"] .surah-header h3,
+ html[data-quran-theme="auto"] .surah-header p,
+ html[data-quran-theme="auto"] .surah-number,
+ html[data-quran-theme="auto"] .opening-bismillah,
+ html[data-quran-theme="auto"] .ayah-card,
+ html[data-quran-theme="auto"] .ayah-card.playing,
+ html[data-quran-theme="auto"] .ayah-top,
+ html[data-quran-theme="auto"] .ayah-ref,
+ html[data-quran-theme="auto"] .ayah-badges span,
+ html[data-quran-theme="auto"] .ayah-badges .sajda,
+ html[data-quran-theme="auto"] .ayah-arabic,
+ html[data-quran-theme="auto"] .quran-ayah-end,
+ html[data-quran-theme="auto"] .translation,
+ html[data-quran-theme="auto"] .translation small,
+ html[data-quran-theme="auto"] .translation.muted,
+ html[data-quran-theme="auto"] .ayah-actions button,
+ html[data-quran-theme="auto"] .practice-panel button,
+ html[data-quran-theme="auto"] .word-panel,
+ html[data-quran-theme="auto"] .tafsir-panel,
+ html[data-quran-theme="auto"] .practice-panel,
+ html[data-quran-theme="auto"] .word-grid span,
+ html[data-quran-theme="auto"] .word-grid strong,
+ html[data-quran-theme="auto"] .word-grid small,
+ html[data-quran-theme="auto"] .tafsir-panel b,
+ html[data-quran-theme="auto"] .tafsir-panel p,
+ html[data-quran-theme="auto"] .tafsir-panel small,
+ html[data-quran-theme="auto"] .quran-bottom button,
+ html[data-quran-theme="auto"] .search-head,
+ html[data-quran-theme="auto"] .search-head h3,
+ html[data-quran-theme="auto"] .search-result,
+ html[data-quran-theme="auto"] .search-result p,
+ html[data-quran-theme="auto"] .search-result a,
+ html[data-quran-theme="auto"] .search-result button,
+ html[data-quran-theme="auto"] .surah-choice,
+ html[data-quran-theme="auto"] .surah-choice b,
+ html[data-quran-theme="auto"] .surah-choice small,
+ html[data-quran-theme="auto"] .surah-choice-num,
+ html[data-quran-theme="auto"] .quran-info-dialog>div,
+ html[data-quran-theme="auto"] .settings-head,
+ html[data-quran-theme="auto"] .settings-tabs,
+ html[data-quran-theme="auto"] .settings-tab,
+ html[data-quran-theme="auto"] .settings-tab.active,
+ html[data-quran-theme="auto"] .setting-card,
+ html[data-quran-theme="auto"] .setting-card select,
+ html[data-quran-theme="auto"] .settings-panel select,
+ html[data-quran-theme="auto"] .switch-row,
+ html[data-quran-theme="auto"] .personal-note,
+ html[data-quran-theme="auto"] .settings-footer,
+ html[data-quran-theme="auto"] .settings-footer button:not(.primary),
+ html[data-quran-theme="auto"] .font-preview,
+ html[data-quran-theme="auto"] .size-step button,
+ html[data-quran-theme="auto"] .quran-status,
+ html[data-quran-theme="auto"] .quran-status.ok,
+ html[data-quran-theme="auto"] .quran-status.warn,
+ html[data-quran-theme="auto"] .quran-status.error,
+ html[data-quran-theme="auto"] .empty-state,
+ html[data-quran-theme="auto"] .loading,
+ html[data-quran-theme="auto"] .quran-credit,
+ html[data-quran-theme="auto"] .quran-error{background:#101820!important;color:#edf3f8!important}
+ html[data-quran-theme="auto"] .settings-head p,
+ html[data-quran-theme="auto"] .settings-kicker,
+ html[data-quran-theme="auto"] .setting-card small,
+ html[data-quran-theme="auto"] .switch-row small,
+ html[data-quran-theme="auto"] .personal-note p{color:#c4d0da!important}
+ html[data-quran-theme="auto"] .settings-tab{color:#e5edf5!important}
+ html[data-quran-theme="auto"] .settings-tab.active{color:#fff!important}
+ html[data-quran-theme="auto"] .settings-footer .primary{background:#176fb6!important;color:#fff!important}
+ html[data-quran-theme="auto"] .quran-toolbar button,
+ html[data-quran-theme="auto"] .quran-search button,
+ html[data-quran-theme="auto"] .surah-tools button{background:#245778!important;color:#fff!important}
+ html[data-quran-theme="auto"] .translation{border-color:#40505d!important}
+}
