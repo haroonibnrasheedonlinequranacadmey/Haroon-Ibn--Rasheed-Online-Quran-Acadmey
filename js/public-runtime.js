@@ -602,15 +602,16 @@ item.classList.toggle("open");
 
   /* Local academy photography only: no third-party image hosts or hotlink failures. Four slides per public page. */
   var REAL_HEADER_PHOTOS = {
-    home: ['images/new-hero-images/home-1.jpg','images/new-hero-images/home-2.jpg','images/new-hero-images/home-3.jpg','images/new-hero-images/home-4.jpg'],
-    about: ['images/new-hero-images/about-1.jpg','images/new-hero-images/about-2.jpg','images/new-hero-images/about-3.jpg','images/new-hero-images/about-4.jpg'],
-    courses: ['images/new-hero-images/courses-1.jpg','images/new-hero-images/courses-2.jpg','images/new-hero-images/courses-3.jpg','images/new-hero-images/courses-4.jpg'],
-    teachers: ['images/new-hero-images/teachers-1.jpg','images/new-hero-images/teachers-2.jpg','images/new-hero-images/teachers-3.jpg','images/new-hero-images/teachers-4.jpg'],
-    fees: ['images/new-hero-images/fees-1.jpg','images/new-hero-images/fees-2.jpg','images/new-hero-images/fees-3.jpg','images/new-hero-images/fees-4.jpg'],
-    contact: ['images/new-hero-images/contact-1.jpg','images/new-hero-images/contact-2.jpg','images/new-hero-images/contact-3.jpg','images/new-hero-images/contact-4.jpg'],
-    faq: ['images/new-hero-images/faq-1.jpg','images/new-hero-images/faq-2.jpg','images/new-hero-images/faq-3.jpg','images/new-hero-images/faq-4.jpg'],
-    blog: ['images/new-hero-images/blog-1.jpg','images/new-hero-images/blog-2.jpg','images/new-hero-images/blog-3.jpg','images/new-hero-images/blog-4.jpg'],
-    reviews: ['images/new-hero-images/reviews-1.jpg','images/new-hero-images/reviews-2.jpg','images/new-hero-images/reviews-3.jpg','images/new-hero-images/reviews-4.jpg']
+    home: ['images/home/home-1.jpg','images/home/home-2.jpg','images/home/home-3.jpg','images/home/home-4.jpg'],
+    about: ['images/about/about-1.jpg','images/about/about-2.jpg','images/about/about-3.jpg','images/about/about-4.jpg'],
+    courses: ['images/courses/courses-1.jpg','images/courses/courses-2.jpg','images/courses/courses-3.jpg','images/courses/courses-4.jpg'],
+    teachers: ['images/teachers/teachers-1.jpg','images/teachers/teachers-2.jpg','images/teachers/teachers-3.jpg','images/teachers/teachers-4.jpg'],
+    fees: ['images/fees/fees-1.jpg','images/fees/fees-2.jpg','images/fees/fees-3.jpg','images/fees/fees-4.jpg'],
+    contact: ['images/contact/contact-1.jpg','images/contact/contact-2.jpg','images/contact/contact-3.jpg','images/contact/contact-4.jpg'],
+    faq: ['images/faq/faq-1.jpg','images/faq/faq-2.jpg','images/faq/faq-3.jpg','images/faq/faq-4.jpg'],
+    blog: ['images/blog/blog-1.jpg','images/blog/blog-2.jpg','images/blog/blog-3.jpg','images/blog/blog-4.jpg'],
+    reviews: ['images/reviews/reviews-1.jpg','images/reviews/reviews-2.jpg','images/reviews/reviews-3.jpg','images/reviews/reviews-4.jpg']
+
   };
 
   var PAGE_TITLES = {
