@@ -233,7 +233,7 @@ function verseHTML(v){
  <div class="ayah-arabic" style="font-size:${settings.fontSize}px;font-family:${settings.arabicFont==='uthmani'?"Noto Naskh Arabic, KFGQPC KSA Regular, serif":settings.arabicFont==='indopak'?"Noto Nastaliq Urdu, serif":"KFGQPC KSA Regular, serif"}" dir="rtl" lang="ar"><span class="ayah-arabic-text">${v.text}</span><span class="quran-ayah-end" aria-label="آیت ${arabicIndicNumber(v.ayah)}">۝${arabicIndicNumber(v.ayah)}</span></div>
  ${readerMode==="translation"&&settings.showTranslations?`<div class="translations" style="font-size:${settings.translationSize}px">${trs||`<div class="translation muted">Translation is unavailable for this passage.</div>`}</div>`:""}
  <div class="ayah-actions">
-  <button data-action="play">▶ Listen</button>${readerMode==="wordbyword"?`<button data-action="word">🔤 Study words</button>`:""}${readerMode==="quran"?`<button data-action="practice">🎯 Practice</button>`:""}
+  <button data-action="play">▶ Listen</button>${readerMode==="wordbyword"?`<button data-action="word">🔤 Study words</button>`:""}
   <button data-action="bookmark">${isBookmarked(v.key)?"🔖 Saved":"🔖 Bookmark"}</button><button data-action="note">📝 Note</button><button data-action="copy">⧉ Copy</button><button data-action="share">↗ Share</button>
  </div><div class="ayah-extra" id="extra-${v.key.replace(":","-")}"></div></article>`;
 }
