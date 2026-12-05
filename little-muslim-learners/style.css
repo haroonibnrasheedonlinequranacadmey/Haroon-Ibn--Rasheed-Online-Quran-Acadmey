@@ -501,3 +501,10 @@ html[data-quran-theme="dark"] .ayah-card.playing .translation{color:#fff1d2!impo
 
 .hifz-add-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,1fr) auto;gap:10px;align-items:end}.hifz-add-controls label{display:grid;gap:6px}.hifz-add-controls input,.hifz-add-controls select{min-width:0;width:100%;padding:10px;border:1px solid var(--border,#dce3e8);border-radius:9px;background:var(--surface,#fff);color:inherit}@media(max-width:600px){.hifz-add-controls{grid-template-columns:1fr 1fr}.hifz-add-controls button{grid-column:1/-1}}
 .reader-arabic-only #memoryMeta{display:none!important}
+
+.hifz-page .hifz-add-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:end}
+.hifz-page .hifz-add-controls label,.hadith-section label{display:flex;flex-direction:column;gap:6px;min-width:0}
+.hifz-page input,.hifz-page select,.hadith-section input,.hadith-section select{max-width:100%;padding:10px;border:1px solid var(--border,#d8e0e5);border-radius:9px;background:var(--card,#fff);color:var(--text,inherit)}
+.hifz-plan-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hadith-section .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+@media(max-width:600px){.hifz-plan-row{align-items:stretch}}
