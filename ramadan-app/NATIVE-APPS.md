@@ -1,41 +1,31 @@
-# Ramadan Companion native app builds
+# Ramadan Companion — Android and Windows builds
 
-This folder is the standalone app source. It is kept separate from the Quran Academy backend.
+This app remains separate from the Quran Academy backend and uses only the dedicated Ramadan Companion Supabase project.
 
-## Targets
-- Android: Capacitor Android project and APK.
-- Windows: Electron NSIS installer.
-- macOS: Electron DMG/ZIP (unsigned free build).
-
-## Requirements
-- Node.js 20 or newer and npm.
-- Android Studio + Android SDK for Android builds.
-- Windows machine for Windows installer builds.
-- macOS + Xcode command line tools for macOS builds. A Windows machine cannot produce a properly tested/signable Mac app.
-- Internet access for npm dependencies and Android Gradle downloads.
-
-## First-time setup
-Run these commands from this directory:
-
-```bash
+## Windows desktop build
+Requirements: Windows 10/11 x64 and Node.js 20+.
+```powershell
+cd ramadan-app
 npm install
-npx cap add android
-npx cap sync android
-```
-
-Open Android Studio with `npm run android:open`. Build a debug APK in Android Studio, or run `npm run android:build` from a shell with the Android SDK configured.
-
-For Windows:
-```bash
 npm run desktop:win
 ```
+Installer output: `dist/`.
 
-For macOS (run on a Mac):
-```bash
-npm run desktop:mac
+## Android APK build
+Requirements: Windows 10/11 x64, Node.js 20+, Android Studio with Android SDK Platform API 35, Build-Tools and Platform-Tools, JDK 21, and JAVA_HOME/ANDROID_HOME configured.
+```powershell
+cd ramadan-app
+npm install
+npx cap add android
+npm run android:build
 ```
+Debug APK output: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## Important implementation status
-These are packaging foundations, not a claim that installable binaries have already been built or tested. Prayer reminders while the app is closed still need native scheduling and a complete timetable-to-notification integration. Remote push notifications and secure server-side delivery also need deployment/configuration. The existing browser reminder loop alone cannot guarantee alerts while the app is closed.
+For public release, configure a private signing keystore and build a signed release APK/AAB. Never commit keystore files or passwords.
 
-Do not put Supabase service-role keys or VAPID private keys in this app source. Only the public publishable key belongs in the client.
+## Still required before release
+The package projects are scaffolding, not completed or tested installers. The current reminder JavaScript uses a page-active timer and cannot guarantee prayer notifications after the app is closed. Native Android scheduling must be implemented and tested with notification permission, exact-alarm/battery restrictions, and daily prayer-time refresh. Push notifications require a deployed sender (such as a Supabase Edge Function) and protected server-side secrets.
+
+Configure Email provider, email confirmation/template, SMTP, and allowed redirect URLs in the separate Ramadan Companion Supabase project. Validate OTP and password reset on real devices.
+
+Keep only the Supabase publishable key in client configuration. Never put service-role keys, VAPID private keys or signing credentials in the app or GitHub. Test account flows, data isolation, prayer times in multiple cities/time zones, notifications in foreground/background/force-stop/reboot, Windows installer/uninstaller, and update delivery.
