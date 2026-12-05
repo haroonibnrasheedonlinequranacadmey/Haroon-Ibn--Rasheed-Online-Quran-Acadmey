@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const KEY='ramadan-companion-reminders-v1',q=s=>document.querySelector(s);
-const defaults={fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true,quran:true,suhoor:true,iftar:true,quranTime:'18:30',extraTime:'20:30',audioUrl:'',enabled:false};
+const defaults={fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true,quran:true,suhoor:true,iftar:true,quranTime:'18:30',extraTime:'20:30',extraLabel:'Personal activity',audioUrl:'',enabled:false};
 const read=()=>{try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(_){return {...defaults}}};
 const save=x=>localStorage.setItem(KEY,JSON.stringify(x));
 let loop=null,lastKey='';
@@ -10,23 +10,48 @@ function panel(){const root=q('#ramadanRoot');if(!root||q('#raReminders'))return
 <p class="ra-notice-help">Choose which reminders you want. Prayer reminders follow the selected city’s prayer timetable. Add an Adhan audio file URL if you have permission to use that recording. The browser can play audio only while the app is active and allowed by the device.</p>
 <div class="ra-notice-grid">
 <label><input type="checkbox" data-rem="fajr"> Fajr Adhan reminder</label><label><input type="checkbox" data-rem="dhuhr"> Dhuhr Adhan reminder</label><label><input type="checkbox" data-rem="asr"> Asr Adhan reminder</label><label><input type="checkbox" data-rem="maghrib"> Maghrib Adhan / Iftar</label><label><input type="checkbox" data-rem="isha"> Isha reminder</label><label><input type="checkbox" data-rem="suhoor"> Suhoor reminder (30 min before Fajr)</label><label><input type="checkbox" data-rem="iftar"> Iftar reminder (10 min before Maghrib)</label><label><input type="checkbox" data-rem="quran"> Daily Quran reminder</label>
-<label>Quran reminder time<input id="raQuranTime" type="time"></label><label>Extra personal reminder time<input id="raExtraTime" type="time"></label><label>Adhan audio URL (optional)<input id="raAudioUrl" type="url" placeholder="https://…/adhan.mp3"></label>
+<label>Quran reminder time<input id="raQuranTime" type="time"></label><label>Extra personal reminder time<input id="raExtraTime" type="time"></label><label>What should this reminder say?<input id="raExtraLabel" type="text" maxlength="60" placeholder="e.g. Family dua / study"></label><label>Adhan audio URL (optional)<input id="raAudioUrl" type="url" placeholder="https://…/adhan.mp3"></label>
 </div><div class="ra-notice-actions"><button id="raEnable">Allow notifications & enable reminders</button><button id="raTest">Test notification sound</button><button id="raSave">Save reminder settings</button></div><p class="ra-status" id="raReminderStatus">Reminders are off.</p>
 <p class="ra-notice-help">Important: scheduled reminders while the app is completely closed require a real Web Push sender/server and a saved push subscription. This app includes the service-worker notification receiver, but server delivery must be configured before background Adhan can be guaranteed. Android/iPhone battery controls and notification permissions also affect delivery.</p>
 </section>`);
 for(const [k,v] of Object.entries(d)){const el=q('[data-rem="'+k+'"]');if(el)el.checked=!!v}
-q('#raQuranTime').value=d.quranTime;q('#raExtraTime').value=d.extraTime;q('#raAudioUrl').value=d.audioUrl;
+q('#raQuranTime').value=d.quranTime;q('#raExtraTime').value=d.extraTime;q('#raExtraLabel').value=d.extraLabel||'Personal activity';q('#raAudioUrl').value=d.audioUrl;
 q('#raSave').onclick=()=>{const x=collect();save(x);q('#raReminderStatus').textContent='Your reminder preferences have been saved on this device.';if(x.enabled)start()};
 q('#raEnable').onclick=async()=>{if(!('Notification'in window)){q('#raReminderStatus').textContent='This browser does not support notifications.';return}let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();if(p!=='granted'){q('#raReminderStatus').textContent='Permission was not granted. Enable notifications in your phone/browser settings.';return}const x=collect();x.enabled=true;save(x);start();q('#raReminderStatus').textContent='Notifications allowed. Reminders will run while this app is active.'};
 q('#raTest').onclick=async()=>{try{if('Notification'in window&&Notification.permission==='granted'){if(navigator.serviceWorker?.controller)await navigator.serviceWorker.ready.then(r=>r.showNotification('Ramadan Companion test',{body:'Your notification permission is working.',icon:'../assets/hr-logo-round.png',vibrate:[200,100,200]}));else new Notification('Ramadan Companion test',{body:'Your notification permission is working.'})}await sound();q('#raReminderStatus').textContent='Test sent. Check your phone notification and sound settings.'}catch(e){q('#raReminderStatus').textContent='Could not play test: '+e.message}};
 }
-function collect(){const x=read();document.querySelectorAll('[data-rem]').forEach(e=>x[e.dataset.rem]=e.checked);x.quranTime=q('#raQuranTime').value||'18:30';x.extraTime=q('#raExtraTime').value||'20:30';x.audioUrl=q('#raAudioUrl').value.trim();return x}
+function collect(){const x=read();document.querySelectorAll('[data-rem]').forEach(e=>x[e.dataset.rem]=e.checked);x.quranTime=q('#raQuranTime').value||'18:30';x.extraTime=q('#raExtraTime').value||'20:30';x.extraLabel=q('#raExtraLabel').value.trim().slice(0,60)||'Personal activity';x.audioUrl=q('#raAudioUrl').value.trim();return x}
 async function sound(){const x=read();if(x.audioUrl){const a=new Audio(x.audioUrl);a.volume=.9;await a.play();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();[660,880,660].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*.28);o.stop(c.currentTime+i*.28+.18)});setTimeout(()=>c.close(),1300)}
 async function notify(title,body,withSound=false){try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.ready;await r.showNotification(title,{body,icon:'../assets/hr-logo-round.png',badge:'../assets/hr-logo-round.png',vibrate:[250,100,250]})}else new Notification(title,{body})}catch(_){}if(withSound)try{await sound()}catch(_){}}
-function start(){clearInterval(loop);if(Notification.permission!=='granted')return;loop=setInterval(async()=>{const x=read(),t=window.RamadanWorld?.getTimings?.(),clock=window.RamadanWorld?.getCityClock?.();if(!x.enabled||!t||!clock)return;const now=new Date(),keyDate=window.RamadanWorld?.getCityDate?.()||now.toISOString().slice(0,10),events=[['Fajr',t.Fajr,x.fajr,'Fajr Adhan'],['Dhuhr',t.Dhuhr,x.dhuhr,'Dhuhr Adhan'],['Asr',t.Asr,x.asr,'Asr Adhan'],['Maghrib',t.Maghrib,x.maghrib,'Maghrib Adhan / Iftar'],['Isha',t.Isha,x.isha,'Isha reminder']];for(const [n,v,on,title] of events){if(!on)continue;const at=String(v||'').slice(0,5);if(at===clock){const k=keyDate+'|'+n+'|'+clock;if(lastKey!==k){lastKey=k;await notify(title,'It is '+n+' time in your selected city.',true)}return}}
-const [h,m]=clock.split(':').map(Number),mins=h*60+m,fire=(name,enabled,offset,title,body)=>{const k=keyDate+'|'+name;if(enabled&&mins===offset&&lastKey!==k){lastKey=k;notify(title,body,false)}};
-const fajr=t.Fajr?.slice(0,5).split(':').map(Number),mag=t.Maghrib?.slice(0,5).split(':').map(Number);if(fajr)fire('suhoor',x.suhoor,fajr[0]*60+fajr[1]-30,'Suhoor reminder','Fajr is approaching in 30 minutes.');if(mag)fire('iftar',x.iftar,mag[0]*60+mag[1]-10,'Iftar reminder','Maghrib is approaching in 10 minutes.');if(x.quran&&clock===x.quranTime)fire('quran',true,mins,'Quran time','It is your planned Quran reading time.');if(clock===x.extraTime)fire('extra',true,mins,'Your personal reminder','It is time for the activity you planned.');
-},12000)}
+function start(){
+ clearInterval(loop);
+ if(Notification.permission!=='granted')return;
+ const firedKey=KEY+'-fired';
+ const wasSent=k=>{try{return (JSON.parse(localStorage.getItem(firedKey)||'[]')).includes(k)}catch(_){return false}};
+ const markSent=k=>{let a=[];try{a=JSON.parse(localStorage.getItem(firedKey)||'[]')}catch(_){}a.push(k);localStorage.setItem(firedKey,JSON.stringify(a.slice(-80)))};
+ const tick=async()=>{
+  const x=read(),t=window.RamadanWorld?.getTimings?.(),clock=window.RamadanWorld?.getCityClock?.();
+  if(!x.enabled||!t||!clock)return;
+  const date=window.RamadanWorld?.getCityDate?.()||new Date().toISOString().slice(0,10);
+  const [hh,mm]=clock.split(':').map(Number),minute=hh*60+mm;
+  const send=async(id,enabled,at,title,body,audio=false)=>{
+   if(!enabled||!Number.isFinite(at)||minute!==((at%1440)+1440)%1440)return;
+   const k=date+'|'+id;if(wasSent(k))return;markSent(k);await notify(title,body,audio);
+  };
+  const toMin=v=>{const a=String(v||'').slice(0,5).split(':').map(Number);return a.length===2&&a.every(Number.isFinite)?a[0]*60+a[1]:NaN};
+  for(const [n,key,title] of [['Fajr','fajr','Fajr Adhan'],['Dhuhr','dhuhr','Dhuhr Adhan'],['Asr','asr','Asr Adhan'],['Maghrib','maghrib','Maghrib Adhan / Iftar'],['Isha','isha','Isha reminder']]){
+   await send('prayer-'+n,x[key],toMin(t[n]),title,'It is '+n+' time in your selected city.',true);
+  }
+  await send('suhoor',x.suhoor,toMin(t.Fajr)-30,'Suhoor reminder','Fajr is approaching in 30 minutes.');
+  await send('iftar',x.iftar,toMin(t.Maghrib)-10,'Iftar reminder','Maghrib is approaching in 10 minutes.');
+  await send('quran',x.quran,toMin(x.quranTime),'Daily Quran reminder','It is your planned Quran reading time.');
+  await send('personal',true,toMin(x.extraTime),x.extraLabel||'Personal reminder','It is time for: '+(x.extraLabel||'your planned activity')+'.');
+ };
+ tick();
+ loop=setInterval(tick,5000);
+ document.removeEventListener('visibilitychange',tick);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+}
 function init(){panel();const d=read();if(d.enabled&&Notification.permission==='granted')start();const root=q('#ramadanRoot');if(root&&!root.dataset.reminderObserver){root.dataset.reminderObserver='1';new MutationObserver(()=>{if(q('.rw-app')&&!q('#raReminders'))panel()}).observe(root,{childList:true,subtree:true})}}
 window.RamadanAppReminders={init};
 })();
