@@ -3,7 +3,7 @@ const KEY='ramadan-companion-reminders-v1',q=s=>document.querySelector(s);
 const defaults={fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true,quran:true,suhoor:true,iftar:true,quranTime:'18:30',extraTime:'20:30',extraLabel:'Personal activity',audioUrl:'',enabled:false};
 const read=()=>{try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(_){return {...defaults}}};
 const save=x=>localStorage.setItem(KEY,JSON.stringify(x));
-let loop=null,lastKey='';
+let loop=null,visibilityHandler=null;
 function panel(){const root=q('#ramadanRoot');if(!root||q('#raReminders'))return;const d=read();root.insertAdjacentHTML('beforeend',`
 <section class="ra-notice-panel" id="raReminders">
 <h3>🔔 Personal reminders & Adhan settings</h3>
@@ -49,8 +49,9 @@ function start(){
  };
  tick();
  loop=setInterval(tick,5000);
- document.removeEventListener('visibilitychange',tick);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+ if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);
+ visibilityHandler=()=>{if(!document.hidden)tick()};
+ document.addEventListener('visibilitychange',visibilityHandler);
 }
 function init(){panel();const d=read();if(d.enabled&&Notification.permission==='granted')start();const root=q('#ramadanRoot');if(root&&!root.dataset.reminderObserver){root.dataset.reminderObserver='1';new MutationObserver(()=>{if(q('.rw-app')&&!q('#raReminders'))panel()}).observe(root,{childList:true,subtree:true})}}
 window.RamadanAppReminders={init};
