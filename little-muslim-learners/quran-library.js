@@ -86,7 +86,7 @@ function exportQuranBackup(){const payload={app:"Mishkat Al-Bayan Quran Reader",
 function importQuranBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(d.app!=="Mishkat Al-Bayan Quran Reader"||!Array.isArray(d.bookmarks)||typeof d.notes!=="object")throw new Error("invalid");saveBookmarks(d.bookmarks.filter(k=>BYKEY.has(k)));localStorage.setItem("lml-quran-notes-v1",JSON.stringify(d.notes));if(d.progress&&BYKEY.has(d.progress))localStorage.setItem("lml-quran-progress-v1",d.progress);if(d.daily)localStorage.setItem("lml-quran-daily-v1",JSON.stringify(d.daily));if(Array.isArray(d.memorized))localStorage.setItem("lml-quran-memorized-v1",JSON.stringify(d.memorized.filter(k=>BYKEY.has(k))));if(d.settings&&typeof d.settings==="object"){settings={...settings,...d.settings};saveSettings();applyTheme()}status("Backup restored on this device.","ok");renderNotes()}catch{status("This backup file is not valid for Mishkat Al-Bayan.","error")}};reader.readAsText(file);}
 function toggleBookmark(k){let b=bookmarks();b=b.includes(k)?b.filter(x=>x!==k):[...b,k];saveBookmarks(b);renderVerseActions(k)}
 function quranHTML(){return `<div id="quranLibrary" data-reader-mode="quran"></div>`}
-function setMode(mode){readerMode=mode==="tafsir"?"tafsir":"quran"; if(root?.isConnected)applyReaderMode()}
+function setMode(mode){readerMode=["tafsir","translation","wordbyword"].includes(mode)?mode:"quran";if(root?.isConnected){applyReaderMode();if(readerMode==="translation"){loadSelectedTranslations(currentSurah).then(renderVerses).catch(()=>{})}else{translations={};renderVerses()}}}
 
 async function mount(targetId="quranLibrary"){
  root=document.getElementById(targetId);if(!root)return;
@@ -99,7 +99,7 @@ async function mount(targetId="quranLibrary"){
 }
 function renderShell(){
  root.innerHTML=`<section class="quran-app">
-  <div class="quran-hero"><div class="quran-hero-copy"><span class="quran-eyebrow">MISHKAT AL-BAYAN · QURAN & ISLAMIC LEARNING</span><h2 id="readerHeading">Quran Reader</h2><p id="readerSubheading">A calm, focused space to read, listen, reflect and study the Qur'an.</p><div class="quran-mode-switch" role="tablist" aria-label="Quran study mode"><button type="button" id="modeQuran" role="tab">Quran Reading</button><button type="button" id="modeTafseer" role="tab">Tafseer Study</button></div></div><div class="quran-progress-box"><b id="qProgressText">Continue reading</b><span id="qProgressKey"></span><button id="continueBtn">Continue Reading</button></div></div>
+  <div class="quran-hero"><div class="quran-hero-copy"><span class="quran-eyebrow">MISHKAT AL-BAYAN · QURAN & ISLAMIC LEARNING</span><h2 id="readerHeading">Quran — Arabic Reading</h2><p id="readerSubheading">Arabic Quran text only. Translation, Tafseer and word-by-word study have their own sections.</p><div class="quran-mode-switch" role="tablist" aria-label="Quran study mode"><button type="button" id="modeQuran" role="tab">Arabic Quran</button><button type="button" id="modeTafseer" role="tab" hidden>Tafseer</button></div></div><div class="quran-progress-box"><b id="qProgressText">Continue reading</b><span id="qProgressKey"></span><button id="continueBtn">Continue Reading</button></div></div>
   <div class="quran-toolbar quran-navline">
    <button id="surahListToggle" type="button" aria-expanded="true">☷ Surah List</button>
    <label>Surah <select id="surahSelect">${LML_QURAN.surahs.map(s=>`<option value="${s.number}">${s.number}. ${esc(s.name)} — ${s.ayahs}</option>`).join("")}</select></label>
@@ -166,20 +166,21 @@ function bindShell(){
 }
 function applyReaderMode(){
  if(!root?.isConnected)return;
- const taf=readerMode==="tafsir";
- const one=s=>root.querySelector(s);
+ const taf=readerMode==="tafsir",one=s=>root.querySelector(s);
  root.classList.toggle("is-tafsir-mode",taf);
  const q=one("#modeQuran"),t=one("#modeTafseer");
- if(q){q.classList.toggle("active",!taf);q.setAttribute("aria-selected",String(!taf))}
+ if(q){q.classList.toggle("active",readerMode==="quran");q.setAttribute("aria-selected",String(readerMode==="quran"))}
  if(t){t.classList.toggle("active",taf);t.setAttribute("aria-selected",String(taf))}
  const heading=one("#readerHeading"),subheading=one("#readerSubheading");
- if(heading)heading.textContent=taf?"Tafseer Study":"Quran Reader";
- if(subheading)subheading.textContent=taf?"Explore the meaning of selected Ayat through the existing source-based Tafseer.":"A calm, focused space to read, listen, reflect and study the Qur'an.";
+ const titles={quran:"Quran — Arabic Reading",translation:"Quran Translation",wordbyword:"Quran Word by Word",tafsir:"Tafseer Study"};
+ const descriptions={quran:"Arabic Quran text only. Translation, Tafseer and word-by-word study have their own sections.",translation:"Read the original Arabic alongside your selected translation.",wordbyword:"Study individual Quran words and their meanings. Select an Ayah to load its word analysis.",tafsir:"Study the selected Ayah through the available source-based Tafseer."};
+ if(heading)heading.textContent=titles[readerMode]||titles.quran;
+ if(subheading)subheading.textContent=descriptions[readerMode]||descriptions.quran;
  const studio=one("#tafsirStudio"),list=one("#quranList"),head=one("#surahHead"),search=one(".quran-search");
- if(studio)studio.hidden=!taf;
- if(list)list.hidden=taf;
- if(head)head.hidden=taf;
- if(search)search.hidden=taf;
+ if(studio)studio.hidden=!taf;if(list)list.hidden=taf;if(head)head.hidden=taf;if(search)search.hidden=taf;
+ root.classList.toggle("reader-arabic-only",readerMode==="quran");
+ root.classList.toggle("reader-translation-mode",readerMode==="translation");
+ root.classList.toggle("reader-word-mode",readerMode==="wordbyword");
 }
 function status(t,type=""){let el=$("#quranStatus");if(el){el.textContent=t;el.className="quran-status "+type}}
 function setProgressUI(){let p=readProgress();$("#qProgressKey").textContent=p;$("#qProgressText").textContent=`Last position: ${p}`;const b=$("#qProgressText");if(b)b.title=`Today: ${dailyReadCount()} ayat read`; }
@@ -194,10 +195,10 @@ async function loadSurah(n,focusAyah=1){
  loadMeta(n).then(()=>renderMetaBits()).catch(()=>{});
  status(`${s.name} loaded — ${s.ayahs} ayat`,"ok");
  // Load optional translations in the background and refresh only after they arrive.
- loadSelectedTranslations(n).then(()=>{renderVerses();if(focusAyah)setTimeout(()=>scrollToKey(`${n}:${focusAyah}`,false),50)}).catch(()=>{});
+ if(readerMode==="translation")loadSelectedTranslations(n).then(()=>{renderVerses();if(focusAyah)setTimeout(()=>scrollToKey(`${n}:${focusAyah}`,false),50)}).catch(()=>{});
 }
 async function loadSelectedTranslations(n){
- if(!settings.showTranslations||!settings.selected.length)return;
+ if(readerMode!=="translation"||!settings.selected.length)return;
  const jobs=settings.selected.filter(k=>editions[k]).map(async k=>{
   try{
    let j;
@@ -228,9 +229,9 @@ function verseHTML(v){
  return `<article class="ayah-card ${isBookmarked(v.key)?"bookmarked":""}" id="ayah-${v.key.replace(":","-")}" data-key="${v.key}">
  <div class="ayah-top"><span class="ayah-ref">${v.key}</span><span class="ayah-badges" id="meta-${v.key.replace(":","-")}"></span></div>
  <div class="ayah-arabic" style="font-size:${settings.fontSize}px;font-family:${settings.arabicFont==='uthmani'?"Noto Naskh Arabic, KFGQPC KSA Regular, serif":settings.arabicFont==='indopak'?"Noto Nastaliq Urdu, serif":"KFGQPC KSA Regular, serif"}" dir="rtl" lang="ar"><span class="ayah-arabic-text">${v.text}</span><span class="quran-ayah-end" aria-label="آیت ${arabicIndicNumber(v.ayah)}">۝${arabicIndicNumber(v.ayah)}</span></div>
- ${settings.showTranslations?`<div class="translations" style="font-size:${settings.translationSize}px">${trs||`<div class="translation muted">Translation is unavailable for this passage.</div>`}</div>`:""}
+ ${readerMode==="translation"?`<div class="translations" style="font-size:${settings.translationSize}px">${trs||`<div class="translation muted">Translation is unavailable for this passage.</div>`}</div>`:""}
  <div class="ayah-actions">
-  <button data-action="play">▶ Listen</button>${settings.showWordByWord?`<button data-action="word">🔤 Word-by-word</button>`:""}${settings.showTafsir?`<button data-action="tafsir">📚 Tafseer</button>`:""}<button data-action="practice">🎯 Practice</button>
+  <button data-action="play">▶ Listen</button>${readerMode==="wordbyword"?`<button data-action="word">🔤 Study words</button>`:""}${readerMode==="quran"?`<button data-action="practice">🎯 Practice</button>`:""}
   <button data-action="bookmark">${isBookmarked(v.key)?"🔖 Saved":"🔖 Bookmark"}</button><button data-action="note">📝 Note</button><button data-action="copy">⧉ Copy</button><button data-action="share">↗ Share</button>
  </div><div class="ayah-extra" id="extra-${v.key.replace(":","-")}"></div></article>`;
 }
@@ -385,7 +386,7 @@ async function loadJuz(n){
   verses=subset; currentSurah=first.surah.number; translations={};
   // Fetch selected translations for each surah represented in this Juz.
   const surahs=[...new Set(subset.map(v=>v.surah))];
-  if(settings.showTranslations){
+  if(readerMode==="translation"){
    await Promise.all(surahs.map(async sn=>{
     await Promise.all(settings.selected.filter(k=>editions[k]).map(async k=>{
      try{
@@ -443,13 +444,13 @@ function renderMyProgress(){
  $("#quranList").innerHTML=`<div class="search-result"><h3>Today's Reading</h3><p><b>${daily}</b> unique ayat read today · Daily goal: <b>${goal}</b></p><div style="height:12px;background:#e6ece9;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#16877e;border-radius:99px"></div></div><p>${pct}% of today's goal completed</p></div><div class="search-result"><h3>Learning Summary</h3><p>Last read: <b>${esc(last)}</b></p><p>Bookmarked ayat: <b>${saved}</b></p><p>Memorized ayat: <b>${mem}</b></p><p>Daily reading count resets automatically each new day. Your progress is stored in this browser on this device.</p><button id="continueProgress">Continue Reading</button><button id="backupProgress">Export Backup</button><button id="restoreProgress">Import Backup</button><input id="backupFileProgress" type="file" accept="application/json" hidden></div>`;
  $("#continueProgress").onclick=()=>{const [sn,an]=last.split(":").map(Number);loadSurah(sn,an)};$("#backupProgress").onclick=exportQuranBackup;$("#restoreProgress").onclick=()=>$("#backupFileProgress").click();$("#backupFileProgress").onchange=importQuranBackup;
 }
-function openSettings(){
+function openSettings(mode=readerMode){
  const d=document.createElement("dialog");d.className="quran-settings";
  const translationOptions=Object.entries(editions).map(([k,e])=>`<option value="${k}" ${settings.language===k?"selected":""}>${esc(e.label)}</option>`).join("");
  const tafsirOptions=Object.entries(tafsirEditions).map(([k,e])=>`<option value="${k}" ${(settings.tafsirLanguage||"en")===k?"selected":""}>${esc(e.title)}</option>`).join("");
  const themes=[["light","Light","☀","Bright and clean"],["dark","Dark","☾","Low-light reading"],["sepia","Sepia","▤","Warm paper tone"],["auto","Auto","◐","Follow your device"]];
- d.innerHTML=`<form method="dialog" class="settings-form">
-  <div class="settings-head"><div><span class="settings-kicker">MISHKAT AL-BAYAN · PERSONAL PREFERENCES</span><h3>Settings</h3><p>Personalize your Quran reading experience. Your choices are saved on this device.</p></div><button type="button" class="settings-x" id="closeSettings" aria-label="Close settings">×</button></div>
+ d.dataset.settingsMode=mode;d.innerHTML=`<form method="dialog" class="settings-form">
+  <div class="settings-head"><div><span class="settings-kicker">MISHKAT AL-BAYAN · PERSONAL PREFERENCES</span><h3>${mode==="translation"?"Translation Settings":mode==="wordbyword"?"Word-by-Word Settings":mode==="tafsir"?"Tafseer Settings":"Quran Settings"}</h3><p>These preferences apply to this learning section. Your choices are saved on this device.</p></div><button type="button" class="settings-x" id="closeSettings" aria-label="Close settings">×</button></div>
   <div class="settings-layout">
    <nav class="settings-nav" aria-label="Settings categories">
     <button type="button" class="settings-tab active" data-panel="language"><span>文</span><span><b>Language</b><small>Translation & Tafseer</small></span></button>
@@ -508,6 +509,13 @@ function openSettings(){
  </form>`;
  document.body.appendChild(d);d.showModal();
  const tabs=d.querySelectorAll(".settings-tab"),panels=d.querySelectorAll(".settings-panel");
+  const allowed={quran:["reading","appearance","audio","preferences"],translation:["language","display","appearance"],wordbyword:["language","reading","appearance"],tafsir:["language","appearance"]}[mode]||["reading","appearance","audio","preferences"];
+  tabs.forEach(t=>{t.hidden=!allowed.includes(t.dataset.panel)});
+  panels.forEach(p=>{const show=allowed.includes(p.dataset.panel);p.hidden=!show;p.classList.toggle("active",show&&p.dataset.panel===allowed[0])});
+  if(mode==="translation"||mode==="wordbyword"){const x=d.querySelector("#readerTafsirLanguage")?.closest(".setting-card");if(x)x.hidden=true;}
+  if(mode==="translation"){["#showTafsir","#showWord"].forEach(sel=>{const x=d.querySelector(sel)?.closest(".switch-row");if(x)x.hidden=true;});}
+  if(mode==="wordbyword"){["#showTrans","#showTafsir"].forEach(sel=>{const x=d.querySelector(sel)?.closest(".switch-row");if(x)x.hidden=true;});}
+  if(mode==="tafsir"){const x=d.querySelector("#primaryTranslation")?.closest(".setting-card");if(x)x.hidden=true;["#showTrans","#showTafsir","#showWord"].forEach(sel=>{const y=d.querySelector(sel)?.closest(".switch-row");if(y)y.hidden=true;});}
  tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.classList.toggle("active",x===t));panels.forEach(x=>x.classList.toggle("active",x.dataset.panel===t.dataset.panel))});
  d.querySelector("#closeSettings").onclick=()=>d.close();d.querySelector("#cancelQSettings").onclick=()=>d.close();
  let f=+settings.fontSize;const out=d.querySelector("#arabicOut");
