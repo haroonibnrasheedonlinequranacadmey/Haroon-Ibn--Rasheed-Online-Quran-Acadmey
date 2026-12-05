@@ -1809,5 +1809,4 @@ header .logo img {
 
 /* Keep the complete 16:9 hero photo visible; use a softly blurred fill behind letterbox space. */
 .page-hero-slide{background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;overflow:hidden!important}
-.page-hero-slide::before{content:"";position:absolute;inset:-14px;background-image:inherit;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(12px);opacity:.48;z-index:-1}
 .page-hero{background:#071a34!important}
