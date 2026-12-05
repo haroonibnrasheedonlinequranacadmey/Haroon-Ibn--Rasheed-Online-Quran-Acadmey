@@ -255,3 +255,11 @@ body.tafseer-video-open{overflow:hidden}
 html[data-quran-theme="dark"] body{background:#101820;color:#e6edf3}html[data-quran-theme="dark"] .quran-toolbar,html[data-quran-theme="dark"] .quran-search,html[data-quran-theme="dark"] .ayah-card,html[data-quran-theme="dark"] .card{background:#1c2935!important;color:#e6edf3!important;border-color:#40505d!important}html[data-quran-theme="dark"] .ayah-arabic,html[data-quran-theme="dark"] .translation{color:#f0e8d5!important}html[data-quran-theme="dark"] .quran-settings{background:#1c2935;color:#e6edf3}html[data-quran-theme="dark"] .settings-panel{color:#e6edf3}
 html[data-quran-theme="sepia"] body{background:#f1e6ce;color:#493a28}html[data-quran-theme="sepia"] .quran-toolbar,html[data-quran-theme="sepia"] .quran-search,html[data-quran-theme="sepia"] .ayah-card,html[data-quran-theme="sepia"] .card{background:#fbf3e2!important;color:#493a28!important;border-color:#d8c5a5!important}
 @media(prefers-color-scheme:dark){html[data-quran-theme="auto"] body{background:#101820;color:#e6edf3}html[data-quran-theme="auto"] .quran-toolbar,html[data-quran-theme="auto"] .quran-search,html[data-quran-theme="auto"] .ayah-card{background:#1c2935!important;color:#e6edf3!important}}
+
+/* Header layout: academy identity on the left, Menu and Settings on the right. */
+.top .brand{order:0!important;margin-left:0!important;margin-right:0!important;justify-content:flex-start!important;text-align:left!important;flex:0 1 auto}
+.top .header-controls{order:1!important;margin-left:auto!important;margin-right:0!important;flex:0 0 auto}
+@media(max-width:760px){
+ .top .brand{order:0!important;margin-left:0!important;margin-right:auto!important;max-width:72%;text-align:left!important;justify-content:flex-start!important}
+ .top .header-controls{order:1!important;margin-left:auto!important;margin-right:0!important;gap:6px}
+}
