@@ -15,8 +15,34 @@ const editions={
  id:{id:"id.indonesian",label:"Bahasa Indonesia",dir:"ltr"},
  tr:{id:"tr.diyanet",label:"Türkçe — Diyanet",dir:"ltr"},
  de:{id:"de.bubenheim",label:"Deutsch — Bubenheim & Elyas",dir:"ltr"},
- es:{id:"es.cortes",label:"Español — Julio Cortés",dir:"ltr"}
+ es:{id:"es.cortes",label:"Español — Julio Cortés",dir:"ltr"},
+ fa:{id:"fa.makarem",label:"فارسی — مکارم شیرازی",dir:"rtl"},
+ ru:{id:"ru.kuliev",label:"Русский — Кулиев",dir:"ltr"},
+ ta:{id:"ta.tamil",label:"தமிழ் — Tamil",dir:"ltr"},
+ th:{id:"th.thai",label:"ไทย — Thai",dir:"ltr"},
+ zh:{id:"zh.jian",label:"中文 — 简体中文",dir:"ltr"},
+ ml:{id:"ml.abdulhameed",label:"മലയാളം — Malayalam",dir:"ltr"},
+ sq:{id:"sq.nahi",label:"Shqip — Albanian",dir:"ltr"}
 };
+
+const tafsirEditions={
+ en:{slug:"en-tafisr-ibn-kathir",title:"Tafsir Ibn Kathir — English",source:"Tafsir API / Quran.com",dir:"ltr"},
+ ur:{slug:"ur-tafseer-ibn-e-kaseer",title:"Tafsir Ibn Kathir — اردو",source:"Tafsir API / Quran.com",dir:"rtl"},
+ ar:{slug:"ar-tafsir-al-mukhtasar",title:"التفسير المختصر",source:"Tafsir API / Quranic Universal Library",dir:"rtl"},
+ bn:{slug:"bengali-mokhtasar",title:"বাংলা — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ fr:{slug:"french-mokhtasar",title:"Français — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ id:{slug:"indonesian-mokhtasar",title:"Bahasa Indonesia — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ ru:{slug:"russian-mokhtasar",title:"Русский — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ tr:{slug:"turkish-mokhtasar",title:"Türkçe — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ fa:{slug:"persian-mokhtasar",title:"فارسی — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"rtl"},
+ zh:{slug:"chinese-mokhtasar",title:"中文 — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ ja:{slug:"japanese-mokhtasar",title:"日本語 — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ ml:{slug:"malayalam-mokhtasar",title:"മലയാളം — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ ps:{slug:"pashto-mokhtasar",title:"پښتو — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"rtl"},
+ ta:{slug:"tamil-mokhtasar",title:"தமிழ் — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"},
+ th:{slug:"thai-mokhtasar",title:"ไทย — Al-Mukhtasar",source:"Tafsir API / Quranic Universal Library",dir:"ltr"}
+};
+
 let root, currentSurah=1, verses=[], translations={}, metaCache={}, juzCache={}, audio=null, readerMode="quran";
 let settings=loadSettings();
 let audioQueue=[], queueIndex=0, repeatMode="none", repeatFrom=null, repeatTo=null, autoScroll=true, practiceMode=false;
