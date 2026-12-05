@@ -526,7 +526,7 @@ function openSettings(){
   autoScroll=settings.autoScroll;saveSettings();applyTheme();d.close();loadSurah(currentSurah,1);
  };
 }
-function applyTheme(){const t=settings.theme||'auto';document.documentElement.dataset.quranTheme=t;}
+function applyTheme(){const t=settings.theme||"auto";const root=document.documentElement;root.dataset.quranTheme=t==="auto"?(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;root.dataset.quranThemePreference=t;}
 applyTheme();
 
 window.QuranLibrary={mount,mountAudioBridge:()=>mount("quranAudioLibrary"),quranHTML,setMode,openSettings,applyTheme,openVerse:async k=>{const [sn,an]=k.split(":").map(Number);await loadSurah(sn,an);setTimeout(()=>scrollToKey(k),100)},continueReading:async()=>{const [sn,an]=readProgress().split(":").map(Number);await loadSurah(sn,an);setTimeout(()=>scrollToKey(readProgress()),100)},playJuz:async n=>{await loadJuz(n);const b=document.getElementById("playJuz");if(b)b.click();},validate:()=>({surahs:LML_QURAN.surahs.length,ayahs:QVERSES.length,ok:LML_QURAN.surahs.length===114&&QVERSES.length===6236})};
