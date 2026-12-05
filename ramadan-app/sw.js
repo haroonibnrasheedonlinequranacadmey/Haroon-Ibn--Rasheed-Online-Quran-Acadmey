@@ -1,5 +1,5 @@
 const CACHE='ramadan-companion-v1';
-const CORE=['./','./index.html','./app.css','./reminders.js','./manifest.webmanifest','../little-muslim-learners/ramadan-world.js','../little-muslim-learners/ramadan-world-plus.js','../little-muslim-learners/ramadan-world.css','../assets/hr-logo-round.png'];
+const CORE=['./','./index.html','./app.css','./reminders.js','./manifest.webmanifest','./ramadan-world.js','./ramadan-world-plus.js','./ramadan-world.css','./ramadan-icon.svg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.all(CORE.map(async p=>{try{const r=await fetch(p,{cache:'reload'});if(r.ok)await c.put(p,r)}catch(_){}}));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('ramadan-companion-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin!==location.origin)return;e.respondWith((async()=>{try{const r=await fetch(e.request);if(r.ok)(await caches.open(CACHE)).put(e.request,r.clone());return r}catch(_){return(await caches.match(e.request,{ignoreSearch:true}))||Response.error()}})())});
