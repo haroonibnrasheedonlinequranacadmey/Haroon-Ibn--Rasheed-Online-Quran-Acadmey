@@ -539,3 +539,6 @@ html[data-quran-theme="dark"] .ayah-card.playing .translation{color:#fff1d2!impo
  html[data-quran-theme="auto"] .surah-tools button{background:#245778!important;color:#fff!important}
  html[data-quran-theme="auto"] .translation{border-color:#40505d!important}
 }
+
+/* Quran notes backup and import controls */
+.backup-import{display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;cursor:pointer;font-weight:700}.backup-import input{max-width:190px}
