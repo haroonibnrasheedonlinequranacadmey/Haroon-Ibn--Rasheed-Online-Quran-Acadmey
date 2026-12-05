@@ -5,27 +5,22 @@
 <meta name="theme-color" content="#102b46"><meta name="description" content="A dedicated worldwide Ramadan companion with local prayer times, Suhoor, Iftar, worship plans and reminders.">
 <title>Ramadan Companion</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./ramadan-icon.svg">
-<link rel="stylesheet" href="./ramadan-world.css">
-<link rel="stylesheet" href="./app.css">
-</head>
-<body>
-<header class="ra-header"><a href="./index.html" class="ra-brand">🌙 <span>Ramadan Companion<small>Worldwide Ramadan app</small></span></a><button id="raInstall" hidden>Install Ramadan App</button></header>
-<main id="ramadanRoot"><div class="ra-loading">Loading your Ramadan companion…</div></main>
-<footer class="ra-footer">A dedicated Ramadan app · Prayer times should be confirmed with your local mosque.</footer>
+<link rel="stylesheet" href="./ramadan-world.css"><link rel="stylesheet" href="./app.css">
+</head><body>
+<header class="ra-header"><a href="./index.html" class="ra-brand">🌙 <span>Ramadan Companion<small>Worldwide Ramadan app</small></span></a><button id="raInstall" hidden>Install app</button></header>
+<main id="ramadanRoot"><div class="ra-loading">Loading Ramadan Companion…</div></main>
+<footer class="ra-footer">Ramadan Companion · Prayer times should be confirmed with your local mosque.</footer>
 <script>window.RAMADAN_STORAGE_PREFIX="ramadan-companion:";</script>
-<script src="./ramadan-world.js"></script>
-<script src="./ramadan-world-plus.js"></script>
-<script src="./reminders.js"></script>
+<script src="./supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./ramadan-world.js"></script><script src="./ramadan-world-plus.js"></script><script src="./reminders.js"></script><script src="./account.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded',()=>{
- const root=document.getElementById('ramadanRoot');
- root.innerHTML=window.RamadanWorld.html();
- window.RamadanWorld.mount();
- window.RamadanAppReminders?.init();
- if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Ramadan app offline setup:',e));
- let installPrompt=null;const btn=document.getElementById('raInstall');
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;btn.hidden=false});
- btn.addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;btn.hidden=true});
-});
-</script>
-</body></html>
+(()=>{const btn=document.getElementById('raInstall');let promptEvent=null;
+const installed=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true||document.referrer.startsWith('android-app://');
+function refresh(){btn.hidden=installed()||!promptEvent}
+refresh();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;refresh()});
+window.addEventListener('appinstalled',()=>{promptEvent=null;btn.hidden=true});
+btn.addEventListener('click',async()=>{if(!promptEvent)return;promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice.outcome==='accepted'){promptEvent=null;btn.hidden=true}});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Service worker:',e)));
+})();
+</script></body></html>
