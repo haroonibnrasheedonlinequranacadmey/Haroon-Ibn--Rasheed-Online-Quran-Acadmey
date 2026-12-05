@@ -49,7 +49,8 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "artifactName": "Ramadan-Companion-Windows-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
