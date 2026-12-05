@@ -17,10 +17,10 @@
 <script>
 (()=>{const btn=document.getElementById('raInstall');let promptEvent=null;
 const installed=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true||document.referrer.startsWith('android-app://');
-function refresh(){btn.hidden=installed()||!promptEvent}
+function refresh(){btn.hidden=installed();btn.textContent=promptEvent?'Install app':'How to install';}
 refresh();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;refresh()});
 window.addEventListener('appinstalled',()=>{promptEvent=null;btn.hidden=true});
-btn.addEventListener('click',async()=>{if(!promptEvent)return;promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice.outcome==='accepted'){promptEvent=null;btn.hidden=true}});
+btn.addEventListener('click',async()=>{if(installed()){btn.hidden=true;return}if(!promptEvent){alert('To install Ramadan Companion: Android/Chrome: open the browser menu and choose Install app or Add to Home screen. Windows/Chrome or Edge: select the install icon in the address bar or use Menu > Install this site as an app. iPhone/iPad: in Safari tap Share, then Add to Home Screen.');return}promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice.outcome==='accepted'){promptEvent=null;btn.hidden=true}});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Service worker:',e)));
 })();
 </script></body></html>
