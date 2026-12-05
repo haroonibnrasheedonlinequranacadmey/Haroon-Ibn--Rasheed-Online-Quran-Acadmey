@@ -52,7 +52,8 @@ function loadSettings(){
  const d={fontSize:30,translationSize:18,tafsirSize:16,arabicFont:"uthmani",arabicLines:2,translationLayout:"line",showTranslations:true,showTafsir:false,showWordByWord:false,autoScroll:true,autoPlayNext:true,layout:"cards",language:"en",tafsirLanguage:"en",selected:["en"],theme:"auto",audioSpeed:1};
  try{return {...d,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch{return d}
 }
-function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}
+function loadModeSettings(mode){try{return JSON.parse(localStorage.getItem("mishkat-reader-settings-"+mode)||"{}")}catch{return {}}}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));localStorage.setItem("mishkat-reader-settings-"+readerMode,JSON.stringify(settings));}
 function allVerses(){let out=[],g=0,p=0;for(const s of LML_QURAN.surahs){for(let a=1;a<=s.ayahs;a++){let text=LML_QURAN.texts[p++];
  if(a===1 && s.number!==1 && s.number!==9){text=text.replace(/^بِسْمِ\s+ٱللَّهِ\s+ٱلرَّحْمَـٰنِ\s+ٱلرَّحِيمِ\s*/u,"").replace(/^بِسْمِ\s+اللَّهِ\s+الرَّحْمَٰنِ\s+الرَّحِيمِ\s*/u,"")}
  out.push({key:`${s.number}:${a}`,surah:s.number,ayah:a,global:g,text});g++}}return out}
@@ -86,7 +87,7 @@ function exportQuranBackup(){const payload={app:"Mishkat Al-Bayan Quran Reader",
 function importQuranBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(d.app!=="Mishkat Al-Bayan Quran Reader"||!Array.isArray(d.bookmarks)||typeof d.notes!=="object")throw new Error("invalid");saveBookmarks(d.bookmarks.filter(k=>BYKEY.has(k)));localStorage.setItem("lml-quran-notes-v1",JSON.stringify(d.notes));if(d.progress&&BYKEY.has(d.progress))localStorage.setItem("lml-quran-progress-v1",d.progress);if(d.daily)localStorage.setItem("lml-quran-daily-v1",JSON.stringify(d.daily));if(Array.isArray(d.memorized))localStorage.setItem("lml-quran-memorized-v1",JSON.stringify(d.memorized.filter(k=>BYKEY.has(k))));if(d.settings&&typeof d.settings==="object"){settings={...settings,...d.settings};saveSettings();applyTheme()}status("Backup restored on this device.","ok");renderNotes()}catch{status("This backup file is not valid for Mishkat Al-Bayan.","error")}};reader.readAsText(file);}
 function toggleBookmark(k){let b=bookmarks();b=b.includes(k)?b.filter(x=>x!==k):[...b,k];saveBookmarks(b);renderVerseActions(k)}
 function quranHTML(){return `<div id="quranLibrary" data-reader-mode="quran"></div>`}
-function setMode(mode){readerMode=["tafsir","translation","wordbyword"].includes(mode)?mode:"quran";if(root?.isConnected){applyReaderMode();if(readerMode==="translation"){loadSelectedTranslations(currentSurah).then(renderVerses).catch(()=>{})}else{translations={};renderVerses()}}}
+function setMode(mode){readerMode=["tafsir","translation","wordbyword"].includes(mode)?mode:"quran";settings={...loadSettings(),...loadModeSettings(readerMode)};applyTheme();if(root?.isConnected){applyReaderMode();if(readerMode==="translation"){loadSelectedTranslations(currentSurah).then(renderVerses).catch(()=>{})}else{translations={};renderVerses()}}}
 
 async function mount(targetId="quranLibrary"){
  root=document.getElementById(targetId);if(!root)return;
