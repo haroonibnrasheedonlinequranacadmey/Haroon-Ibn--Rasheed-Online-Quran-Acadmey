@@ -728,11 +728,34 @@ item.classList.toggle("open");
   }
 
   function init(){
-    /* The existing JS may have inserted its old SVG headers; remove only those headers. */
+    /* Remove only obsolete headers; never remove the real page hero or its slides. */
     cleanOldRuntime();
-    /* Restore the About page hero directly below the public navigation. */
-    makeAboutHero();
-    Object.keys(REAL_HEADER_PHOTOS).forEach(setupHero);
+
+    var main = document.getElementById('main-content') || document.querySelector('main');
+    if(!main) return;
+
+    /* Each standalone HTML page has exactly one hero. Use its own data-hero value. */
+    var hero = main.querySelector(':scope > .page-hero');
+    var page = hero ? hero.getAttribute('data-hero') : '';
+
+    /* The About page is the only public page whose hero markup is missing. */
+    if(!page){
+      var file = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      page = file.replace(/\\.html?$/, '');
+      if(!page || page === 'index') page = 'home';
+      if(page === 'about'){
+        makeAboutHero();
+        hero = main.querySelector(':scope > .page-hero');
+        if(hero) page = 'about';
+      }
+    }
+
+    /* Critical: initialize only this page's photo set, not every page's set. */
+    if(page && Object.prototype.hasOwnProperty.call(REAL_HEADER_PHOTOS,page)){
+      setupHero(page);
+    } else {
+      console.warn('Public hero slideshow: no photo set for page', page);
+    }
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
