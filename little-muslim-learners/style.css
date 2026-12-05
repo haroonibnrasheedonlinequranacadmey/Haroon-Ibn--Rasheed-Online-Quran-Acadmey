@@ -587,3 +587,52 @@ html[data-quran-theme="dark"] .ayah-card.playing .translation{color:#fff1d2!impo
  body>.tabs.menu-open .tab.active::before{background:#ffffff20;color:#fff}
 }
 @media(max-width:380px){body>.tabs.menu-open{grid-template-columns:1fr!important;max-height:88dvh!important;padding:13px!important}body>.tabs.menu-open .tab{min-height:48px!important}}
+
+
+/* Menu v32: compact app-launcher tiles with icon above its label. */
+@media(max-width:760px){
+ body>.tabs.menu-open{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;
+  padding:15px!important;
+ }
+ body>.tabs.menu-open::before{grid-column:1/-1}
+ body>.tabs.menu-open .tab{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-height:88px!important;
+  padding:10px 5px 9px!important;
+  text-align:center!important;
+  font-size:11px!important;
+  font-weight:800!important;
+  line-height:1.25!important;
+  white-space:normal!important;
+  border-radius:15px!important;
+ }
+ body>.tabs.menu-open .tab::before{
+  content:attr(data-menu-icon)!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 38px!important;
+  width:38px!important;
+  height:38px!important;
+  margin:0 auto!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,#eaf4ef,#dcebe4)!important;
+  color:#98712b!important;
+  font-size:23px!important;
+  box-shadow:inset 0 0 0 1px #d5e5dc!important;
+ }
+ body>.tabs.menu-open .tab.active{
+  background:#092b4b!important;color:#fff!important;border-color:#092b4b!important;
+ }
+ body>.tabs.menu-open .tab.active::before{
+  background:#ffffff20!important;color:#fff!important;
+ }
+}
+@media(max-width:340px){
+ body>.tabs.menu-open{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
