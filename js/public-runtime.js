@@ -600,54 +600,61 @@ item.classList.toggle("open");
   var originalBrandHTML = originalBrand ? originalBrand.innerHTML : '';
   var originalTitle = document.title;
 
-  /* 29 unique real-photography URLs: Home 5 + every other public page 3 each. */
+  /* Local academy photography only: no third-party image hosts or hotlink failures. Four slides per public page. */
   var REAL_HEADER_PHOTOS = {
     home: [
-      'https://images.unsplash.com/photo-1720654073347-e7c5ca2ecaa2?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1800',
-      'https://images.unsplash.com/photo-1758696642916-7aba128db6bf?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1800',
-      'https://images.unsplash.com/photo-1577792077974-0a424b741d34?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1800',
-      'https://images.unsplash.com/photo-1673178643274-ecd2de1716bb?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1800',
-      'https://images.unsplash.com/photo-1652064588708-2a3eefd68077?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=82&w=1800'
+      'images/Online Quran Class with Expert Teachers.png',
+      'images/about-online-quran-class-1.png',
+      'images/WhatsApp Image 2026-10-06 at 4.27.44 PM.jpeg',
+      'images/quran-teachers-hero.jpg'
     ],
     about: [
-      'https://www.hola.com/horizon/original_aspect_ratio/5c31e64398a3-06-badshahi-masjidadobestock281869693-a.jpg?im=Resize%3D%28960%29',
-      'https://images.unsplash.com/photo-1558542403-bb396707e7da?ixid=MnwxMjA3fDB8MHxzZWFyY2h8NXx8TW9zcXUlQzMlQTllJTIwRmFpc2FsJTIwcGhvdG98ZW58MHx8MHx8&ixlib=rb-4.0.3&q=80&w=1000',
-      'https://upload.wikimedia.org/wikipedia/commons/9/97/Courtyard_of_Shah_Jahan_Mosque.JPG'
+      'images/01_Academy_Owner_Introduction.png',
+      'images/about-online-quran-class-1.png',
+      'images/about-online-quran-class-2.png',
+      'images/WhatsApp Image 2026-10-05 at 7.48.05 PM.jpeg'
     ],
     courses: [
-      'https://1rsrs.rationaltabs.com/CMS/3DC25B58-0B97-4C8E-AC3A-B5E9EA47FC30/addcourses/e2bwwbiifsm0m3rk3f.webp',
-      'https://www.waraqaweb.com/images/About_page%20%281%29.jpg',
-      'https://assets.pikiran-rakyat.com/crop/0x0%3A0x0/720x0/webp/photo/2023/07/28/790755058.jpg'
+      'images/Double Fathah Quran Reading Exercise.png',
+      'images/Online Quran Class with Expert Teachers.png',
+      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
+      'images/about-online-quran-class-1.png'
     ],
     teachers: [
-      'https://www.tasleemalquran.com/teacher-female-1.png',
-      'https://www.noohquranlearningcentre.com/assets/course-tajweed-LPPPqxgH.webp',
-      'https://assets.pikiran-rakyat.com/crop/0x0%3A0x0/720x0/webp/photo/2025/11/04/4264800646.jpeg'
+      'images/quran-teachers-hero.jpg',
+      'images/teacher-male.jpg',
+      'images/teacher-female.jpg',
+      'images/about-online-quran-class-2.png'
     ],
     fees: [
-      'https://images.pexels.com/photos/36695127/pexels-photo-36695127.jpeg?cs=srgb&dl=pexels-rakhmatsuwandi-36695127.jpg&fm=jpg',
-      'https://images.pexels.com/photos/35361329/pexels-photo-35361329.jpeg?cs=srgb&dl=pexels-tkirkgoz-35361329.jpg&fm=jpg',
-      'https://images.unsplash.com/photo-1730474506965-2b659b1d6a71?auto=format&fit=crop&fm=jpg&ixid=M3wxMjA3fDB8MHxwaG90by1yZWxhdGVkfDMzfHx8ZW58MHx8fHx8&ixlib=rb-4.1.0&q=60&w=3000'
+      'images/Online Quran Academy Promotional Poster.png',
+      'images/Online Quran Class with Expert Teachers.png',
+      'images/WhatsApp Image 2026-10-05 at 7.48.05 PM.jpeg',
+      'images/about-online-quran-class-1.png'
     ],
     contact: [
-      'https://images.pexels.com/photos/39965216/pexels-photo-39965216.jpeg?cs=srgb&dl=pexels-adem-albayrak-383796555-39965216.jpg&fm=jpg',
-      'https://miro.medium.com/v2/resize%3Afit%3A1400/1%2AxLOsiu0XZPMWRz_99JDxdg.jpeg',
-      'https://images.pexels.com/photos/34282549/pexels-photo-34282549.jpeg?cs=srgb&dl=pexels-umar-faruq-1662051319-34282549.jpg&fm=jpg'
+      'images/WhatsApp Image 2026-10-06 at 4.27.44 PM.jpeg',
+      'images/WhatsApp Image 2026-10-07 at 6.31.03 AM.jpeg',
+      'images/quran-teachers-hero.jpg',
+      'images/Online Quran Class with Expert Teachers.png'
     ],
     faq: [
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/PUTRA_MOSQUE_ARCHITECTURE.jpg/1280px-PUTRA_MOSQUE_ARCHITECTURE.jpg',
-      'https://cdns.klimg.com/resized/1200x600/p/headline/arti-nama-nuril-makna-cah-e82da15a4bcc.jpg',
-      'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Courtyard_-_The_Sultan_Ahmed_Mosque_%28Blue_Mosque%29_with_people_digitally_removed_%288459612400%29.jpg/3840px-Courtyard_-_The_Sultan_Ahmed_Mosque_%28Blue_Mosque%29_with_people_digitally_removed_%288459612400%29.jpg'
+      'images/Double Fathah Quran Reading Exercise.png',
+      'images/about-online-quran-class-2.png',
+      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
+      'images/teacher-male.jpg'
     ],
     blog: [
-      'https://images.unsplash.com/photo-1652964287112-438ece0a6acc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3wxMTc3M3wwfDF8c2VhcmNofDMyfHxtZWNjYXxlbnwwfHx8fDE3MzM3NDQxNjB8MA&ixlib=rb-4.0.3&q=80&w=2000',
-      'https://beautpic.klev.club/uploads/posts/2025-05/2266/mecheti_musulmanskie_109_f3380bbd.jpg',
-      'https://images.pexels.com/photos/17277258/pexels-photo-17277258.jpeg?cs=srgb&dl=pexels-safak-batura-518884812-17277258.jpg&fm=jpg'
+      'images/WhatsApp Image 2026-10-07 at 6.31.03 AM.jpeg',
+      'images/Double Fathah Quran Reading Exercise.png',
+      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
+      'images/about-online-quran-class-1.png'
     ],
     reviews: [
-      'https://1rsrs.rationaltabs.com/CMS/3DC25B58-0B97-4C8E-AC3A-B5E9EA47FC30/addcourses/e2bwwbiifsm0m3rk3f.webp',
-      'https://static.republika.co.id/uploads/images/inpicture_slide/kegiatan-belajar-mengaji-alquran_230405152204-909.jpg',
-      'https://hakyolcular.com/uploads/images/2024/10/image_750x500_67234ba5e52ec.jpg'
+      'images/Online Quran Class with Expert Teachers.png',
+      'images/teacher-male.jpg',
+      'images/teacher-female.jpg',
+      'images/about-online-quran-class-2.png'
     ]
   };
 
@@ -673,7 +680,7 @@ item.classList.toggle("open");
   }
 
   function setupHero(page){
-    var main=document.getElementById(page);
+    var main=document.getElementById(page) || document.getElementById('main-content');
     if(!main) return;
     var hero=main.querySelector(':scope > .page-hero');
     if(!hero) return;
@@ -709,7 +716,7 @@ item.classList.toggle("open");
       index=(index+1)%all.length;
       all[index].classList.add('active');
       if(dots && dots.children[index]) dots.children[index].classList.add('active');
-    },5000);
+    },3000);
   }
 
   function cleanOldRuntime(){
