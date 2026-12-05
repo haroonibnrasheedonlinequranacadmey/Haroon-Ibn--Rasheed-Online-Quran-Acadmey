@@ -78,6 +78,12 @@ function readProgress(){return localStorage.getItem("lml-quran-progress-v1")||"1
 function bookmarks(){try{return JSON.parse(localStorage.getItem("lml-quran-bookmarks-v1")||"[]")}catch{return[]}}
 function saveBookmarks(a){localStorage.setItem("lml-quran-bookmarks-v1",JSON.stringify(a))}
 function isBookmarked(k){return bookmarks().includes(k)}
+function ayahNotes(){try{return JSON.parse(localStorage.getItem("lml-quran-notes-v1")||"{}")}catch{return {}}}
+function saveAyahNote(k,value){const n=ayahNotes();if(value.trim())n[k]={text:value.trim(),updatedAt:new Date().toISOString()};else delete n[k];localStorage.setItem("lml-quran-notes-v1",JSON.stringify(n));}
+function renderNotes(){const n=ayahNotes(),keys=Object.keys(n).sort((a,b)=>{const [as,aa]=a.split(":").map(Number),[bs,ba]=b.split(":").map(Number);return as-bs||aa-ba});$("#surahHead").innerHTML=`<div class="search-head"><h3>📝 My Ayah Notes</h3><p>${keys.length} saved note(s), stored privately in this browser.</p><button id="closeSearch">← Back to Quran</button><button id="exportQuranData">Export Backup</button><label class="backup-import">Import Backup <input id="importQuranData" type="file" accept="application/json"></label></div>`;$("#closeSearch").onclick=()=>loadSurah(currentSurah,1);$("#quranList").innerHTML=keys.length?keys.map(k=>`<article class="search-result"><b>Quran ${k}</b><p>${esc(n[k].text)}</p><button data-open="${k}">Open Ayah</button><button data-edit-note="${k}">Edit</button></article>`).join(""):`<div class="empty-state">No notes yet. Open any Ayah and choose “Add Note”.</div>`;$("#quranList").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{const [sn,an]=b.dataset.open.split(":").map(Number);loadSurah(sn,an)});$("#quranList").querySelectorAll("[data-edit-note]").forEach(b=>b.onclick=()=>editAyahNote(b.dataset.editNote));$("#exportQuranData").onclick=exportQuranBackup;$("#importQuranData").onchange=importQuranBackup;}
+function editAyahNote(k){const current=ayahNotes()[k]?.text||"";const value=prompt(`Your personal note for Quran ${k}:`,current);if(value===null)return;saveAyahNote(k,value);status(value.trim()?"Ayah note saved on this device.":"Ayah note removed.","ok");if($("#notesView"))renderNotes();}
+function exportQuranBackup(){const payload={app:"Mishkat Al-Bayan Quran Reader",version:1,exportedAt:new Date().toISOString(),bookmarks:bookmarks(),notes:ayahNotes(),progress:localStorage.getItem("lml-quran-progress-v1")||"1:1",daily:JSON.parse(localStorage.getItem("lml-quran-daily-v1")||"{}"),memorized:JSON.parse(localStorage.getItem("lml-quran-memorized-v1")||"[]"),settings:settings};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="mishkat-al-bayan-quran-backup.json";a.click();URL.revokeObjectURL(url);status("Backup file created. Keep it safe to restore on another device.","ok");}
+function importQuranBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(d.app!=="Mishkat Al-Bayan Quran Reader"||!Array.isArray(d.bookmarks)||typeof d.notes!=="object")throw new Error("invalid");saveBookmarks(d.bookmarks.filter(k=>BYKEY.has(k)));localStorage.setItem("lml-quran-notes-v1",JSON.stringify(d.notes));if(d.progress&&BYKEY.has(d.progress))localStorage.setItem("lml-quran-progress-v1",d.progress);if(d.daily)localStorage.setItem("lml-quran-daily-v1",JSON.stringify(d.daily));if(Array.isArray(d.memorized))localStorage.setItem("lml-quran-memorized-v1",JSON.stringify(d.memorized.filter(k=>BYKEY.has(k))));if(d.settings&&typeof d.settings==="object"){settings={...settings,...d.settings};saveSettings();applyTheme()}status("Backup restored on this device.","ok");renderNotes()}catch{status("This backup file is not valid for Mishkat Al-Bayan.","error")}};reader.readAsText(file);}
 function toggleBookmark(k){let b=bookmarks();b=b.includes(k)?b.filter(x=>x!==k):[...b,k];saveBookmarks(b);renderVerseActions(k)}
 function quranHTML(){return `<div id="quranLibrary" data-reader-mode="quran"></div>`}
 function setMode(mode){readerMode=mode==="tafsir"?"tafsir":"quran"; if(root?.isConnected)applyReaderMode()}
@@ -98,9 +104,9 @@ function renderShell(){
    <button id="surahListToggle" type="button" aria-expanded="true">☷ Surah List</button>
    <label>Surah <select id="surahSelect">${LML_QURAN.surahs.map(s=>`<option value="${s.number}">${s.number}. ${esc(s.name)} — ${s.ayahs}</option>`).join("")}</select></label>
    <label>Juz <select id="juzSelect"><option value="">Select Juz</option>${Array.from({length:30},(_,i)=>`<option value="${i+1}">Juz ${i+1}</option>`).join("")}</select></label>
-   <label>Page <input id="pageJump" type="number" min="1" max="604" placeholder="1–604"></label><button id="pageBtn">Go</button>
+   <label>Page <input id="pageJump" type="number" min="1" max="604" placeholder="1–604"></label><button id="pageBtn">Go</button><label>Hizb <select id="hizbSelect"><option value="">Select Hizb</option>${Array.from({length:240},(_,i)=>`<option value="${i+1}">Hizb ${i+1}</option>`).join("")}</select></label>
    <label>Ayah <input id="ayahJump" type="number" min="1" placeholder="Ayah"></label><button id="jumpBtn">Go</button>
-   <button id="bookmarkView">🔖 Bookmarks</button><button id="progressView">📊 My Progress</button>
+   <button id="bookmarkView">🔖 Bookmarks</button><button id="notesView">📝 My Notes</button><button id="progressView">📊 My Progress</button>
   </div>
   <section class="surah-picker" id="surahPicker" aria-label="All 114 Surahs">
    <div class="surah-picker-head"><div><b>114 Surahs</b><small>Choose a Surah to begin reading</small></div><input id="surahFilter" type="search" placeholder="Search Surah name or number"></div>
@@ -151,6 +157,7 @@ function bindShell(){
  if($("#audioScroll"))$("#audioScroll").onchange=e=>{autoScroll=e.target.checked;settings.autoScroll=autoScroll;saveSettings()};
  $("#continueBtn").onclick=()=>{let [s,a]=readProgress().split(":").map(Number);loadSurah(s,a)};
  $("#bookmarkView").onclick=renderBookmarks;
+ $("#notesView").onclick=renderNotes;
  const settingsBtn=$("#settingsBtn");if(settingsBtn)settingsBtn.onclick=openSettings;
  $("#searchBtn").onclick=searchQuran;
  $("#qSearch").onkeydown=e=>{if(e.key==="Enter")searchQuran()};
@@ -224,7 +231,7 @@ function verseHTML(v){
  ${settings.showTranslations?`<div class="translations" style="font-size:${settings.translationSize}px">${trs||`<div class="translation muted">Translation is unavailable for this passage.</div>`}</div>`:""}
  <div class="ayah-actions">
   <button data-action="play">▶ Listen</button>${settings.showWordByWord?`<button data-action="word">🔤 Word-by-word</button>`:""}${settings.showTafsir?`<button data-action="tafsir">📚 Tafseer</button>`:""}<button data-action="practice">🎯 Practice</button>
-  <button data-action="bookmark">${isBookmarked(v.key)?"🔖 Saved":"🔖 Bookmark"}</button><button data-action="copy">⧉ Copy</button><button data-action="share">↗ Share</button>
+  <button data-action="bookmark">${isBookmarked(v.key)?"🔖 Saved":"🔖 Bookmark"}</button><button data-action="note">📝 Note</button><button data-action="copy">⧉ Copy</button><button data-action="share">↗ Share</button>
  </div><div class="ayah-extra" id="extra-${v.key.replace(":","-")}"></div></article>`;
 }
 function bindVerseButtons(){
@@ -253,6 +260,7 @@ async function verseAction(k,a){
  if(a==="tafsir")return showTafsir(k);
  if(a==="practice")return showPractice(k);
  if(a==="bookmark")return toggleBookmark(k);
+ if(a==="note")return editAyahNote(k);
  if(a==="copy")return copyVerse(k);
  if(a==="share")return shareVerse(k);
 }
@@ -432,8 +440,8 @@ function renderMyProgress(){
  const daily=dailyReadCount(),goal=+(settings.dailyGoal||5),mem=memorizedCount(),saved=bookmarks().length,last=readProgress(),pct=Math.min(100,Math.round(daily/goal*100));
  $("#surahHead").innerHTML=`<div class="search-head"><h3>📊 My Quran Progress</h3><p>Your reading activity on this device</p><button id="closeSearch">← Back to Quran</button></div>`;
  $("#closeSearch").onclick=()=>loadSurah(currentSurah,1);
- $("#quranList").innerHTML=`<div class="search-result"><h3>Today's Reading</h3><p><b>${daily}</b> unique ayat read today · Daily goal: <b>${goal}</b></p><div style="height:12px;background:#e6ece9;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#16877e;border-radius:99px"></div></div><p>${pct}% of today's goal completed</p></div><div class="search-result"><h3>Learning Summary</h3><p>Last read: <b>${esc(last)}</b></p><p>Bookmarked ayat: <b>${saved}</b></p><p>Memorized ayat: <b>${mem}</b></p><p>Daily reading count resets automatically each new day. Your progress is stored in this browser on this device.</p><button id="continueProgress">Continue Reading</button></div>`;
- $("#continueProgress").onclick=()=>{const [sn,an]=last.split(":").map(Number);loadSurah(sn,an)};
+ $("#quranList").innerHTML=`<div class="search-result"><h3>Today's Reading</h3><p><b>${daily}</b> unique ayat read today · Daily goal: <b>${goal}</b></p><div style="height:12px;background:#e6ece9;border-radius:99px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#16877e;border-radius:99px"></div></div><p>${pct}% of today's goal completed</p></div><div class="search-result"><h3>Learning Summary</h3><p>Last read: <b>${esc(last)}</b></p><p>Bookmarked ayat: <b>${saved}</b></p><p>Memorized ayat: <b>${mem}</b></p><p>Daily reading count resets automatically each new day. Your progress is stored in this browser on this device.</p><button id="continueProgress">Continue Reading</button><button id="backupProgress">Export Backup</button><button id="restoreProgress">Import Backup</button><input id="backupFileProgress" type="file" accept="application/json" hidden></div>`;
+ $("#continueProgress").onclick=()=>{const [sn,an]=last.split(":").map(Number);loadSurah(sn,an)};$("#backupProgress").onclick=exportQuranBackup;$("#restoreProgress").onclick=()=>$("#backupFileProgress").click();$("#backupFileProgress").onchange=importQuranBackup;
 }
 function openSettings(){
  const d=document.createElement("dialog");d.className="quran-settings";
