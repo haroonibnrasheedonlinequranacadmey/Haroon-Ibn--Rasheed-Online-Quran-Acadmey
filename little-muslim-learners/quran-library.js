@@ -156,9 +156,10 @@ async function loadSelectedTranslations(n){
  const jobs=settings.selected.filter(k=>editions[k]).map(async k=>{
   try{
    let j;
-   if(k==="hi") j=await api(`${QENC}/translation/sura/hi.hindi/${n}`);
-   else j=await api(`${API}/surah/${n}/${editions[k].id}`);
-   const arr=k==="hi"?(Array.isArray(j)?j:(j.data||[])):(j.data?.ayahs||[]);
+   // Use AlQuran Cloud consistently for all configured translation editions.
+   // The Hindi edition key is hi.hindi; it is not a QuranEnc translation key.
+   j=await api(`${API}/surah/${n}/${editions[k].id}`);
+   const arr=j.data?.ayahs||[];
    translations[k]=arr.map(x=>({numberInSurah:x.numberInSurah??x.aya,text:x.text??x.translation??""}));
   }catch(e){console.warn("Translation unavailable",k,e);translations[k]=[]}
  });
