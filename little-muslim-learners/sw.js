@@ -1,4 +1,4 @@
-const CACHE = 'albayan-static-v31';
+const CACHE = 'albayan-static-v32';
 const CORE_FILES = [
   './',
   './index.html',
