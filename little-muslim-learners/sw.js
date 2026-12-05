@@ -1,10 +1,11 @@
-const CACHE = 'albayan-static-v33';
+const CACHE = 'albayan-static-v34';
 const CORE_FILES = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './ramadan-world.js',
+  './ramadan-world-plus.js',
   './ramadan-world.css',
   './quran-data.js',
   './quran-validation.js',
