@@ -182,6 +182,7 @@ function applyReaderMode(){
  root.classList.toggle("reader-arabic-only",readerMode==="quran");
  root.classList.toggle("reader-translation-mode",readerMode==="translation");
  root.classList.toggle("reader-word-mode",readerMode==="wordbyword");
+ const scope=one("#searchScope");if(scope){scope.innerHTML=readerMode==="translation"?'<option value="local">Arabic text</option><option value="en">English translation</option><option value="ur">Urdu translation</option>':'<option value="local">Arabic Quran text only</option>';scope.value="local";}
 }
 function status(t,type=""){let el=$("#quranStatus");if(el){el.textContent=t;el.className="quran-status "+type}}
 function setProgressUI(){let p=readProgress();$("#qProgressKey").textContent=p;$("#qProgressText").textContent=`Last position: ${p}`;const b=$("#qProgressText");if(b)b.title=`Today: ${dailyReadCount()} ayat read`; }
