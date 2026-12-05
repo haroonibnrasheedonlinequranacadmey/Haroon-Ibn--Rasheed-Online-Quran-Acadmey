@@ -49,7 +49,7 @@ let audioQueue=[], queueIndex=0, repeatMode="none", repeatFrom=null, repeatTo=nu
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
 function loadSettings(){
- const d={fontSize:30,translationSize:18,tafsirSize:16,arabicFont:"uthmani",arabicLines:2,translationLayout:"line",showTranslations:true,showTafsir:false,showWordByWord:false,autoScroll:true,autoPlayNext:true,layout:"cards",language:"en",tafsirLanguage:"en",selected:["en"],theme:"auto"};
+ const d={fontSize:30,translationSize:18,tafsirSize:16,arabicFont:"uthmani",arabicLines:2,translationLayout:"line",showTranslations:true,showTafsir:false,showWordByWord:false,autoScroll:true,autoPlayNext:true,layout:"cards",language:"en",tafsirLanguage:"en",selected:["en"],theme:"auto",audioSpeed:1};
  try{return {...d,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}}catch{return d}
 }
 function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}
@@ -267,10 +267,10 @@ function playCurrentAudio(){
  if(!audioQueue.length)return;
  const k=audioQueue[queueIndex];highlight(k);rememberProgress(k);
  if(audio){audio.pause();audio.src=""}
- audio=new Audio(audioUrl(k));audio.preload="auto";audio.playbackRate=+(document.getElementById("audioSpeed")?.value||1);audio.volume=+(document.getElementById("audioVolume")?.value||1);
+ audio=new Audio(audioUrl(k));audio.preload="auto";audio.playbackRate=+(document.getElementById("audioSpeed")?.value||settings.audioSpeed||1);audio.volume=+(document.getElementById("audioVolume")?.value||1);
  audio.onplay=()=>{updateVersePlayButtons();status(`Playing Mishary Rashid Alafasy — ${k}`,"ok")};
  audio.onpause=updateVersePlayButtons;
- audio.onended=()=>{if(repeatMode==="ayah"){playCurrentAudio();return}if(queueIndex<audioQueue.length-1){queueIndex++;playCurrentAudio()}else if(repeatMode==="surah"){queueIndex=0;playCurrentAudio()}else stopAudio()};
+ audio.onended=()=>{if(repeatMode==="ayah"){playCurrentAudio();return}if(queueIndex<audioQueue.length-1&&settings.autoPlayNext!==false){queueIndex++;playCurrentAudio()}else if(repeatMode==="surah"){queueIndex=0;playCurrentAudio()}else stopAudio()};
  audio.onerror=()=>{status(`Audio could not be loaded for ${k}. Please check your connection and try again.`,"error")};
  audio.play().catch(()=>status("Tap Listen again to start audio. Browser autoplay rules may block playback.","warn"));
 }
@@ -507,14 +507,14 @@ function openSettings(){
  d.querySelector("#arabicPlus").onclick=()=>{f=Math.min(58,f+1);out.value=f+"px"};
  d.querySelector("#translationSize").oninput=e=>d.querySelector("#transOut").value=e.target.value+"px";
  d.querySelectorAll("[data-theme-choice]").forEach(b=>b.onclick=()=>{d.querySelectorAll("[data-theme-choice]").forEach(x=>{x.classList.toggle("active",x===b);x.setAttribute("aria-pressed",String(x===b))});d.querySelector("#readerTheme").value=b.dataset.themeChoice});
- d.querySelector("#resetQSettings").onclick=()=>{settings={fontSize:30,translationSize:18,tafsirSize:16,arabicFont:"uthmani",arabicLines:2,translationLayout:"line",showTranslations:true,showTafsir:false,showWordByWord:false,autoScroll:true,autoPlayNext:true,layout:"cards",language:"en",tafsirLanguage:"en",selected:["en"],theme:"auto",dailyGoal:20};autoScroll=true;saveSettings();applyTheme();d.close();loadSurah(currentSurah,1)};
+ d.querySelector("#resetQSettings").onclick=()=>{settings={fontSize:30,translationSize:18,tafsirSize:16,arabicFont:"uthmani",arabicLines:2,translationLayout:"line",showTranslations:true,showTafsir:false,showWordByWord:false,autoScroll:true,autoPlayNext:true,layout:"cards",language:"en",tafsirLanguage:"en",selected:["en"],theme:"auto",dailyGoal:20,audioSpeed:1};autoScroll=true;saveSettings();applyTheme();d.close();loadSurah(currentSurah,1)};
  d.querySelector("#saveQSettings").onclick=()=>{
   settings.fontSize=f;settings.arabicFont=d.querySelector("#arabicFont").value;settings.arabicLines=+d.querySelector("#arabicLines").value;
   settings.translationSize=+d.querySelector("#translationSize").value;settings.translationLayout=d.querySelector("#translationLayout").value;
   settings.showTranslations=d.querySelector("#showTrans").checked;settings.showTafsir=d.querySelector("#showTafsir").checked;settings.showWordByWord=d.querySelector("#showWord").checked;
   settings.autoPlayNext=d.querySelector("#autoPlayNext").checked;settings.autoScroll=d.querySelector("#autoScroll").checked;
   settings.language=d.querySelector("#primaryTranslation").value;settings.selected=[settings.language];settings.tafsirLanguage=d.querySelector("#readerTafsirLanguage").value;
-  settings.theme=d.querySelector("#readerTheme").value;settings.dailyGoal=+d.querySelector("#dailyGoal").value;settings.layout=d.querySelector("#readerLayout").value;
+  settings.theme=d.querySelector("#readerTheme").value;settings.audioSpeed=+d.querySelector("#settingsAudioSpeed").value;settings.dailyGoal=+d.querySelector("#dailyGoal").value;settings.layout=d.querySelector("#readerLayout").value;
   autoScroll=settings.autoScroll;saveSettings();applyTheme();d.close();loadSurah(currentSurah,1);
  };
 }
