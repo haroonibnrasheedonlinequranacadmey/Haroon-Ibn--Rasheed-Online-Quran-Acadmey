@@ -4,8 +4,8 @@ const state={country:'Pakistan',countryCode:'PK',city:'Islamabad',method:'auto',
 try{Object.assign(state,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let countries=[],timer=null;
 const pics={hero:'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1800&q=85',suhoor:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=82',iftar:'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=82',quran:'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=900&q=82',mosque:'https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=900&q=82',charity:'https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=900&q=82'};
-const countryMethod={PK:3,SA:4,AE:4,QA:4,KW:4,BH:4,OM:4,US:2,CA:2,GB:3,AU:3,IN:3,BD:3,MY:3,ID:3,TR:13,EG:5};
-const methods=[['auto','Automatic for country'],['3','Karachi'],['2','ISNA'],['1','Muslim World League'],['4','Umm Al-Qura'],['5','Egyptian'],['13','Diyanet Türkiye'],['12','France UOIF']];
+const countryMethod={PK:1,SA:4,AE:4,QA:4,KW:4,BH:4,OM:4,US:2,CA:2,GB:3,AU:3,IN:1,BD:1,MY:11,ID:11,SG:11,TR:13,EG:5};
+const methods=[['auto','Automatic for country'],['1','Karachi'],['2','ISNA'],['3','Muslim World League'],['4','Umm Al-Qura'],['5','Egyptian'],['11','Singapore'],['12','France UOIF'],['13','Diyanet Türkiye']];
 const method=()=>state.method==='auto'?(countryMethod[state.countryCode]||3):Number(state.method);
 const save=()=>localStorage.setItem(KEY,JSON.stringify({...state,timings:null}));
 const msg=(s,b=false)=>{let e=$('#rwStatus');if(e){e.textContent=s;e.classList.toggle('error',b)}};
