@@ -387,7 +387,7 @@ async function loadJuz(n){
   verses=subset; currentSurah=first.surah.number; translations={};
   // Fetch selected translations for each surah represented in this Juz.
   const surahs=[...new Set(subset.map(v=>v.surah))];
-  if(readerMode==="translation"){
+  if(readerMode==="translation"&&settings.showTranslations){
    await Promise.all(surahs.map(async sn=>{
     await Promise.all(settings.selected.filter(k=>editions[k]).map(async k=>{
      try{
@@ -511,9 +511,9 @@ function openSettings(mode=readerMode){
  document.body.appendChild(d);d.showModal();
  const tabs=d.querySelectorAll(".settings-tab"),panels=d.querySelectorAll(".settings-panel");
   const allowed={quran:["reading","appearance","audio","preferences"],translation:["language","display","appearance"],wordbyword:["language","reading","appearance"],tafsir:["language","appearance"]}[mode]||["reading","appearance","audio","preferences"];
-  tabs.forEach(t=>{t.hidden=!allowed.includes(t.dataset.panel)});
+  tabs.forEach(t=>{t.hidden=!allowed.includes(t.dataset.panel);t.classList.toggle("active",t.dataset.panel===allowed[0])});
   panels.forEach(p=>{const show=allowed.includes(p.dataset.panel);p.hidden=!show;p.classList.toggle("active",show&&p.dataset.panel===allowed[0])});
-  if(mode==="translation"||mode==="wordbyword"){const x=d.querySelector("#readerTafsirLanguage")?.closest(".setting-card");if(x)x.hidden=true;const z=d.querySelector("#tafsirTextSizeCard");if(z)z.hidden=true;}
+  if(mode==="translation"||mode==="wordbyword"){const x=d.querySelector("#readerTafsirLanguage")?.closest(".setting-card");if(x)x.hidden=true;const z=d.querySelector("#tafsirTextSizeCard");if(z)z.hidden=true;}if(mode==="wordbyword"){const x=d.querySelector("#primaryTranslation")?.closest(".setting-card");if(x){const label=x.querySelector("span");if(label)label.textContent="Word Meaning Language";}}if(mode==="tafsir"){const x=d.querySelector("#readerTafsirLanguage")?.closest(".setting-card");if(x){const label=x.querySelector("span");if(label)label.textContent="Tafseer Language";}}
   if(mode==="translation"){["#showTafsir","#showWord"].forEach(sel=>{const x=d.querySelector(sel)?.closest(".switch-row");if(x)x.hidden=true;});}
   if(mode==="wordbyword"){["#showTrans","#showTafsir"].forEach(sel=>{const x=d.querySelector(sel)?.closest(".switch-row");if(x)x.hidden=true;});}
   if(mode==="tafsir"){const x=d.querySelector("#primaryTranslation")?.closest(".setting-card");if(x)x.hidden=true;["#showTrans","#showTafsir","#showWord"].forEach(sel=>{const y=d.querySelector(sel)?.closest(".switch-row");if(y)y.hidden=true;});}
