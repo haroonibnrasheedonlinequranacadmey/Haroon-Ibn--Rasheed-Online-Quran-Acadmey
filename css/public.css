@@ -1812,6 +1812,11 @@ header .logo img {
 .page-hero{background:#071a34!important}
 
 
+/* Hide the website app-download prompt while running as an installed PWA. */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  .public-header .download-action { display: none !important; }
+}
+
 /* Full 16:9 hero image stays uncropped; matching blurred image fills the wide banner sides. */
 .page-hero-slides{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;isolation:isolate!important}
 .page-hero-slides::before{content:"";position:absolute;inset:-18px;background-image:inherit;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(16px);opacity:.78;z-index:0;transform:scale(1.04)}
