@@ -289,3 +289,53 @@ html[data-quran-theme="sepia"] .quran-settings{background:#f8efdd!important;colo
 html[data-quran-theme="sepia"] .settings-tabs,html[data-quran-theme="sepia"] .settings-footer{background:#f4e9d3!important}html[data-quran-theme="sepia"] .settings-tab{background:#fff7e8!important;color:#493a28!important;border-color:#d6c19a!important}html[data-quran-theme="sepia"] .settings-tab.active{background:#dce9df!important;color:#174b43!important;border-color:#8fb4a0!important}
 html[data-quran-theme="sepia"] .setting-card{background:#fff8e9!important;color:#493a28!important;border-color:#d9c6a4!important}html[data-quran-theme="sepia"] .settings-intro p,html[data-quran-theme="sepia"] .setting-card small,html[data-quran-theme="sepia"] .switch-row small{color:#65533a!important;opacity:1}
 html[data-quran-theme="sepia"] .setting-card select,html[data-quran-theme="sepia"] .settings-panel select{background:#fffaf0!important;color:#493a28!important;border-color:#cdb991!important}html[data-quran-theme="sepia"] .settings-footer button{background:#fff8e9!important;color:#493a28!important}html[data-quran-theme="sepia"] .settings-footer .primary{background:#176b62!important;color:#fff!important}
+
+
+/* Settings Center: structured desktop sidebar and responsive mobile navigation */
+.quran-settings{width:min(1040px,96vw);max-width:1040px;max-height:92vh;background:var(--ab-paper,#fffdfa);color:var(--ab-ink,#26394b);border:1px solid #dce6ef;border-radius:22px;overflow:hidden}
+.settings-form{max-height:92vh}.settings-head{background:linear-gradient(125deg,#f4f9ff,#e8f3ff);color:#173b59;padding:22px 26px}
+.settings-head h3{font-size:27px;color:#102b46}.settings-head p{color:#536b7e;opacity:1}
+.settings-layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:420px;max-height:calc(92vh - 170px);overflow:hidden}
+.settings-nav{display:flex;flex-direction:column;gap:6px;padding:16px;background:#f4f8fc;border-right:1px solid #e1e9f0;overflow:auto}
+.settings-nav .settings-tab{display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;width:100%;padding:12px;border:1px solid transparent;background:transparent;color:#304b60}
+.settings-nav .settings-tab>span:first-child{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:#e3edf7;color:#1c6da5;font-size:19px}
+.settings-nav .settings-tab>span:last-child{display:flex;flex-direction:column;gap:2px}.settings-nav .settings-tab b{font-size:13px}.settings-nav .settings-tab small{font-size:11px;color:#667b8c}
+.settings-nav .settings-tab.active{background:#e4f1ff;border-color:#b9d8f4;color:#125d95}.settings-nav .settings-tab.active>span:first-child{background:#176fb6;color:white}
+.settings-content{min-width:0;overflow:auto;background:#fff}.settings-panel{padding:22px 24px}
+.settings-panel .setting-card{margin:12px 0;background:#fbfdff;border-color:#dce6ef;color:#26394b}.settings-panel .setting-card>span{color:#26394b}
+.settings-panel .setting-card small,.settings-panel .switch-row small{color:#5c6b78;opacity:1}
+.settings-intro{background:#f0f7fd;border-color:#d8e8f5;color:#26394b}.settings-intro p{color:#526579}
+.settings-footer{align-items:center;background:#f8fbfe;border-top:1px solid #e1e9f0}.settings-footer-spacer{flex:1}.settings-footer .settings-reset{margin-right:auto;color:#526579}.settings-footer .primary{background:#176fb6;border-color:#176fb6}
+.size-step{display:flex;align-items:center;justify-content:space-between;gap:12px}.size-step button{width:36px;height:36px;border:1px solid #cbd9e6;border-radius:10px;background:#edf5fc;color:#174c73;font-size:20px;cursor:pointer}.size-step output{font-weight:800;color:#174c73}
+.theme-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.theme-choice{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:12px;border:2px solid #dce6ef;border-radius:15px;background:#fff;color:#26394b;cursor:pointer}
+.theme-choice.active{border-color:#2785c8;background:#eff7ff;box-shadow:0 0 0 2px #2785c81a}.theme-choice b{font-size:14px}.theme-choice small{font-size:11px;color:#647789}
+.theme-swatch{display:grid;place-items:center;width:100%;height:64px;border-radius:10px;font-size:25px;border:1px solid #d9e1e8}.theme-light{background:#fff;color:#1b405d}.theme-dark{background:#172432;color:#f2f6fa;border-color:#435361}.theme-sepia{background:#f1e6ce;color:#604a2c;border-color:#d6c29f}.theme-auto{background:linear-gradient(110deg,#fff 50%,#172432 50%);color:#3981b4}
+.personal-note{background:#f2f7fc;border-color:#dce8f2;color:#344d61}
+html[data-quran-theme="dark"] .quran-settings{background:#172432;color:#e8eef4;border-color:#405160}
+html[data-quran-theme="dark"] .settings-head{background:linear-gradient(125deg,#1c3042,#203c53);color:#f0f5fa;border-color:#405160}
+html[data-quran-theme="dark"] .settings-head h3,html[data-quran-theme="dark"] .settings-head p{color:#f0f5fa}
+html[data-quran-theme="dark"] .settings-nav{background:#14212d;border-color:#405160}
+html[data-quran-theme="dark"] .settings-nav .settings-tab{color:#e1eaf2}
+html[data-quran-theme="dark"] .settings-nav .settings-tab small{color:#b8c7d3}
+html[data-quran-theme="dark"] .settings-nav .settings-tab.active{background:#234866;border-color:#477da5}
+html[data-quran-theme="dark"] .settings-content,html[data-quran-theme="dark"] .settings-footer{background:#172432;border-color:#405160}
+html[data-quran-theme="dark"] .settings-intro,html[data-quran-theme="dark"] .personal-note{background:#223546;border-color:#40596d;color:#f0f5fa}
+html[data-quran-theme="dark"] .settings-intro p,html[data-quran-theme="dark"] .personal-note p{color:#d0dce6}
+html[data-quran-theme="dark"] .settings-panel .setting-card{background:#1d3040;border-color:#40596d;color:#edf3f8}
+html[data-quran-theme="dark"] .settings-panel .setting-card>span,html[data-quran-theme="dark"] .settings-panel .setting-card small,html[data-quran-theme="dark"] .settings-panel .switch-row small{color:#d0dce6}
+html[data-quran-theme="dark"] .settings-panel select{background:#142432;color:#f0f5fa;border-color:#526779}
+html[data-quran-theme="dark"] .settings-nav .settings-tab>span:first-child{background:#29465c;color:#cde8ff}
+html[data-quran-theme="dark"] .settings-footer button:not(.primary){background:#263b4c;color:#edf3f8;border-color:#506477}
+html[data-quran-theme="dark"] .theme-choice{background:#1d3040;color:#edf3f8;border-color:#40596d}
+html[data-quran-theme="dark"] .theme-choice small{color:#d0dce6}
+html[data-quran-theme="sepia"] .quran-settings{background:#fbf3e2;color:#493a28;border-color:#d8c5a5}
+html[data-quran-theme="sepia"] .settings-head{background:#efe2c8;color:#493a28}
+html[data-quran-theme="sepia"] .settings-nav{background:#f4e9d4;border-color:#ddcba9}
+html[data-quran-theme="sepia"] .settings-content,html[data-quran-theme="sepia"] .settings-footer{background:#fbf3e2}
+html[data-quran-theme="sepia"] .settings-panel .setting-card{background:#fff8e9;border-color:#dfcfb3;color:#493a28}
+@media(max-width:720px){.quran-settings{width:96vw;max-height:94vh;border-radius:17px}.settings-form{max-height:94vh}.settings-head{padding:17px}.settings-head h3{font-size:22px}
+.settings-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);max-height:calc(94vh - 160px)}
+.settings-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px;border-right:0;border-bottom:1px solid #e1e9f0}
+.settings-nav .settings-tab{padding:8px;gap:7px}.settings-nav .settings-tab>span:first-child{flex-basis:30px;height:30px;font-size:16px}
+.settings-nav .settings-tab b{font-size:11px}.settings-nav .settings-tab small{font-size:10px}.settings-panel{padding:14px}
+.theme-options{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-footer{padding:11px;gap:7px;flex-wrap:wrap}.settings-footer button{padding:9px 10px;font-size:12px}}
