@@ -602,15 +602,15 @@ item.classList.toggle("open");
 
   /* Local academy photography only: no third-party image hosts or hotlink failures. Four slides per public page. */
   var REAL_HEADER_PHOTOS = {
-    home: ['images/new-hero-images/home.jpg'],
-    about: ['images/new-hero-images/about.jpg'],
-    courses: ['images/new-hero-images/courses.jpg'],
-    teachers: ['images/new-hero-images/teachers.jpg'],
-    fees: ['images/new-hero-images/fees.jpg'],
-    contact: ['images/new-hero-images/contact.jpg'],
-    faq: ['images/new-hero-images/faq.jpg'],
-    blog: ['images/new-hero-images/blog.jpg'],
-    reviews: ['images/new-hero-images/reviews.jpg']
+    home: ['images/new-hero-images/home-1.jpg','images/new-hero-images/home-2.jpg','images/new-hero-images/home-3.jpg','images/new-hero-images/home-4.jpg'],
+    about: ['images/new-hero-images/about-1.jpg','images/new-hero-images/about-2.jpg','images/new-hero-images/about-3.jpg','images/new-hero-images/about-4.jpg'],
+    courses: ['images/new-hero-images/courses-1.jpg','images/new-hero-images/courses-2.jpg','images/new-hero-images/courses-3.jpg','images/new-hero-images/courses-4.jpg'],
+    teachers: ['images/new-hero-images/teachers-1.jpg','images/new-hero-images/teachers-2.jpg','images/new-hero-images/teachers-3.jpg','images/new-hero-images/teachers-4.jpg'],
+    fees: ['images/new-hero-images/fees-1.jpg','images/new-hero-images/fees-2.jpg','images/new-hero-images/fees-3.jpg','images/new-hero-images/fees-4.jpg'],
+    contact: ['images/new-hero-images/contact-1.jpg','images/new-hero-images/contact-2.jpg','images/new-hero-images/contact-3.jpg','images/new-hero-images/contact-4.jpg'],
+    faq: ['images/new-hero-images/faq-1.jpg','images/new-hero-images/faq-2.jpg','images/new-hero-images/faq-3.jpg','images/new-hero-images/faq-4.jpg'],
+    blog: ['images/new-hero-images/blog-1.jpg','images/new-hero-images/blog-2.jpg','images/new-hero-images/blog-3.jpg','images/new-hero-images/blog-4.jpg'],
+    reviews: ['images/new-hero-images/reviews-1.jpg','images/new-hero-images/reviews-2.jpg','images/new-hero-images/reviews-3.jpg','images/new-hero-images/reviews-4.jpg']
   };
 
   var PAGE_TITLES = {
@@ -671,7 +671,7 @@ item.classList.toggle("open");
       index=(index+1)%all.length;
       all[index].classList.add('active');
       if(dots && dots.children[index]) dots.children[index].classList.add('active');
-    },3000);
+    },4500);
   }
 
   function cleanOldRuntime(){
