@@ -263,3 +263,14 @@ html[data-quran-theme="sepia"] body{background:#f1e6ce;color:#493a28}html[data-q
  .top .brand{order:0!important;margin-left:0!important;margin-right:auto!important;max-width:72%;text-align:left!important;justify-content:flex-start!important}
  .top .header-controls{order:1!important;margin-left:auto!important;margin-right:0!important;gap:6px}
 }
+
+/* Surah library: use the browser's page scrollbar, not a nested scroll box. */
+.surah-picker-grid{
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  overflow-y:visible!important;
+  overflow-x:visible!important;
+  overscroll-behavior:auto!important;
+  scrollbar-gutter:auto!important;
+}
