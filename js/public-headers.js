@@ -3,68 +3,70 @@
 
   const slides = {
     home: [
-      'images/WhatsApp Image 2026-10-06 at 4.27.44 PM.jpeg',
-      'images/about-online-quran-class-1.png',
-      'images/quran-teachers-hero.jpg',
-      'images/WhatsApp Image 2026-10-07 at 6.31.03 AM.jpeg'
+      'images/home/home-1.jpg',
+      'images/home/home-2.jpg',
+      'images/home/home-3.jpg',
+      'images/home/home-4.jpg'
     ],
     about: [
-      'images/about-online-quran-class-1.png',
-      'images/about-online-quran-class-2.png',
-      'images/quran-teachers-hero.jpg',
-      'images/WhatsApp Image 2026-10-06 at 4.27.44 PM.jpeg'
+      'images/about/about-1.jpg',
+      'images/about/about-2.jpg',
+      'images/about/about-3.jpg',
+      'images/about/about-4.jpg'
     ],
     courses: [
-      'images/Double Fathah Quran Reading Exercise.png',
-      'images/about-online-quran-class-1.png',
-      'images/Online Quran Class with Expert Teachers.png',
-      'images/WhatsApp Image 2026-10-07 at 6.31.03 AM.jpeg'
+      'images/courses/courses-1.jpg',
+      'images/courses/courses-2.jpg',
+      'images/courses/courses-3.jpg',
+      'images/courses/courses-4.jpg'
     ],
     teachers: [
-      'images/quran-teachers-hero.jpg',
-      'images/teacher-male.jpg',
-      'images/teacher-female.jpg',
-      'images/about-online-quran-class-2.png'
+      'images/teachers/teachers-1.jpg',
+      'images/teachers/teachers-2.jpg',
+      'images/teachers/teachers-3.jpg',
+      'images/teachers/teachers-4.jpg'
     ],
     'female-teachers': [
-      'images/teacher-female.jpg',
-      'images/about-online-quran-class-2.png',
-      'images/teacher-female.jpg'
+      'images/teachers/teachers-1.jpg',
+      'images/teachers/teachers-2.jpg',
+      'images/teachers/teachers-3.jpg',
+      'images/teachers/teachers-4.jpg'
     ],
     'male-teachers': [
-      'images/teacher-male.jpg',
-      'images/quran-teachers-hero.jpg',
-      'images/teacher-male.jpg'
+      'images/teachers/teachers-1.jpg',
+      'images/teachers/teachers-2.jpg',
+      'images/teachers/teachers-3.jpg',
+      'images/teachers/teachers-4.jpg'
     ],
     fees: [
-      'images/Online Quran Academy Promotional Poster.png',
-      'images/about-online-quran-class-1.png',
-      'images/WhatsApp Image 2026-10-05 at 7.48.05 PM.jpeg',
-      'images/Online Quran Class with Expert Teachers.png'
+      'images/fees/fees-1.jpg',
+      'images/fees/fees-2.jpg',
+      'images/fees/fees-3.jpg',
+      'images/fees/fees-4.jpg'
     ],
     contact: [
-      'images/about-online-quran-class-2.png',
-      'images/WhatsApp Image 2026-10-06 at 4.27.44 PM.jpeg',
-      'images/quran-teachers-hero.jpg',
-      'images/Online Quran Academy Promotional Poster.png'
+      'images/contact/contact-1.jpg',
+      'images/contact/contact-2.jpg',
+      'images/contact/contact-3.jpg',
+      'images/contact/contact-4.jpg'
     ],
     faq: [
-      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
-      'images/about-online-quran-class-1.png',
-      'images/Double Fathah Quran Reading Exercise.png',
-      'images/quran-teachers-hero.jpg'
+      'images/faq/faq-1.jpg',
+      'images/faq/faq-2.jpg',
+      'images/faq/faq-3.jpg',
+      'images/faq/faq-4.jpg'
     ],
     blog: [
-      'images/WhatsApp Image 2026-10-07 at 6.31.03 AM.jpeg',
-      'images/Double Fathah Quran Reading Exercise.png',
-      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
-      'images/about-online-quran-class-1.png'
+      'images/blog/blog-1.jpg',
+      'images/blog/blog-2.jpg',
+      'images/blog/blog-3.jpg',
+      'images/blog/blog-4.jpg'
     ],
     reviews: [
-      'images/quran-teachers-hero.jpg',
-      'images/about-online-quran-class-2.png',
-      'images/teacher-male.jpg',
-      'images/teacher-female.jpg'
+      'images/reviews/reviews-1.jpg',
+      'images/reviews/reviews-2.jpg',
+      'images/reviews/reviews-3.jpg',
+      'images/reviews/reviews-4.jpg'
     ]
   };
   const pageInfo = {
