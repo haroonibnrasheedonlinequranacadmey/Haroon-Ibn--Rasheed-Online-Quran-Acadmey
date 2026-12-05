@@ -64,14 +64,15 @@ async function api(url){const c=new AbortController();const t=setTimeout(()=>c.a
 function rememberProgress(key){
  try{
   localStorage.setItem("lml-quran-progress-v1",key);
-  const day=new Date().toISOString().slice(0,10),store=JSON.parse(localStorage.getItem("lml-quran-daily-v1")||"{}");
+  const day=localDayKey(),store=JSON.parse(localStorage.getItem("lml-quran-daily-v1")||"{}");
   if(store.date!==day){store.date=day;store.keys=[]}
   if(!store.keys.includes(key))store.keys.push(key);
   localStorage.setItem("lml-quran-daily-v1",JSON.stringify(store));
  }catch{}
  setProgressUI();
 }
-function dailyReadCount(){try{const x=JSON.parse(localStorage.getItem("lml-quran-daily-v1")||"{}");return x.date===new Date().toISOString().slice(0,10)?(x.keys||[]).length:0}catch{return 0}}
+function localDayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function dailyReadCount(){try{const x=JSON.parse(localStorage.getItem("lml-quran-daily-v1")||"{}");return x.date===localDayKey()?(x.keys||[]).length:0}catch{return 0}}
 function memorizedCount(){try{return JSON.parse(localStorage.getItem("lml-quran-memorized-v1")||"[]").length}catch{return 0}}
 function readProgress(){return localStorage.getItem("lml-quran-progress-v1")||"1:1"}
 function bookmarks(){try{return JSON.parse(localStorage.getItem("lml-quran-bookmarks-v1")||"[]")}catch{return[]}}
