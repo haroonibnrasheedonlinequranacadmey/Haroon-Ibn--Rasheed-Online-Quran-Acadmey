@@ -602,60 +602,15 @@ item.classList.toggle("open");
 
   /* Local academy photography only: no third-party image hosts or hotlink failures. Four slides per public page. */
   var REAL_HEADER_PHOTOS = {
-    home: [
-      'images/Online Quran Class with Expert Teachers.png',
-      'images/about-online-quran-class-1.png',
-      'images/WhatsApp Image 2026-10-06 at 4.27.44 PM.jpeg',
-      'images/quran-teachers-hero.jpg'
-    ],
-    about: [
-      'images/01_Academy_Owner_Introduction.png',
-      'images/about-online-quran-class-1.png',
-      'images/about-online-quran-class-2.png',
-      'images/WhatsApp Image 2026-10-05 at 7.48.05 PM.jpeg'
-    ],
-    courses: [
-      'images/Double Fathah Quran Reading Exercise.png',
-      'images/Online Quran Class with Expert Teachers.png',
-      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
-      'images/about-online-quran-class-1.png'
-    ],
-    teachers: [
-      'images/quran-teachers-hero.jpg',
-      'images/teacher-male.jpg',
-      'images/teacher-female.jpg',
-      'images/about-online-quran-class-2.png'
-    ],
-    fees: [
-      'images/Online Quran Academy Promotional Poster.png',
-      'images/Online Quran Class with Expert Teachers.png',
-      'images/WhatsApp Image 2026-10-05 at 7.48.05 PM.jpeg',
-      'images/about-online-quran-class-1.png'
-    ],
-    contact: [
-      'images/WhatsApp Image 2026-10-06 at 4.27.44 PM.jpeg',
-      'images/WhatsApp Image 2026-10-07 at 6.31.03 AM.jpeg',
-      'images/quran-teachers-hero.jpg',
-      'images/Online Quran Class with Expert Teachers.png'
-    ],
-    faq: [
-      'images/Double Fathah Quran Reading Exercise.png',
-      'images/about-online-quran-class-2.png',
-      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
-      'images/teacher-male.jpg'
-    ],
-    blog: [
-      'images/WhatsApp Image 2026-10-07 at 6.31.03 AM.jpeg',
-      'images/Double Fathah Quran Reading Exercise.png',
-      'images/WhatsApp Image 2026-10-07 at 5.32.14 PM.jpeg',
-      'images/about-online-quran-class-1.png'
-    ],
-    reviews: [
-      'images/Online Quran Class with Expert Teachers.png',
-      'images/teacher-male.jpg',
-      'images/teacher-female.jpg',
-      'images/about-online-quran-class-2.png'
-    ]
+    home: ['images/new-hero-images/home.jpg'],
+    about: ['images/new-hero-images/about.jpg'],
+    courses: ['images/new-hero-images/courses.jpg'],
+    teachers: ['images/new-hero-images/teachers.jpg'],
+    fees: ['images/new-hero-images/fees.jpg'],
+    contact: ['images/new-hero-images/contact.jpg'],
+    faq: ['images/new-hero-images/faq.jpg'],
+    blog: ['images/new-hero-images/blog.jpg'],
+    reviews: ['images/new-hero-images/reviews.jpg']
   };
 
   var PAGE_TITLES = {
