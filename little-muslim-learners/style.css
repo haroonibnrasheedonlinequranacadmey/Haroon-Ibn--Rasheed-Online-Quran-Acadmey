@@ -339,3 +339,22 @@ html[data-quran-theme="sepia"] .settings-panel .setting-card{background:#fff8e9;
 .settings-nav .settings-tab{padding:8px;gap:7px}.settings-nav .settings-tab>span:first-child{flex-basis:30px;height:30px;font-size:16px}
 .settings-nav .settings-tab b{font-size:11px}.settings-nav .settings-tab small{font-size:10px}.settings-panel{padding:14px}
 .theme-options{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-footer{padding:11px;gap:7px;flex-wrap:wrap}.settings-footer button{padding:9px 10px;font-size:12px}}
+
+
+/* Fix: keep Settings actions fully visible while only the content area scrolls */
+.quran-settings{height:min(900px,92vh);max-height:92vh;overflow:hidden}
+.quran-settings .settings-form{height:100%;max-height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.quran-settings .settings-head{flex:0 0 auto}
+.quran-settings .settings-layout{flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow:hidden}
+.quran-settings .settings-content{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.quran-settings .settings-footer{position:relative;z-index:2;display:flex;flex:0 0 auto;min-height:68px;padding:12px 18px;flex-wrap:nowrap;gap:10px;box-sizing:border-box}
+.quran-settings .settings-footer button{white-space:nowrap;flex:0 0 auto}
+.quran-settings .settings-footer .settings-reset{margin-right:auto}
+@media(max-width:720px){
+ .quran-settings{height:94vh;max-height:94vh}
+ .quran-settings .settings-form{height:100%;max-height:100%}
+ .quran-settings .settings-layout{flex:1 1 auto;min-height:0;max-height:none}
+ .quran-settings .settings-footer{min-height:64px;padding:9px 10px;gap:6px;flex-wrap:nowrap}
+ .quran-settings .settings-footer button{padding:9px 8px;font-size:11px}
+ .quran-settings .settings-footer .settings-reset{margin-right:auto}
+}
