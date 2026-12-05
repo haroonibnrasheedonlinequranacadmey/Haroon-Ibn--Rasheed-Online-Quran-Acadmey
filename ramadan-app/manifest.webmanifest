@@ -1,0 +1,16 @@
+{
+  "id": "./index.html",
+  "name": "Ramadan Companion – Worldwide",
+  "short_name": "Ramadan",
+  "description": "A dedicated Ramadan app for prayer times, Suhoor, Iftar, worship plans and reminders.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f8f7",
+  "theme_color": "#102b46",
+  "categories": ["lifestyle", "health"],
+  "icons": [
+    {"src": "../assets/hr-logo-round.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}
+  ]
+}
