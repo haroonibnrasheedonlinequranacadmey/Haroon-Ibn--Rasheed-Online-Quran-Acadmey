@@ -8,10 +8,11 @@
     "cap:sync": "cap sync",
     "android:add": "cap add android",
     "android:open": "cap open android",
-    "android:build": "cd android && ./gradlew assembleDebug",
+    "android:build": "cd android && gradlew.bat assembleDebug",
     "desktop:dev": "electron .",
     "desktop:win": "electron-builder --win nsis",
-    "desktop:mac": "electron-builder --mac dmg zip"
+    "desktop:mac": "electron-builder --mac dmg zip",
+    "android:build:mac": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
