@@ -334,7 +334,7 @@
     ensureAboutNav();
     const file=(location.pathname.split('/').pop()||'index.html').toLowerCase().replace('.html','');
     const page=file==='index'?'home':(file==='faq'?'faq':file);
-    if(page==='home') setupHome(); else makePageHero(page);
+    /* Hero image slideshows are managed centrally by public-runtime.js to avoid two scripts removing each other's slides. */
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
