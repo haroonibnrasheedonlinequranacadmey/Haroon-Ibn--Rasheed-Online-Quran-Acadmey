@@ -670,7 +670,7 @@ item.classList.toggle("open");
   };
 
   function makeAboutHero(){
-    var main=document.getElementById('about');
+    var main=document.getElementById('about') || document.getElementById('main-content');
     if(!main || main.querySelector(':scope > .page-hero')) return;
     var s=document.createElement('section');
     s.className='page-hero real-photo-about-hero';
