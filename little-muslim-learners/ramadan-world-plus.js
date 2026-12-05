@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const KEY='mishkat-ramadan-plus-v1', $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY=(window.RAMADAN_STORAGE_PREFIX||'')+'mishkat-ramadan-plus-v1', $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}},write=x=>localStorage.setItem(KEY,JSON.stringify(x));
 const today=()=>window.RamadanWorld?.getCityDate?.()||new Intl.DateTimeFormat('en-CA').format(new Date());
 const tasks=['Pray all five salah','Read Quran','Morning/evening adhkar','Make dua for family','Give sadaqah','Help someone','Avoid harmful speech'];
