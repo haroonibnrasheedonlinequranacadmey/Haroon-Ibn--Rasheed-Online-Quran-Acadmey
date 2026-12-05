@@ -6,9 +6,9 @@
 <title>Ramadan Companion</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./ramadan-icon.svg">
 <link rel="stylesheet" href="./ramadan-world.css"><link rel="stylesheet" href="./app.css">
-</head><body>
+<style>#raUpdateNotice{display:none;max-width:1100px;margin:10px auto;padding:12px 16px;border:1px solid #e5c56a;border-radius:12px;background:#fff8df;color:#49380c;align-items:center;justify-content:space-between;gap:12px;font:600 14px system-ui}#raUpdateNotice button{border:0;border-radius:8px;background:#102b46;color:white;padding:9px 14px;font-weight:700;white-space:nowrap}@media(max-width:520px){#raUpdateNotice{margin:8px 10px;align-items:flex-start;flex-direction:column}}</style></head><body>
 <header class="ra-header"><a href="./index.html" class="ra-brand">🌙 <span>Ramadan Companion<small>Worldwide Ramadan app</small></span></a><button id="raInstall" hidden>Install app</button></header>
-<main id="ramadanRoot"><div class="ra-loading">Loading Ramadan Companion…</div></main>
+<section id="raUpdateNotice" role="status" aria-live="polite"><span>✨ نئی اپڈیٹ دستیاب ہے۔ بہتر کارکردگی اور نئے فیچرز کے لیے ایپ اپڈیٹ کریں۔</span><button id="raApplyUpdate" type="button">Update app</button></section><main id="ramadanRoot"><div class="ra-loading">Loading Ramadan Companion…</div></main>
 <footer class="ra-footer">Ramadan Companion · Prayer times should be confirmed with your local mosque.</footer>
 <script>window.RAMADAN_STORAGE_PREFIX="ramadan-companion:";</script>
 <script src="./supabase-config.js"></script>
@@ -21,6 +21,16 @@ function refresh(){btn.hidden=installed();btn.textContent=promptEvent?'Install a
 refresh();window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;refresh()});
 window.addEventListener('appinstalled',()=>{promptEvent=null;btn.hidden=true});
 btn.addEventListener('click',async()=>{if(installed()){btn.hidden=true;return}if(!promptEvent){alert('To install Ramadan Companion: Android/Chrome: open the browser menu and choose Install app or Add to Home screen. Windows/Chrome or Edge: select the install icon in the address bar or use Menu > Install this site as an app. iPhone/iPad: in Safari tap Share, then Add to Home Screen.');return}promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice.outcome==='accepted'){promptEvent=null;btn.hidden=true}});
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Service worker:',e)));
+if('serviceWorker'in navigator)window.addEventListener('load',async()=>{try{
+ const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+ const notice=document.getElementById('raUpdateNotice'),apply=document.getElementById('raApplyUpdate');
+ let announced=false;
+ function showUpdate(){if(!reg.waiting)return;notice.style.display='flex';if(!announced&&'Notification'in window&&Notification.permission==='granted'){announced=true;reg.showNotification('Ramadan Companion update',{body:'A new app version is ready. Open the app and tap Update app.',icon:'./ramadan-icon.svg',data:{url:'./'}}).catch(()=>{})}}
+ if(reg.waiting)showUpdate();
+ reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate()})});
+ apply.addEventListener('click',()=>{if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});else reg.update()});
+ let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;location.reload()});
+ reg.update().catch(()=>{});
+}catch(e){console.warn('Service worker:',e)}});
 })();
 </script></body></html>
