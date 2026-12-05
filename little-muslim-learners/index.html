@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b46"><meta name="description" content="Mishkat Al-Bayan Quran and Islamic Learning by Haroon Ibn Rasheed Online Quran Academy. Learn, understand and practice."><title>Mishkat Al-Bayan – Quran &amp; Islamic Learning | Haroon Ibn Rasheed Online Quran Academy</title><link rel="stylesheet" href="style.css?v=30"><link rel="manifest" href="manifest.webmanifest"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b46"><meta name="description" content="Mishkat Al-Bayan Quran and Islamic Learning by Haroon Ibn Rasheed Online Quran Academy. Learn, understand and practice."><title>Mishkat Al-Bayan – Quran &amp; Islamic Learning | Haroon Ibn Rasheed Online Quran Academy</title><link rel="stylesheet" href="style.css?v=31"><link rel="manifest" href="manifest.webmanifest"></head>
 <body>
 <header class="top"><a class="brand" href="../index.html"><img src="../assets/hr-logo-round.png" alt="Haroon Ibn Rasheed Online Quran Academy"> <span>Mishkat Al-Bayan – Quran &amp; Islamic Learning<small>By Haroon Ibn Rasheed Online Quran Academy · Learn • Understand • Practice</small></span></a><div class="header-controls"><button class="app-menu-toggle" id="appMenuToggle" type="button" aria-label="Open menu" aria-expanded="false">☰ <span>Menu</span></button><button class="header-settings" id="headerSettingsBtn" type="button" aria-label="Open current section settings">⚙️ <span>Settings</span></button></div><nav class="top-actions" id="appTopActions"><button id="soundBtn">♫ Sound: Off</button></nav></header>
 <div class="legacy-state-store" hidden aria-hidden="true"><button id="langBtn" type="button">اردو</button><button id="parentBtn" type="button">Learner Profile</button><select id="profileSelect"><option value="">Choose learner</option></select><p id="profileHint"></p><span id="avatar">🧒</span><b id="starsCount">0</b><b id="pointsCount">0</b><b id="lessonsCount">0</b><b id="streakCount">0</b><button id="newProfile" type="button">Create learner profile</button></div>
@@ -8,22 +8,82 @@
 
 <nav class="tabs" aria-label="Learning areas"><button class="tab active" data-tab="home" data-menu-icon="⌂">Home</button><button class="tab" data-tab="mushaf" data-menu-icon="📖">Quran Mushaf</button><button class="tab" data-tab="quran" data-menu-icon="📗">Quran Reading</button><button class="tab" data-tab="hifz" data-menu-icon="🧠">Hifz</button><button class="tab" data-tab="translation" data-menu-icon="🌐">Translation</button><button class="tab" data-tab="wordbyword" data-menu-icon="🔤">Word by Word</button><button class="tab" data-tab="tafsir" data-menu-icon="💡">Tafseer</button><button class="tab" data-tab="hadith" data-menu-icon="📜">Hadith Library</button><button class="tab" data-tab="tajweed" data-menu-icon="✨">Tajweed</button><button class="tab" data-tab="duas" data-menu-icon="🤲">Duas</button><button class="tab" data-tab="prayer" data-menu-icon="🕌">Salah</button><button class="tab" data-tab="manners" data-menu-icon="🌿">Adab</button><button class="tab" data-tab="ramadan" data-menu-icon="🌙">Ramadan</button><button class="tab" data-tab="myquran" data-menu-icon="⭐">My Quran</button><button class="tab" data-tab="goals" data-menu-icon="🎯">Reading Goals</button><button class="tab" data-tab="more" data-menu-icon="✦">More</button></nav>
 <div id="view" class="view"></div><div id="quranAudioBridge" hidden><div id="quranAudioLibrary"></div></div>
-</main><script>document.addEventListener("DOMContentLoaded",()=>{
- const menu=document.getElementById("appMenuToggle"),nav=document.querySelector(".tabs"),settings=document.getElementById("headerSettingsBtn");
- const navParent=nav?.parentNode,navNext=nav?.nextSibling;
- const closeMenu=()=>{if(!nav||!menu)return;nav.classList.remove("menu-open");document.body.classList.remove("menu-visible");if(navParent&&nav.parentNode===document.body)navParent.insertBefore(nav,navNext&&navNext.parentNode===navParent?navNext:null);menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");menu.querySelector("span").textContent="Menu";};
+</main><script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const menu=document.getElementById("appMenuToggle");
+ const nav=document.querySelector(".tabs");
+ const settings=document.getElementById("headerSettingsBtn");
+ const navParent=nav?.parentNode;
+ const navNext=nav?.nextSibling;
+ let backdrop=null;
+ const clearMenuStyles=()=>{
+  if(!nav)return;
+  ["position","top","left","right","bottom","transform","width","max-width","max-height","height","overflow-y","overflow-x","display","z-index","margin","padding","background","border","border-radius","box-shadow","gap","grid-template-columns","align-content","visibility","opacity","-webkit-overflow-scrolling"].forEach(k=>nav.style.removeProperty(k));
+ };
+ const closeMenu=()=>{
+  if(!nav||!menu)return;
+  nav.classList.remove("menu-open");
+  document.body.classList.remove("menu-visible");
+  backdrop?.remove();backdrop=null;
+  clearMenuStyles();
+  if(navParent&&nav.parentNode===document.body)navParent.insertBefore(nav,navNext&&navNext.parentNode===navParent?navNext:null);
+  menu.setAttribute("aria-expanded","false");
+  menu.setAttribute("aria-label","Open menu");
+  const label=menu.querySelector("span");if(label)label.textContent="Menu";
+ };
+ const openMenu=()=>{
+  if(!nav||!menu)return;
+  if(window.innerWidth<=760&&nav.parentNode!==document.body)document.body.appendChild(nav);
+  backdrop=document.createElement("div");
+  backdrop.setAttribute("aria-hidden","true");
+  backdrop.style.cssText="position:fixed;inset:0;background:rgba(3,17,31,.80);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);z-index:2147483000;touch-action:none";
+  backdrop.addEventListener("click",closeMenu);
+  document.body.appendChild(backdrop);
+  nav.classList.add("menu-open");
+  nav.style.setProperty("position","fixed","important");
+  nav.style.setProperty("top","50%","important");
+  nav.style.setProperty("left","50%","important");
+  nav.style.setProperty("right","auto","important");
+  nav.style.setProperty("bottom","auto","important");
+  nav.style.setProperty("transform","translate(-50%,-50%)","important");
+  nav.style.setProperty("display","grid","important");
+  nav.style.setProperty("grid-template-columns",window.innerWidth<=380?"1fr":"repeat(2,minmax(0,1fr))","important");
+  nav.style.setProperty("align-content","start","important");
+  nav.style.setProperty("gap","10px","important");
+  nav.style.setProperty("width","min(94vw,600px)","important");
+  nav.style.setProperty("max-width","none","important");
+  nav.style.setProperty("height","auto","important");
+  nav.style.setProperty("max-height","88dvh","important");
+  nav.style.setProperty("overflow-y","auto","important");
+  nav.style.setProperty("overflow-x","hidden","important");
+  nav.style.setProperty("-webkit-overflow-scrolling","touch","important");
+  nav.style.setProperty("margin","0","important");
+  nav.style.setProperty("padding","16px","important");
+  nav.style.setProperty("z-index","2147483001","important");
+  nav.style.setProperty("visibility","visible","important");
+  nav.style.setProperty("opacity","1","important");
+  nav.style.setProperty("background","linear-gradient(160deg,#fff,#f1f7f4)","important");
+  nav.style.setProperty("border","1px solid #d7e5df","important");
+  nav.style.setProperty("border-radius","22px","important");
+  nav.style.setProperty("box-shadow","0 25px 85px rgba(0,15,30,.55)","important");
+  document.body.classList.add("menu-visible");
+  menu.setAttribute("aria-expanded","true");
+  menu.setAttribute("aria-label","Close menu");
+  const label=menu.querySelector("span");if(label)label.textContent="Close";
+ };
  if(menu&&nav){
-  menu.addEventListener("click",()=>{const open=!nav.classList.contains("menu-open");if(open&&window.innerWidth<=760&&nav.parentNode!==document.body)document.body.appendChild(nav);nav.classList.toggle("menu-open",open);document.body.classList.toggle("menu-visible",open);menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close menu":"Open menu");menu.querySelector("span").textContent=open?"Close":"Menu";});
+  menu.addEventListener("click",()=>nav.classList.contains("menu-open")?closeMenu():openMenu());
   nav.addEventListener("click",e=>{if(e.target.closest(".tab"))closeMenu();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
-  document.addEventListener("click",e=>{if(nav.classList.contains("menu-open")&&!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
+  document.addEventListener("click",e=>{if(nav.classList.contains("menu-open")&&!nav.contains(e.target)&&!menu.contains(e.target)&&!backdrop?.contains(e.target))closeMenu();});
   window.addEventListener("resize",()=>{if(window.innerWidth>760)closeMenu();});
  }
  if(settings)settings.addEventListener("click",()=>{const active=document.querySelector(".tabs .tab.active")?.dataset.tab||"home";if(["quran","translation","wordbyword","tafsir"].includes(active)){window.QuranLibrary?.openSettings?.(active);return;}window.LML?.openPageSettings?.();});
-});</script>
+});
+</script>
 <footer>Mishkat Al-Bayan – Quran &amp; Islamic Learning · Learn • Understand • Practice. <a href="../index.html">Back to Academy website</a><p>Learning progress is saved on this device only. It does not automatically sync to another phone or computer.</p></footer>
 <dialog id="profileDialog"><form method="dialog" id="profileForm"><h2>Create learner profile</h2><label>Display name<input id="childName" maxlength="24" required placeholder="First name or nickname"></label><label>Age group<select id="childAge"><option>4–6</option><option>7–9</option><option>10–12</option><option>13+</option></select></label><label>Avatar<select id="childAvatar"><option value="🧒">Boy avatar</option><option value="👧">Girl avatar</option></select></label><label>Avatar colour<select id="childColor"><option value="#20a6a0">Teal</option><option value="#e7a33e">Gold</option><option value="#8873d5">Purple</option><option value="#e47d9b">Rose</option></select></label><div class="actions"><button value="cancel">Cancel</button><button class="primary" id="saveProfile" value="default">Create profile</button></div></form></dialog>
 <dialog id="parentDialog"><form method="dialog" id="parentForm"><h2>Parent area</h2><p>Set a 4-digit PIN the first time. Keep it private.</p><label>Parent PIN<input id="pinInput" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required type="password" placeholder="4 digits"></label><p id="pinMessage" class="hint"></p><div class="actions"><button value="cancel">Close</button><button class="primary" id="unlockParent" value="default">Continue</button></div></form></dialog>
 <dialog id="parentPanel"><div class="panel"><h2>Parent dashboard</h2><div id="parentStats"></div><div class="actions"><button id="exportData">Export backup</button><label class="filebtn">Restore backup<input id="importData" type="file" accept="application/json"></label><button id="clearData" class="danger">Clear learner data</button><button id="closeParent">Close</button></div><p class="hint">Backups include profiles and learning progress stored in this browser. Keep exported files private.</p></div></dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="quran-data.js"></script><script src="quran-validation.js"></script><script src="quran-library.js?v=26"></script><script src="hifz-quran.js?v=1"></script><script src="app.js?v=26"></script></body></html>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script><script src="quran-data.js"></script><script src="quran-validation.js"></script><script src="quran-library.js?v=26"></script><script src="hifz-quran.js?v=1"></script><script src="app.js?v=27"></script></body></html>
