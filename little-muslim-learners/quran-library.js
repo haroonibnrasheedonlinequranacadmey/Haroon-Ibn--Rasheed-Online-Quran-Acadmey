@@ -87,7 +87,7 @@ function exportQuranBackup(){const payload={app:"Mishkat Al-Bayan Quran Reader",
 function importQuranBackup(e){const file=e.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(d.app!=="Mishkat Al-Bayan Quran Reader"||!Array.isArray(d.bookmarks)||typeof d.notes!=="object")throw new Error("invalid");saveBookmarks(d.bookmarks.filter(k=>BYKEY.has(k)));localStorage.setItem("lml-quran-notes-v1",JSON.stringify(d.notes));if(d.progress&&BYKEY.has(d.progress))localStorage.setItem("lml-quran-progress-v1",d.progress);if(d.daily)localStorage.setItem("lml-quran-daily-v1",JSON.stringify(d.daily));if(Array.isArray(d.memorized))localStorage.setItem("lml-quran-memorized-v1",JSON.stringify(d.memorized.filter(k=>BYKEY.has(k))));if(d.settings&&typeof d.settings==="object"){settings={...settings,...d.settings};saveSettings();applyTheme()}status("Backup restored on this device.","ok");renderNotes()}catch{status("This backup file is not valid for Mishkat Al-Bayan.","error")}};reader.readAsText(file);}
 function toggleBookmark(k){let b=bookmarks();b=b.includes(k)?b.filter(x=>x!==k):[...b,k];saveBookmarks(b);renderVerseActions(k)}
 function quranHTML(){return `<div id="quranLibrary" data-reader-mode="quran"></div>`}
-function setMode(mode){readerMode=["tafsir","translation","wordbyword"].includes(mode)?mode:"quran";settings={...loadSettings(),...loadModeSettings(readerMode)};applyTheme();if(root?.isConnected){applyReaderMode();if(readerMode==="translation"){loadSelectedTranslations(currentSurah).then(renderVerses).catch(()=>{})}else{translations={};renderVerses()}}}
+function setMode(mode){readerMode=["tafsir","translation","wordbyword"].includes(mode)?mode:"quran";settings={...loadSettings(),...loadModeSettings(readerMode)};applyTheme();if(root?.isConnected){applyReaderMode();if(readerMode==="translation"&&settings.showTranslations){loadSelectedTranslations(currentSurah).then(renderVerses).catch(()=>{})}else{translations={};renderVerses()}}}
 
 async function mount(targetId="quranLibrary"){
  root=document.getElementById(targetId);if(!root)return;
@@ -199,7 +199,7 @@ async function loadSurah(n,focusAyah=1){
  if(readerMode==="translation")loadSelectedTranslations(n).then(()=>{renderVerses();if(focusAyah)setTimeout(()=>scrollToKey(`${n}:${focusAyah}`,false),50)}).catch(()=>{});
 }
 async function loadSelectedTranslations(n){
- if(readerMode!=="translation"||!settings.selected.length)return;
+ if(readerMode!=="translation"||!settings.showTranslations||!settings.selected.length)return;
  const jobs=settings.selected.filter(k=>editions[k]).map(async k=>{
   try{
    let j;
@@ -230,7 +230,7 @@ function verseHTML(v){
  return `<article class="ayah-card ${isBookmarked(v.key)?"bookmarked":""}" id="ayah-${v.key.replace(":","-")}" data-key="${v.key}">
  <div class="ayah-top"><span class="ayah-ref">${v.key}</span><span class="ayah-badges" id="meta-${v.key.replace(":","-")}"></span></div>
  <div class="ayah-arabic" style="font-size:${settings.fontSize}px;font-family:${settings.arabicFont==='uthmani'?"Noto Naskh Arabic, KFGQPC KSA Regular, serif":settings.arabicFont==='indopak'?"Noto Nastaliq Urdu, serif":"KFGQPC KSA Regular, serif"}" dir="rtl" lang="ar"><span class="ayah-arabic-text">${v.text}</span><span class="quran-ayah-end" aria-label="آیت ${arabicIndicNumber(v.ayah)}">۝${arabicIndicNumber(v.ayah)}</span></div>
- ${readerMode==="translation"?`<div class="translations" style="font-size:${settings.translationSize}px">${trs||`<div class="translation muted">Translation is unavailable for this passage.</div>`}</div>`:""}
+ ${readerMode==="translation"&&settings.showTranslations?`<div class="translations" style="font-size:${settings.translationSize}px">${trs||`<div class="translation muted">Translation is unavailable for this passage.</div>`}</div>`:""}
  <div class="ayah-actions">
   <button data-action="play">▶ Listen</button>${readerMode==="wordbyword"?`<button data-action="word">🔤 Study words</button>`:""}${readerMode==="quran"?`<button data-action="practice">🎯 Practice</button>`:""}
   <button data-action="bookmark">${isBookmarked(v.key)?"🔖 Saved":"🔖 Bookmark"}</button><button data-action="note">📝 Note</button><button data-action="copy">⧉ Copy</button><button data-action="share">↗ Share</button>
@@ -327,7 +327,7 @@ async function showTafsir(k,targetBox=null){
   }
   if(!txt)throw new Error("empty");
   const rtl=edition?.dir==="rtl"||lang==="hi";
-  box.innerHTML=`<div class="tafsir-panel ${rtl?"rtl":""}" dir="${rtl?"rtl":"ltr"}"><b>${title}</b><p>${esc(txt)}</p><small>Source: ${esc(source)}. Tafseer is displayed as source text and is not AI-generated.</small></div>`;
+  box.innerHTML=`<div class="tafsir-panel ${rtl?"rtl":""}" dir="${rtl?"rtl":"ltr"}"><b>${title}</b><p style="font-size:${settings.tafsirSize||16}px">${esc(txt)}</p><small>Source: ${esc(source)}. Tafseer is displayed as source text and is not AI-generated.</small></div>`;
  }catch(e){box.innerHTML=`<div class="quran-error">Verified Tafseer text could not be loaded right now. No generated explanation is shown.</div>`}
 }
 function showPractice(k){
@@ -465,7 +465,7 @@ function openSettings(mode=readerMode){
     <section class="settings-panel active" data-panel="language">
      <div class="settings-intro"><b>Choose the language you want to study in</b><p>Translation and Tafseer have separate language choices. The original Arabic Quran text is never changed.</p></div>
      <label class="setting-card"><span>Translation Language</span><select id="primaryTranslation">${translationOptions}</select><small>Only editions configured in the reader are offered here. Availability depends on the online source.</small></label>
-     <label class="setting-card"><span>Tafseer Language</span><select id="readerTafsirLanguage">${tafsirOptions}</select><small>Available source editions are listed by their actual title. A language is not shown as available unless a source edition is configured.</small></label>
+     <label class="setting-card"><span>Tafseer Language</span><select id="readerTafsirLanguage">${tafsirOptions}</select><small>Available source editions are listed by their actual title. A language is not shown as available unless a source edition is configured.</small></label><label class="setting-card" id="tafsirTextSizeCard"><span>Tafseer Text Size</span><input id="tafsirSize" type="range" min="14" max="30" value="${settings.tafsirSize}"><output>${settings.tafsirSize}px</output><small>Adjust the reading size of Tafseer explanations.</small></label>
      <div class="personal-note"><b>App interface language</b><p>The current dashboard interface remains in its existing language. These controls change the Quran translation and Tafseer language only.</p></div>
     </section>
     <section class="settings-panel" data-panel="reading">
@@ -513,7 +513,7 @@ function openSettings(mode=readerMode){
   const allowed={quran:["reading","appearance","audio","preferences"],translation:["language","display","appearance"],wordbyword:["language","reading","appearance"],tafsir:["language","appearance"]}[mode]||["reading","appearance","audio","preferences"];
   tabs.forEach(t=>{t.hidden=!allowed.includes(t.dataset.panel)});
   panels.forEach(p=>{const show=allowed.includes(p.dataset.panel);p.hidden=!show;p.classList.toggle("active",show&&p.dataset.panel===allowed[0])});
-  if(mode==="translation"||mode==="wordbyword"){const x=d.querySelector("#readerTafsirLanguage")?.closest(".setting-card");if(x)x.hidden=true;}
+  if(mode==="translation"||mode==="wordbyword"){const x=d.querySelector("#readerTafsirLanguage")?.closest(".setting-card");if(x)x.hidden=true;const z=d.querySelector("#tafsirTextSizeCard");if(z)z.hidden=true;}
   if(mode==="translation"){["#showTafsir","#showWord"].forEach(sel=>{const x=d.querySelector(sel)?.closest(".switch-row");if(x)x.hidden=true;});}
   if(mode==="wordbyword"){["#showTrans","#showTafsir"].forEach(sel=>{const x=d.querySelector(sel)?.closest(".switch-row");if(x)x.hidden=true;});}
   if(mode==="tafsir"){const x=d.querySelector("#primaryTranslation")?.closest(".setting-card");if(x)x.hidden=true;["#showTrans","#showTafsir","#showWord"].forEach(sel=>{const y=d.querySelector(sel)?.closest(".switch-row");if(y)y.hidden=true;});}
@@ -526,7 +526,7 @@ function openSettings(mode=readerMode){
  d.querySelectorAll("[data-theme-choice]").forEach(b=>b.onclick=()=>{d.querySelectorAll("[data-theme-choice]").forEach(x=>{x.classList.toggle("active",x===b);x.setAttribute("aria-pressed",String(x===b))});d.querySelector("#readerTheme").value=b.dataset.themeChoice});
  d.querySelector("#resetQSettings").onclick=()=>{settings={fontSize:30,translationSize:18,tafsirSize:16,arabicFont:"uthmani",arabicLines:2,translationLayout:"line",showTranslations:true,showTafsir:false,showWordByWord:false,autoScroll:true,autoPlayNext:true,layout:"cards",language:"en",tafsirLanguage:"en",selected:["en"],theme:"auto",dailyGoal:20,audioSpeed:1};autoScroll=true;saveSettings();applyTheme();d.close();loadSurah(currentSurah,1)};
  d.querySelector("#saveQSettings").onclick=()=>{
-  settings.fontSize=f;settings.arabicFont=d.querySelector("#arabicFont").value;settings.arabicLines=+d.querySelector("#arabicLines").value;
+  settings.fontSize=f;if(d.querySelector("#tafsirSize"))settings.tafsirSize=+d.querySelector("#tafsirSize").value;settings.arabicFont=d.querySelector("#arabicFont").value;settings.arabicLines=+d.querySelector("#arabicLines").value;
   settings.translationSize=+d.querySelector("#translationSize").value;settings.translationLayout=d.querySelector("#translationLayout").value;
   settings.showTranslations=d.querySelector("#showTrans").checked;settings.showTafsir=d.querySelector("#showTafsir").checked;settings.showWordByWord=d.querySelector("#showWord").checked;
   settings.autoPlayNext=d.querySelector("#autoPlayNext").checked;settings.autoScroll=d.querySelector("#autoScroll").checked;
