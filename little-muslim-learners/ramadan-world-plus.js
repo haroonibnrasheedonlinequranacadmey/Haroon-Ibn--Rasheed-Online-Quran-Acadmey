@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const KEY='mishkat-ramadan-plus-v1', $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}},write=x=>localStorage.setItem(KEY,JSON.stringify(x));
-const today=()=>new Intl.DateTimeFormat('en-CA').format(new Date());
+const today=()=>window.RamadanWorld?.getCityDate?.()||new Intl.DateTimeFormat('en-CA').format(new Date());
 const tasks=['Pray all five salah','Read Quran','Morning/evening adhkar','Make dua for family','Give sadaqah','Help someone','Avoid harmful speech'];
 function section(){return `
 <section class="rw-plus rw-section" id="rwPlus">
@@ -52,7 +52,7 @@ $('#rwPlusLang').onclick=()=>{const p=$('#rwPlus');p.classList.toggle('rw-urdu')
 if(read().reminders&&'Notification'in window&&Notification.permission==='granted')startReminders();
 }
 function water(delta){let x=read(),d=today();x.water=x.water||{};x.water[d]=Math.max(0,Math.min(30,(x.water[d]||0)+delta));write(x);refresh()}
-function startReminders(){clearInterval(reminderTimer);let last='';reminderTimer=setInterval(()=>{let t=window.RamadanWorld?.getTimings?.();if(!t)return;let now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0'),key=today()+hh+mm;if(key===last)return;let names=['Fajr','Dhuhr','Asr','Maghrib','Isha'];for(const n of names){if(String(t[n]||'').slice(0,5)===hh+':'+mm){last=key;new Notification('Prayer time reminder',{body:n+' time in your selected city. Please verify with your local mosque.'});break}}},15000)}
+function startReminders(){clearInterval(reminderTimer);let last='';reminderTimer=setInterval(()=>{let t=window.RamadanWorld?.getTimings?.();if(!t)return;let hhmm=window.RamadanWorld?.getCityClock?.()||new Date().toTimeString().slice(0,5),key=today()+hhmm;if(key===last)return;let names=['Fajr','Dhuhr','Asr','Maghrib','Isha'];for(const n of names){if(String(t[n]||'').slice(0,5)===hhmm){last=key;new Notification('Prayer time reminder',{body:n+' time in your selected city. Please verify with your local mosque.'});break}}},15000)}
 function init(){const old=window.RamadanWorld?.mount;if(!old||window.RamadanWorld.__plusWrapped)return;window.RamadanWorld.mount=function(){old();setTimeout(render,80)};window.RamadanWorld.__plusWrapped=true}
 init();window.addEventListener('DOMContentLoaded',init);
 })();
