@@ -10,7 +10,7 @@
 <div id="view" class="view"></div><div id="quranAudioBridge" hidden><div id="quranAudioLibrary"></div></div>
 </main><script>document.addEventListener("DOMContentLoaded",()=>{
  const menu=document.getElementById("appMenuToggle"),nav=document.querySelector(".tabs"),settings=document.getElementById("headerSettingsBtn");
- const closeMenu=()=>{if(!nav||!menu)return;nav.classList.remove("menu-open");document.body.classList.remove("menu-visible");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");};
+ const closeMenu=()=>{if(!nav||!menu)return;nav.classList.remove("menu-open");document.body.classList.remove("menu-visible");menu.setAttribute("aria-expanded","false");menu.setAttribute("aria-label","Open menu");menu.querySelector("span").textContent="Menu";};
  if(menu&&nav){
   menu.addEventListener("click",()=>{const open=!nav.classList.contains("menu-open");nav.classList.toggle("menu-open",open);document.body.classList.toggle("menu-visible",open);menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close menu":"Open menu");menu.querySelector("span").textContent=open?"Close":"Menu";});
   nav.addEventListener("click",e=>{if(e.target.closest(".tab"))closeMenu();});
