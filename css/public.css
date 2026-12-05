@@ -80,8 +80,9 @@ border-radius:8px
 
 /* New public-page visual headers */
 .page-hero{position:relative;min-height:330px;display:flex;align-items:center;overflow:hidden;color:#fff;background:#071a34}
-.page-hero-slides{position:absolute;inset:0}
-.page-hero-slide{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.03);transition:opacity .9s ease,transform 5s ease}
+.page-hero-slides{position:absolute;inset:0;z-index:0;display:block;overflow:hidden;pointer-events:none}
+.page-hero-slide{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;background-color:#071a34;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transform:scale(1.03);transition:opacity .9s ease,transform 5s ease}
+.page-hero-slide.active{opacity:1;transform:scale(1)}
 .page-hero-slide.active{opacity:1;transform:scale(1)}
 .page-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,20,39,.82),rgba(4,20,39,.38),rgba(4,20,39,.68));z-index:1}
 .page-hero-content{position:relative;z-index:2;width:92%;max-width:1180px;margin:auto;padding:58px 0}
