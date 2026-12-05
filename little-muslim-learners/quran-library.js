@@ -221,6 +221,17 @@ function bindVerseButtons(){
   card.querySelectorAll("button[data-action]").forEach(b=>b.onclick=()=>verseAction(k,b.dataset.action));
   card.onclick=()=>rememberProgress(k);
  });
+ updateVersePlayButtons();
+}
+function updateVersePlayButtons(){
+ const activeKey=audio&&!audio.paused&&!audio.ended&&audioQueue.length?audioQueue[queueIndex]:null;
+ document.querySelectorAll(".ayah-card").forEach(card=>{
+  const b=card.querySelector('button[data-action="play"]');if(!b)return;
+  const playing=!!activeKey&&card.dataset.key===activeKey;
+  b.textContent=playing?"⏸ Pause":"▶ Listen";
+  b.setAttribute("aria-label",playing?"Pause recitation":"Play Ayah");
+  b.classList.toggle("audio-playing",playing);
+ });
 }
 function renderVerseActions(k){let c=document.querySelector(`[data-key="${k}"]`);if(!c)return;c.classList.toggle("bookmarked",isBookmarked(k));let b=c.querySelector('[data-action="bookmark"]');if(b)b.textContent=isBookmarked(k)?"🔖 Saved":"🔖 Bookmark"}
 async function verseAction(k,a){
@@ -245,12 +256,13 @@ function playCurrentAudio(){
  const k=audioQueue[queueIndex];highlight(k);rememberProgress(k);
  if(audio){audio.pause();audio.src=""}
  audio=new Audio(audioUrl(k));audio.preload="auto";audio.playbackRate=+(document.getElementById("audioSpeed")?.value||1);audio.volume=+(document.getElementById("audioVolume")?.value||1);
- audio.onended=()=>{if(repeatMode==="ayah"){playCurrentAudio();return}if(queueIndex<audioQueue.length-1){queueIndex++;playCurrentAudio()}else if(repeatMode==="surah"){queueIndex=0;playCurrentAudio()}else if(settings.autoPlayNext){stopAudio()}else stopAudio()};
+ audio.onplay=()=>{updateVersePlayButtons();status(`Playing Mishary Rashid Alafasy — ${k}`,"ok")};
+ audio.onpause=updateVersePlayButtons;
+ audio.onended=()=>{if(repeatMode==="ayah"){playCurrentAudio();return}if(queueIndex<audioQueue.length-1){queueIndex++;playCurrentAudio()}else if(repeatMode==="surah"){queueIndex=0;playCurrentAudio()}else stopAudio()};
  audio.onerror=()=>{status(`Audio could not be loaded for ${k}. Please check your connection and try again.`,"error")};
- audio.onplay=()=>status(`Playing Mishary Rashid Alafasy — ${k}`,"ok");
  audio.play().catch(()=>status("Tap Listen again to start audio. Browser autoplay rules may block playback.","warn"));
 }
-function stopAudio(){if(audio){audio.pause();audio.currentTime=0}document.querySelectorAll(".ayah-card.playing").forEach(x=>x.classList.remove("playing"));audioQueue=[];queueIndex=0}
+function stopAudio(){if(audio){audio.pause();audio.currentTime=0}document.querySelectorAll(".ayah-card.playing").forEach(x=>x.classList.remove("playing"));audioQueue=[];queueIndex=0;updateVersePlayButtons()}
 function playCurrentRepeat(k){audioQueue=[k];queueIndex=0;repeatMode="ayah";playCurrentAudio()}
 async function showWords(k){
  const box=document.querySelector("#extra-"+k.replace(":","-"));if(!box)return;
