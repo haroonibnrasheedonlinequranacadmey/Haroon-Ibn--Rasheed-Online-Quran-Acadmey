@@ -1,11 +1,12 @@
-name: Build Android, Windows and Mac Apps
+name: Build Ramadan Companion Android and Windows Apps
 
 on:
   workflow_dispatch:
   push:
+    branches:
+      - ramadan-companion-standalone
     paths:
-      - "desktop/**"
-      - "android-app/**"
+      - "ramadan-app/**"
       - ".github/workflows/build-apps.yml"
 
 permissions:
@@ -19,81 +20,72 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: ramadan-app/package-lock.json
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
       - uses: android-actions/setup-android@v4
-        with:
-          packages: "platform-tools"
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Install Capacitor
-        working-directory: android-app
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Install app dependencies
+        working-directory: ramadan-app
         run: npm install
-      - name: Create Android project
-        working-directory: android-app
+      - name: Create native Android project
+        working-directory: ramadan-app
         run: npx cap add android
-      - name: Sync Android project
-        working-directory: android-app
+      - name: Sync app into Android
+        working-directory: ramadan-app
         run: npx cap sync android
-      - name: Build installable debug APK
-        working-directory: android-app/android
-        run: ./gradlew assembleDebug
-      - name: Rename APK
+      - name: Build debug APK
+        working-directory: ramadan-app/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: Prepare APK
         run: |
           mkdir -p release-files
-          cp android-app/android/app/build/outputs/apk/debug/app-debug.apk release-files/Haroon-Academy-Android.apk
+          cp ramadan-app/android/app/build/outputs/apk/debug/app-debug.apk release-files/Ramadan-Companion-Android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: android-apk
-          path: release-files/Haroon-Academy-Android.apk
+          name: ramadan-android-apk
+          path: release-files/Ramadan-Companion-Android.apk
+          if-no-files-found: error
 
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            command: dist:win
-            file: "desktop/dist/Haroon-Academy-Windows-Setup.exe"
-            artifact: windows-installer
-          - os: macos-latest
-            command: dist:mac
-            file: "desktop/dist/Haroon-Academy-macOS.dmg"
-            artifact: mac-installer
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
-        working-directory: desktop
+          cache: npm
+          cache-dependency-path: ramadan-app/package-lock.json
+      - name: Install app dependencies
+        working-directory: ramadan-app
         run: npm install
-      - name: Build installer
-        working-directory: desktop
-        run: npm run ${{ matrix.command }}
+      - name: Build Windows installer
+        working-directory: ramadan-app
+        run: npm run desktop:win
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.file }}
+          name: ramadan-windows-installer
+          path: ramadan-app/dist/*.exe
+          if-no-files-found: error
 
   publish:
-    needs: [android, desktop]
+    needs: [android, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: release-files
           merge-multiple: true
-      - name: Publish installers to GitHub Releases
+      - name: Publish Android and Windows downloads
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: app-v1.0.${{ github.run_number }}
-          name: Haroon Academy Apps v1.0.${{ github.run_number }}
+          tag_name: ramadan-companion-v1.0.${{ github.run_number }}
+          name: Ramadan Companion v1.0.${{ github.run_number }}
           files: |
-            release-files/Haroon-Academy-Android.apk
-            release-files/Haroon-Academy-Windows-Setup.exe
-            release-files/Haroon-Academy-macOS.dmg
+            release-files/Ramadan-Companion-Android.apk
+            release-files/*.exe
           generate_release_notes: true
