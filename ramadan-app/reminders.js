@@ -1,7 +1,7 @@
 (()=>{'use strict';
-const KEY='ramadan-companion-reminders-v1',q=s=>document.querySelector(s);
-const defaults={fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true,quran:true,suhoor:true,iftar:true,quranTime:'18:30',extraTime:'20:30',extraLabel:'Personal activity',audioUrl:'',soundEnabled:true,vibrationEnabled:true,enabled:false};
-const read=()=>{try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(_){return {...defaults}}};
+const KEY='ramadan-companion:ramadan-companion-reminders-v1',LEGACY_KEY='ramadan-companion-reminders-v1',q=s=>document.querySelector(s);
+const defaults={fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true,quran:true,suhoor:true,iftar:true,quranTime:'18:30',extraTime:'20:30',extraLabel:'Personal activity',audioUrl:'',soundEnabled:true,vibrationEnabled:true,enabled:false,extra:false};
+const read=()=>{try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY)||'{}')}}catch(_){return {...defaults}}};
 const save=x=>{localStorage.setItem(KEY,JSON.stringify(x));window.RamadanAccount?.syncPreferences?.().catch(e=>console.warn('Cloud preference sync:',e))};
 let loop=null,visibilityHandler=null;
 function panel(){const root=q('#ramadanRoot');if(!root||q('#raReminders'))return;const d=read();root.insertAdjacentHTML('beforeend',`
@@ -10,7 +10,7 @@ function panel(){const root=q('#ramadanRoot');if(!root||q('#raReminders'))return
 <p class="ra-notice-help">Choose which reminders you want. Prayer reminders follow the selected city’s prayer timetable. Add an Adhan audio file URL if you have permission to use that recording. The browser can play audio only while the app is active and allowed by the device.</p>
 <div class="ra-notice-grid">
 <label><input type="checkbox" data-rem="fajr"> Fajr Adhan reminder</label><label><input type="checkbox" data-rem="dhuhr"> Dhuhr Adhan reminder</label><label><input type="checkbox" data-rem="asr"> Asr Adhan reminder</label><label><input type="checkbox" data-rem="maghrib"> Maghrib Adhan / Iftar</label><label><input type="checkbox" data-rem="isha"> Isha reminder</label><label><input type="checkbox" data-rem="suhoor"> Suhoor reminder (30 min before Fajr)</label><label><input type="checkbox" data-rem="iftar"> Iftar reminder (10 min before Maghrib)</label><label><input type="checkbox" data-rem="quran"> Daily Quran reminder</label>
-<label>Quran reminder time<input id="raQuranTime" type="time"></label><label>Extra personal reminder time<input id="raExtraTime" type="time"></label><label>What should this reminder say?<input id="raExtraLabel" type="text" maxlength="60" placeholder="e.g. Family dua / study"></label><label>Adhan audio URL (optional)<input id="raAudioUrl" type="url" placeholder="https://…/adhan.mp3"></label><label><input id="raSoundEnabled" type="checkbox"> Play sound when a reminder fires</label><label><input id="raVibrationEnabled" type="checkbox"> Vibrate on notifications (device support required)</label>
+<label>Quran reminder time<input id="raQuranTime" type="time"></label><label>Extra personal reminder time<input id="raExtraTime" type="time"></label><label><input type="checkbox" data-rem="extra"> Enable personal reminder</label><label>What should this reminder say?<input id="raExtraLabel" type="text" maxlength="60" placeholder="e.g. Family dua / study"></label><label>Adhan audio URL (optional)<input id="raAudioUrl" type="url" placeholder="https://…/adhan.mp3"></label><label><input id="raSoundEnabled" type="checkbox"> Play sound when a reminder fires</label><label><input id="raVibrationEnabled" type="checkbox"> Vibrate on notifications (device support required)</label>
 </div><div class="ra-notice-actions"><button id="raEnable">Allow notifications & enable reminders</button><button id="raTest">Test notification sound</button><button id="raSave">Save reminder settings</button></div><p class="ra-status" id="raReminderStatus">Reminders are off.</p>
 <p class="ra-notice-help">Important: scheduled reminders while the app is completely closed require a real Web Push sender/server and a saved push subscription. This app includes the service-worker notification receiver, but server delivery must be configured before background Adhan can be guaranteed. Android/iPhone battery controls and notification permissions also affect delivery.</p>
 </section>`);
@@ -45,7 +45,7 @@ function start(){
   await send('suhoor',x.suhoor,toMin(t.Fajr)-30,'Suhoor reminder','Fajr is approaching in 30 minutes.');
   await send('iftar',x.iftar,toMin(t.Maghrib)-10,'Iftar reminder','Maghrib is approaching in 10 minutes.');
   await send('quran',x.quran,toMin(x.quranTime),'Daily Quran reminder','It is your planned Quran reading time.');
-  await send('personal',true,toMin(x.extraTime),x.extraLabel||'Personal reminder','It is time for: '+(x.extraLabel||'your planned activity')+'.');
+  await send('personal',x.extra,toMin(x.extraTime),x.extraLabel||'Personal reminder','It is time for: '+(x.extraLabel||'your planned activity')+'.');
  };
  tick();
  loop=setInterval(tick,5000);
