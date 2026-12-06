@@ -10,6 +10,7 @@ async function enable(){
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(cfg.vapidPublicKey)});
  const json=sub.toJSON();const {data:{user},error:uerr}=await c.auth.getUser();if(uerr||!user)throw new Error('Your sign-in session expired. Please sign in again.');
  const {error}=await c.from('push_subscriptions').upsert({user_id:user.id,endpoint:json.endpoint,subscription:json},{onConflict:'user_id,endpoint'});if(error)throw error;
+ const key='ramadan-companion:ramadan-companion-reminders-v1';let prefs={};try{prefs=JSON.parse(localStorage.getItem(key)||localStorage.getItem('ramadan-companion-reminders-v1')||'{}')}catch(_){}prefs.enabled=true;localStorage.setItem(key,JSON.stringify(prefs));window.RamadanAppReminders?.start?.();
  status('Background push is enabled on this device.');return true;
 }
 async function test(){const c=await client();const {data,error}=await c.functions.invoke('ramadan-push',{body:{action:'test'}});if(error)throw error;status(data?.sent?'A test push was sent. Check your notification tray.':'No active push subscription was found. Enable background notifications first.');}
