@@ -1,17 +1,27 @@
 # Ramadan Companion build notes
 
-The Android debug APK and Windows NSIS installer are built by GitHub Actions.
+## Builds
+- Android debug APK artifact: `ramadan-android-apk`
+- Windows NSIS installer artifact: `ramadan-windows-installer`
+- GitHub Actions workflow: `.github/workflows/ramadan-companion-ci.yml`
 
-- Android workflow artifact: `ramadan-android-apk`
-- Windows workflow artifact: `ramadan-windows-installer`
-- Workflow: `.github/workflows/ramadan-companion-ci.yml`
+## Separate Ramadan Supabase project
+Run these SQL files in order, only in the Ramadan Companion project:
+1. `supabase/ramadan-companion.sql` (only if the base schema has not already been run)
+2. `supabase/002-completion-migration.sql`
+3. `supabase/003-push-notifications.sql`
 
-The workflow creates build artifacts for validation. It does not publish a public release automatically.
+Deploy `supabase/functions/ramadan-push/index.ts` as the Edge Function `ramadan-push`. Set these Edge Function secrets:
+- `SUPABASE_URL` = Ramadan project URL
+- `SUPABASE_ANON_KEY` = Ramadan project's publishable/anon key
+- `SUPABASE_SERVICE_ROLE_KEY` = Ramadan project's service-role secret (dashboard only; never commit it)
+- `VAPID_PUBLIC_KEY` = public key in `supabase-config.js`
+- `VAPID_PRIVATE_KEY` = matching private key supplied separately to the project owner; keep secret
+- `VAPID_SUBJECT` = `mailto:easyquranlearning10@gmail.com`
+- `CRON_SECRET` = a long random secret of your own
 
-Before enabling cloud progress sync, run:
-1. `supabase/ramadan-companion.sql` in the dedicated Ramadan Companion Supabase project if the base schema has not already been applied.
-2. `supabase/002-completion-migration.sql` in that same project.
+The app subscribes a signed-in browser/device and can send a test push. For app-closed scheduled reminders, create a Supabase Cron job that POSTs `{"action":"dispatch"}` to `/functions/v1/ramadan-push` every minute with header `Authorization: Bearer <CRON_SECRET>` and `Content-Type: application/json`. Keep CRON_SECRET and service-role key out of browser code.
 
-Do not use the Quran Academy Supabase project for this app. Never commit Supabase service-role keys, VAPID private keys, or database passwords.
+Push delivery depends on OS/browser support, permission, internet access, VAPID secrets and an active subscription. Verify test and scheduled pushes on a real Android device. Web Push on Windows requires a supported Chromium-based browser/PWA; the Electron installer needs native Windows scheduling before app-closed delivery can be promised. Android native APK delivery must also be tested separately.
 
-Background push reminders need a deployed server-side sender and VAPID secrets. Android native background alarms and real-device notification delivery must be tested separately before promising guaranteed reminders while the app is closed.
+Never use the Quran Academy Supabase project. Never commit service-role keys, VAPID private keys, CRON secrets, or database passwords.
