@@ -1,4 +1,4 @@
-const CACHE='ramadan-companion-v5';
+const CACHE='ramadan-companion-v6';
 const CORE=['./','./index.html','./app.css','./reminders.js','./account.js','./supabase-config.js','./manifest.webmanifest','./ramadan-world.js','./ramadan-world-plus.js','./quran-tools.js','./ramadan-world.css','./ramadan-icon.svg'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await Promise.all(CORE.map(async p=>{try{const r=await fetch(p,{cache:'reload'});if(r.ok)await c.put(p,r)}catch(_){}}))})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('ramadan-companion-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
