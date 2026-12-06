@@ -9,7 +9,7 @@ alter table public.notification_preferences
 
 -- Enforce the same minimum age on the database, not only in the signup form.
 create or replace function public.validate_ramadan_profile_dob()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 begin
   if new.date_of_birth > (current_date - interval '13 years')::date then
     raise exception 'Ramadan Companion accounts require users to be at least 13 years old.';
@@ -19,7 +19,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists profiles_validate_ramadan_dob on public.profiles;
 create trigger profiles_validate_ramadan_dob
