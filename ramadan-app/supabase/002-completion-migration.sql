@@ -7,6 +7,25 @@ alter table public.notification_preferences
   add column if not exists audio_url text,
   add column if not exists enabled boolean not null default false;
 
+-- Enforce the same minimum age on the database, not only in the signup form.
+create or replace function public.validate_ramadan_profile_dob()
+returns trigger language plpgsql as $
+begin
+  if new.date_of_birth > (current_date - interval '13 years')::date then
+    raise exception 'Ramadan Companion accounts require users to be at least 13 years old.';
+  end if;
+  if new.date_of_birth < (current_date - interval '120 years')::date then
+    raise exception 'Please enter a valid date of birth.';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists profiles_validate_ramadan_dob on public.profiles;
+create trigger profiles_validate_ramadan_dob
+before insert or update of date_of_birth on public.profiles
+for each row execute function public.validate_ramadan_profile_dob();
+
 create table if not exists public.user_app_data (
   user_id uuid not null references auth.users(id) on delete cascade,
   storage_key text not null check (char_length(storage_key) between 1 and 180),
