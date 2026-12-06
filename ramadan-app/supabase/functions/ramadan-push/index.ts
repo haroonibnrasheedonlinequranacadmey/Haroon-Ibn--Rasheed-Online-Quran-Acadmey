@@ -16,9 +16,10 @@ Deno.serve(async req=>{
    const {data:due,error}=await admin.from("scheduled_notifications").select("*").is("sent_at",null).lte("scheduled_at",new Date().toISOString()).limit(100);
    if(error)throw error;let sent=0,failed=0;
    for(const job of due||[]){
+    let sentForJob=0;
     const {data:subs,error:se}=await admin.from("push_subscriptions").select("id,subscription").eq("user_id",job.user_id);if(se)throw se;
-    for(const sub of subs||[]){try{await webpush.sendNotification(sub.subscription,JSON.stringify(job.payload));sent++}catch(e){failed++;const code=(e as {statusCode?:number}).statusCode;if(code===404||code===410)await admin.from("push_subscriptions").delete().eq("id",sub.id)}}
-    await admin.from("scheduled_notifications").update({sent_at:new Date().toISOString()}).eq("id",job.id);
+    for(const sub of subs||[]){try{await webpush.sendNotification(sub.subscription,JSON.stringify(job.payload));sent++;sentForJob++}catch(e){failed++;const code=(e as {statusCode?:number}).statusCode;if(code===404||code===410)await admin.from("push_subscriptions").delete().eq("id",sub.id)}}
+    if(sentForJob>0||!(subs||[]).length)await admin.from("scheduled_notifications").update({sent_at:new Date().toISOString()}).eq("id",job.id);
    }
    return json({processed:(due||[]).length,sent,failed});
   }
