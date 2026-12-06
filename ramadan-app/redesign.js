@@ -9,6 +9,10 @@ const links=[
  ['🔔','Notifications','Prayer and personal reminders','#raReminders'],
  ['💝','Zakat calculator','Estimate your zakat','#rwZakat'],
  ['📿','Digital tasbeeh','Open dhikr counter','#rcTasbeeh'],
+ ['🧭','Qibla direction','Find the direction of Makkah','#rcQibla'],
+ ['🌿','Year-round worship','Continue worship throughout the year','#rcYearRound'],
+ ['👨‍👩‍👧‍👦','Family profiles','Track family worship separately','#rcFamily'],
+ ['📊','Progress reports','Review your weekly consistency','#rcReports'],
  ['👤','My account','Account and sign out','.rc-account']
 ];
 function jump(sel){const el=$(sel);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});if(el.focus)el.focus({preventScroll:true})}
