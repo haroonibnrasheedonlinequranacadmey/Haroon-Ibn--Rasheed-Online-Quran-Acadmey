@@ -25,11 +25,13 @@ async function sound(){const x=read();if(x.audioUrl){const a=new Audio(x.audioUr
 async function notify(title,body,withSound=false){const x=read();try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.ready;await r.showNotification(title,{body,icon:'./ramadan-icon.svg',badge:'./ramadan-icon.svg',vibrate:x.vibrationEnabled?[250,100,250]:[]})}else new Notification(title,{body})}catch(_){}if(withSound&&x.soundEnabled)try{await sound()}catch(_){}}
 function start(){
  clearInterval(loop);
- const native=!!window.Capacitor?.isNativePlatform?.();\n if(!native&&(!('Notification'in window)||Notification.permission!=='granted'))return;
+ const native=!!window.Capacitor?.isNativePlatform?.();
+ if(!native&&(!('Notification'in window)||Notification.permission!=='granted'))return;
  const firedKey=KEY+'-fired';
  const wasSent=k=>{try{return (JSON.parse(localStorage.getItem(firedKey)||'[]')).includes(k)}catch(_){return false}};
  const markSent=k=>{let a=[];try{a=JSON.parse(localStorage.getItem(firedKey)||'[]')}catch(_){}a.push(k);localStorage.setItem(firedKey,JSON.stringify(a.slice(-80)))};
  const tick=async()=>{
+  if(native)return;
   const x=read(),t=window.RamadanWorld?.getTimings?.(),clock=window.RamadanWorld?.getCityClock?.();
   if(!x.enabled||!t||!clock)return;
   const date=window.RamadanWorld?.getCityDate?.()||new Date().toISOString().slice(0,10);
