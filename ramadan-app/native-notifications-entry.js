@@ -21,7 +21,6 @@ window.RamadanNativeNotifications = {
         body: j.body,
         schedule: { at: new Date(j.scheduled_at), allowWhileIdle: true },
         sound: null,
-        smallIcon: 'ic_stat_icon_config_sample',
         actionTypeId: '',
         extra: { url: './' }
       }))
