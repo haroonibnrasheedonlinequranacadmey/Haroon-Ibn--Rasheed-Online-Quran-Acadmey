@@ -48,7 +48,9 @@ function start(){
   await send('personal',x.extra,toMin(x.extraTime),x.extraLabel||'Personal reminder','It is time for: '+(x.extraLabel||'your planned activity')+'.');
  };
  tick();
- loop=setInterval(tick,5000);
+ const syncPush=()=>{const now=Date.now();if(now-lastPushScheduleAt<6*60*60*1000)return;lastPushScheduleAt=now;window.RamadanPush?.syncSchedule(read(),window.RamadanWorld?.getTimings?.(),window.RamadanWorld?.getCityClock?.(),window.RamadanWorld?.getCityDate?.())};
+ syncPush();
+ loop=setInterval(()=>{tick();syncPush()},5000);
  if(visibilityHandler)document.removeEventListener('visibilitychange',visibilityHandler);
  visibilityHandler=()=>{if(!document.hidden)tick()};
  document.addEventListener('visibilitychange',visibilityHandler);
