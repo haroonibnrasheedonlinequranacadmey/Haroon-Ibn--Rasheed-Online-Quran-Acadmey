@@ -56,5 +56,5 @@ function start(){
  document.addEventListener('visibilitychange',visibilityHandler);
 }
 function init(){panel();const d=read();if(d.enabled&&Notification.permission==='granted')start();const root=q('#ramadanRoot');if(root&&!root.dataset.reminderObserver){root.dataset.reminderObserver='1';new MutationObserver(()=>{if(q('.rw-app')&&!q('#raReminders'))panel()}).observe(root,{childList:true,subtree:true})}}
-window.RamadanAppReminders={init};
+window.RamadanAppReminders={init,start};
 })();
