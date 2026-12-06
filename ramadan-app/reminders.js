@@ -25,7 +25,7 @@ async function sound(){const x=read();if(x.audioUrl){const a=new Audio(x.audioUr
 async function notify(title,body,withSound=false){const x=read();try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.ready;await r.showNotification(title,{body,icon:'./ramadan-icon.svg',badge:'./ramadan-icon.svg',vibrate:x.vibrationEnabled?[250,100,250]:[]})}else new Notification(title,{body})}catch(_){}if(withSound&&x.soundEnabled)try{await sound()}catch(_){}}
 function start(){
  clearInterval(loop);
- if(Notification.permission!=='granted')return;
+ const native=!!window.Capacitor?.isNativePlatform?.();\n if(!native&&(!('Notification'in window)||Notification.permission!=='granted'))return;
  const firedKey=KEY+'-fired';
  const wasSent=k=>{try{return (JSON.parse(localStorage.getItem(firedKey)||'[]')).includes(k)}catch(_){return false}};
  const markSent=k=>{let a=[];try{a=JSON.parse(localStorage.getItem(firedKey)||'[]')}catch(_){}a.push(k);localStorage.setItem(firedKey,JSON.stringify(a.slice(-80)))};
@@ -55,6 +55,6 @@ function start(){
  visibilityHandler=()=>{if(!document.hidden)tick()};
  document.addEventListener('visibilitychange',visibilityHandler);
 }
-function init(){panel();const d=read();if(d.enabled&&Notification.permission==='granted')start();const root=q('#ramadanRoot');if(root&&!root.dataset.reminderObserver){root.dataset.reminderObserver='1';new MutationObserver(()=>{if(q('.rw-app')&&!q('#raReminders'))panel()}).observe(root,{childList:true,subtree:true})}}
+function init(){panel();const d=read();if(d.enabled&&(window.Capacitor?.isNativePlatform?.()||('Notification'in window&&Notification.permission==='granted')))start();const root=q('#ramadanRoot');if(root&&!root.dataset.reminderObserver){root.dataset.reminderObserver='1';new MutationObserver(()=>{if(q('.rw-app')&&!q('#raReminders'))panel()}).observe(root,{childList:true,subtree:true})}}
 window.RamadanAppReminders={init,start};
 })();
