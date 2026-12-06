@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'www');
-const files = ['index.html','ramadan-world.js','ramadan-world-plus.js','ramadan-world.css','app.css','reminders.js','account.js','supabase-config.js','ramadan-icon.svg','manifest.webmanifest','sw.js'];
+const files = ['index.html','ramadan-world.js','ramadan-world-plus.js','ramadan-world.css','app.css','reminders.js','push.js','account.js','supabase-config.js','ramadan-icon.svg','manifest.webmanifest','sw.js'];
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 for (const file of files) {
