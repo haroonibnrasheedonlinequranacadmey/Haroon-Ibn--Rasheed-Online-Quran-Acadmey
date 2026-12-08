@@ -366,24 +366,54 @@ function prayerHTML(){return `<section class="namaz-section">
 function namazTopicImage(x){const c=x.c||'';let k='prayer';if(/طہارت|وضو|غسل|مسواک|تیمم/.test(c))k='wudu';else if(/مسجد|امامت|باجماعت|صف بندی/.test(c))k='mosque';else if(/قراءت|قرآن/.test(c))k='quran';else if(/دعا|اذکار|وتر|قنوت/.test(c))k='dua';else if(/سفر/.test(c))k='travel';else if(/عید/.test(c))k='eid';else if(/جنازہ|وفات|قبر/.test(c))k='funeral';return 'assets/namaz/'+k+'.svg'}
 function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-card" data-topic="${n}"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="${namazTopicImage(x)}" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">${x.i||'📖'}</span></span><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · کتاب: صفحہ ${x.p}</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>`}
 
+let namazPdfDocumentPromise=null;
 async function renderNamazPdfPages(first,last,printedFirst,printedLast){
  const host=document.getElementById('namazPdfPages');if(!host)return;
+ host.innerHTML='<p class="namaz-pdf-status">اصل صفحات تیار ہو رہے ہیں…</p>';
  try{
-  if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});}
+  if(!window.pdfjsLib)throw new Error('PDF.js لائبریری دستیاب نہیں');
   window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const pdf=await window.pdfjsLib.getDocument('assets/namaz-e-nabavi.pdf').promise;
-  const end=Math.min(last,pdf.numPages);host.innerHTML='';
-  for(let pageNo=first;pageNo<=end;pageNo++){
-   const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale:1.35});
-   const canvas=document.createElement('canvas');canvas.className='namaz-source-page';canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','نمازِ نبوی اصل صفحہ '+(pageNo+1));
-   const wrap=document.createElement('figure');wrap.className='namaz-source-page-wrap';
-   const caption=document.createElement('figcaption');caption.textContent='اصل کتاب — صفحہ '+(pageNo+1);
-   wrap.append(canvas,caption);host.appendChild(wrap);
-   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+  if(!namazPdfDocumentPromise){
+   namazPdfDocumentPromise=window.pdfjsLib.getDocument({url:new URL('assets/namaz-e-nabavi.pdf',document.baseURI).href}).promise;
   }
-  if(!host.children.length)host.textContent='اس عنوان کے صفحات دستیاب نہیں۔';
- }catch(error){host.innerHTML='<p>اصل صفحات لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ کنکشن چیک کریں۔</p>';console.error('Namaz PDF render:',error);}
+  const pdf=await namazPdfDocumentPromise;
+  const startPage=Math.max(1,Math.min(pdf.numPages,Number(first)||1));
+  const endPage=Math.max(startPage,Math.min(pdf.numPages,Number(last)||startPage));
+  host.innerHTML='';
+  for(let pageNo=startPage;pageNo<=endPage;pageNo++){
+   const wrap=document.createElement('figure');wrap.className='namaz-source-page-wrap';
+   const canvas=document.createElement('canvas');canvas.className='namaz-source-page';
+   const caption=document.createElement('figcaption');
+   caption.textContent='اصل کتاب — صفحہ '+(Number(printedFirst||1)+(pageNo-startPage));
+   wrap.append(canvas,caption);host.appendChild(wrap);
+   try{
+    const page=await pdf.getPage(pageNo);
+    const base=page.getViewport({scale:1});
+    const maxWidth=Math.min(900,Math.max(280,host.clientWidth-20));
+    const scale=Math.min(1.25,Math.max(.75,maxWidth/base.width));
+    const viewport=page.getViewport({scale});
+    const dpr=Math.min(1.5,window.devicePixelRatio||1);
+    canvas.width=Math.ceil(viewport.width*dpr);canvas.height=Math.ceil(viewport.height*dpr);
+    canvas.style.width=Math.ceil(viewport.width)+'px';canvas.style.height=Math.ceil(viewport.height)+'px';
+    const ctx=canvas.getContext('2d',{alpha:false});
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    await page.render({canvasContext:ctx,viewport}).promise;
+   }catch(pageError){
+    canvas.remove();
+    const error=document.createElement('p');error.className='namaz-pdf-page-error';
+    error.textContent='صفحہ '+(Number(printedFirst||1)+(pageNo-startPage))+' لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+    const retry=document.createElement('button');retry.type='button';retry.textContent='صفحہ دوبارہ لوڈ کریں';
+    retry.addEventListener('click',()=>{namazPdfDocumentPromise=null;renderNamazPdfPages(first,last,printedFirst,printedLast)});
+    wrap.append(error,retry);console.error('Namaz PDF page '+pageNo,pageError);
+   }
+  }
+  if(!host.children.length)host.innerHTML='<p>اس باب کے صفحات دستیاب نہیں۔</p>';
+ }catch(error){
+  namazPdfDocumentPromise=null;
+  host.innerHTML='<div class="namaz-pdf-error"><p>اصل صفحات لوڈ نہیں ہو سکے۔</p><button type="button" id="namazPdfRetry">دوبارہ کوشش کریں</button></div>';
+  host.querySelector('#namazPdfRetry')?.addEventListener('click',()=>renderNamazPdfPages(first,last,printedFirst,printedLast));
+  console.error('Namaz PDF render:',error);
+ }
 }
 
 function bindNamazLibrary(){
