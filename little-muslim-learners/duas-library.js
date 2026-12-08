@@ -359,6 +359,10 @@ const topicSections=[
  {title:"تسبیح اور فضائلِ ذکر",sub:"تسبیح، تحمید، تہلیل اور تکبیر کے فضائل",filter:"تسبیح اور فضائلِ ذکر",photo:"photo-1609599006353-e629aaabfeae"}
 ];
 const cats=['تمام دعائیں',...new Set(items.map(x=>x.c))];
+const topicPhotos={'تسبیح اور فضائلِ ذکر':'photo-1609599006353-e629aaabfeae','ذبح اور قربانی':'photo-1512621776951-a57141f2eefd','خوف اور بدشگونی':'photo-1609599006353-e629aaabfeae'};
+cats.slice(1).forEach(category=>{if(!topicSections.some(topic=>topic.filter===category)){topicSections.push({title:category,sub:'اس موضوع کی دعائیں، اذکار اور متعلقہ رہنمائی',filter:category,photo:topicPhotos[category]||'photo-1609599006353-e629aaabfeae'})}});
+for(let i=topicSections.length-1;i>=0;i--){if(topicSections.slice(0,i).some(t=>t.filter===topicSections[i].filter))topicSections.splice(i,1)}
+
 const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let selected='تمام دعائیں',query='',favorites=new Set(),learned=new Set(),detailIndex=null;
 try{favorites=new Set(JSON.parse(localStorage.getItem('mishkat-dua-favs-v1')||'[]'));learned=new Set(JSON.parse(localStorage.getItem('mishkat-dua-learned-v1')||'[]'))}catch{}
@@ -425,6 +429,9 @@ render=function(){
  '<article class="md-tool-card md-notebook"><h3>📝 میری ذاتی دعائیں اور نوٹس</h3><textarea id="mdPersonalNotes" rows="4" placeholder="اپنی ذاتی دعائیں یا یاددہانی یہاں لکھیں...">'+esc(note)+'</textarea><div class="md-actions"><button id="mdSaveNotes">محفوظ کریں</button><button id="mdShareNotes">شیئر کریں</button></div><small id="mdNoteStatus">نوٹس صرف اسی ڈیوائس پر محفوظ ہیں۔</small></article>'+
  '<article class="md-tool-card"><h3>❓ دعا کوئز</h3><p>سونے سے پہلے کون سی دعا پڑھی جاتی ہے؟</p><div class="md-actions"><button data-md-quiz="sleep">بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا</button><button data-md-quiz="wrong">اللَّهُمَّ صَيِّبًا نَافِعًا</button></div><small id="mdQuizStatus">صحیح جواب منتخب کریں۔</small></article>';
  const tools=root.querySelector('.md-tools');if(tools)tools.after(extra);
+ const offlineCard=document.createElement('article');offlineCard.className='md-tool-card md-offline-card';offlineCard.innerHTML='<h3>📥 آف لائن لائبریری</h3><p>دعاؤں کا ڈیٹا اور ڈیزائن اس ڈیوائس میں محفوظ کریں تاکہ انٹرنیٹ نہ ہونے پر بھی مطالعہ ممکن ہو۔</p><button type="button" id="mdCacheDuas">آف لائن محفوظ کریں</button><small id="mdOfflineStatus">آف لائن استعمال کے لیے فائلیں محفوظ کرنے کا اختیار</small>';extra.querySelector('.md-extra-grid')?.append(offlineCard);
+ offlineCard.querySelector('#mdCacheDuas').onclick=async()=>{const status=offlineCard.querySelector('#mdOfflineStatus');if(!('caches'in window)){status.textContent='اس براؤزر میں آف لائن کیش دستیاب نہیں۔';return}try{const cache=await caches.open('mishkat-duas-offline-v1');await cache.addAll(['./index.html','./duas-library.js','./duas-library.css']);status.textContent='لائبریری کی بنیادی فائلیں آف لائن محفوظ ہوگئیں۔';}catch(e){status.textContent='محفوظ نہ ہو سکا؛ صفحہ آن لائن کھول کر دوبارہ کوشش کریں۔'}};
+
  extra.querySelector('#mdToday').onclick=()=>{detailIndex=dailyIndex;render();window.scrollTo({top:0,behavior:'smooth'})};
  extra.querySelector('#mdTasPlus').onclick=()=>{tas++;localStorage.setItem('mishkat-tasbeeh-v1',tas);extra.querySelector('#mdTasCount').textContent=tas};
  extra.querySelector('#mdTasReset').onclick=()=>{tas=0;localStorage.setItem('mishkat-tasbeeh-v1','0');extra.querySelector('#mdTasCount').textContent='0'};
