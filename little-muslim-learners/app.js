@@ -483,6 +483,33 @@ function namazSourceLessonHTML(x){
  '<div class="namaz-learning-note"><b>ماخذ اور حدود</b><p>یہ اصل کتاب کے صفحات '+lesson.pages+' کا اپنے الفاظ میں خلاصہ ہے، لفظ بہ لفظ نقل نہیں۔ فقہی اختلاف یا ذاتی صورتِ حال کے حکم کے لیے مستند اہلِ علم سے رجوع کریں۔</p></div></div>';
 }
 
+function namazArabicSummary(x){
+ const lessons={
+ 'نماز کی فرضیت، فضیلت اور اہمیت':{
+  h:'فَرْضِيَّةُ الصَّلَاةِ وَفَضْلُهَا وَأَهَمِّيَّتُهَا',
+  p:'يُبَيِّنُ هٰذَا الْبَابُ مَكَانَةَ الصَّلَاةِ فِي الْإِسْلَامِ، وَأَنَّهَا عِبَادَةٌ عَظِيمَةٌ يَلْتَزِمُ بِهَا الْمُسْلِمُ فِي أَوْقَاتِهَا. وَيَتَنَاوَلُ تَعْلِيمَ الْأَوْلَادِ الصَّلَاةَ، وَالْمُحَافَظَةَ عَلَى الْجَمَاعَةِ، وَالْمُبَادَرَةَ إِلَى أَدَائِهَا فِي وَقْتِهَا. وَالْمَقْصُودُ تَرْبِيَةُ النَّفْسِ وَالْأَهْلِ عَلَى الْعِبَادَةِ وَالْمُدَاوَمَةِ عَلَيْهَا.'
+ },
+ 'احکامِ طہارت':{
+  h:'أَحْكَامُ الطَّهَارَةِ',
+  p:'يَدُورُ هٰذَا الْبَابُ حَوْلَ الطَّهَارَةِ الَّتِي تَتَعَلَّقُ بِصِحَّةِ الصَّلَاةِ. وَيَشْمَلُ أَحْكَامَ الْمَاءِ، وَآدَابَ قَضَاءِ الْحَاجَةِ، وَالْأَذْكَارَ الْمَأْثُورَةَ عِنْدَ دُخُولِ الْخَلَاءِ وَالْخُرُوجِ مِنْهُ. وَيَنْبَغِي لِلْمُتَعَلِّمِ أَنْ يُمَيِّزَ بَيْنَ أَحْكَامِ الْمَاءِ وَالنَّجَاسَةِ وَآدَابِ النَّظَافَةِ.'
+ },
+ 'پانی کے احکام':{
+  h:'أَحْكَامُ الْمَاءِ',
+  p:'يَبْحَثُ هٰذَا الْمَوْضُوعُ فِي طَهَارَةِ الْمَاءِ وَاسْتِعْمَالِهِ فِي الْوُضُوءِ وَالْغُسْلِ. وَيَجِبُ النَّظَرُ فِي حَالِ الْمَاءِ وَمَا قَدْ يَقَعُ فِيهِ مِنْ نَجَاسَةٍ، وَلَا يُحْكَمُ عَلَى جَمِيعِ الصُّوَرِ بِحُكْمٍ وَاحِدٍ دُونَ تَفْصِيلٍ.'
+ },
+ 'رفع حاجت کے آداب و مسائل':{
+  h:'آدَابُ قَضَاءِ الْحَاجَةِ وَمَسَائِلُهَا',
+  p:'يَشْتَمِلُ هٰذَا الْبَابُ عَلَى آدَابِ دُخُولِ الْخَلَاءِ وَالْخُرُوجِ مِنْهُ، وَحِفْظِ النَّظَافَةِ، وَتَجَنُّبِ إِيذَاءِ النَّاسِ أَوْ تَلْوِيثِ الْأَمَاكِنِ الَّتِي يَنْتَفِعُونَ بِهَا. وَمِنْ مُهِمَّاتِهِ تَعَلُّمُ الدُّعَاءِ وَمُرَاعَاةُ السِّتْرِ وَالطَّهَارَةِ.'
+ },
+ 'نجاستوں کی تطہیر':{
+  h:'تَطْهِيرُ النَّجَاسَاتِ',
+  p:'يُوَضِّحُ هٰذَا الْبَابُ أَهَمِّيَّةَ إِزَالَةِ النَّجَاسَةِ عَنِ الْبَدَنِ وَالثَّوْبِ وَمَكَانِ الصَّلَاةِ. وَيُرَاعَى فِي ذٰلِكَ نَوْعُ النَّجَاسَةِ وَالطَّرِيقَةُ الْمُنَاسِبَةُ لِإِزَالَتِهَا، مَعَ الرُّجُوعِ إِلَى الدَّلِيلِ وَتَفْصِيلِ أَهْلِ الْعِلْمِ فِي الْمَسَائِلِ الْخَاصَّةِ.'
+ }
+ };
+ const a=lessons[x.t];if(!a)return '';
+ return '<section class="namaz-arabic-summary" lang="ar" dir="rtl" style="margin:18px 0;padding:18px;border:1px solid #d9e5d9;border-radius:14px;background:#f7faf6;color:#173d31;text-align:right"><span style="font-size:12px;font-weight:700;color:#6b815f">مُلَخَّصٌ تَعْلِيمِيٌّ بِاللُّغَةِ الْعَرَبِيَّةِ</span><h4 style="font-size:23px;line-height:1.8;margin:8px 0">'+a.h+'</h4><p style="font-size:19px;line-height:2.1;margin:0">'+a.p+'</p><small style="display:block;margin-top:10px;color:#647568">هٰذَا شَرْحٌ تَعْلِيمِيٌّ مُعَادُ الصِّيَاغَةِ، وَلَيْسَ نَصًّا مَنْقُولًا مِنَ الْكِتَابِ.</small></section>';
+}
+
 function bindNamazLibrary(){
  const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
  if(!grid||!search||!detail||!cats)return;
@@ -494,7 +521,7 @@ function bindNamazLibrary(){
   const x=NAMAZ_TOPICS[n];if(!x)return;
   history.replaceState(null,'',location.pathname+location.search+'#namaz-'+n);
   detail.hidden=false;
-  const prayerContent=namazSourceLessonHTML(x)+namazCorePrayerHTML(x)+namazPrayerTextHTML(x)+namazTasbeehHTML(x);
+  const prayerContent=namazArabicSummary(x)+namazSourceLessonHTML(x)+namazCorePrayerHTML(x)+namazPrayerTextHTML(x)+namazTasbeehHTML(x);
   detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام ابواب پر واپس</button>'+
    '<div class="namaz-detail-hero"><span>'+x.c+'</span>'+
    '<div class="namaz-detail-art-wrap"><img class="namaz-detail-art" src="'+namazTopicImage(x)+'" alt="'+x.t+'" loading="lazy"></div>'+
