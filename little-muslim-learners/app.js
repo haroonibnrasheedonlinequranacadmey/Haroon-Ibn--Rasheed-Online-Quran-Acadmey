@@ -150,55 +150,49 @@ const duas=[
 {title:'Leaving home',ar:'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',en:'In the name of Allah; I place my trust in Allah. There is no power nor strength except through Allah.',ur:'اللہ کے نام سے، میں نے اللہ پر بھروسہ کیا۔ اللہ کے سوا نہ طاقت ہے نہ قوت۔'},
 {title:'Before learning',ar:'رَبِّ زِدْنِي عِلْمًا',en:'My Lord, increase me in knowledge. (Quran 20:114)',ur:'اے میرے رب! میرے علم میں اضافہ فرما۔ (قرآن 20:114)'}
 ];
+const NAMAZ_TOPICS=[
+{t:'نماز کی فرضیت، فضیلت اور اہمیت',c:'نماز کی بنیاد',p:48,i:'🕌',d:'اس باب میں نماز کی فرضیت، فضیلت اور دینی اہمیت کے موضوعات شامل ہیں۔ اصل کتاب میں درج دلائل اور احادیث کے مطالعے کے لیے متعلقہ صفحات دیکھیں۔'},
+{t:'اولاد کو نماز کی تعلیم کا حکم',c:'نماز کی بنیاد',p:48,i:'👨‍👩‍👧',d:'بچوں کو نماز کی تعلیم دینے اور گھر میں نماز کی تربیت کے موضوع کا مطالعہ۔'},
+{t:'نماز کا اعلان اور اذان',c:'اذان و اقامت',p:48,i:'📢',d:'نماز کے اعلان اور اذان سے متعلق کتاب کے مباحث۔ اذان کے الفاظ اور مسائل کے لیے اصل حوالہ ملاحظہ کریں۔'},
+{t:'احکامِ طہارت',c:'طہارت و پاکیزگی',p:59,i:'💧',d:'نماز سے پہلے پاکیزگی، پانی اور نجاست سے متعلق بنیادی مباحث کا تعارف۔'},
+{t:'پانی کے احکام',c:'طہارت و پاکیزگی',p:59,i:'🚰',d:'پانی کے استعمال اور طہارت سے متعلق مسائل کا مطالعہ۔'},
+{t:'رفع حاجت کے آداب و مسائل',c:'طہارت و پاکیزگی',p:61,i:'🚻',d:'قضائے حاجت کے آداب، متعلقہ دعائیں اور پاکیزگی کے مسائل۔'},
+{t:'نجاستوں کی تطہیر',c:'طہارت و پاکیزگی',p:66,i:'🫧',d:'نجاست لگنے، کپڑے اور دیگر اشیاء کو پاک کرنے سے متعلق کتاب کے مباحث۔'},
+{t:'جنابت، حیض اور نفاس کے احکام',c:'غسل و طہارت',p:70,i:'📖',d:'جنابت، حیض اور نفاس سے متعلق احکام کے موضوعات۔ ذاتی صورتِ حال کے شرعی حکم کے لیے مستند عالم سے رجوع کریں۔'},
+{t:'غسل کا بیان',c:'غسل و طہارت',p:82,i:'🚿',d:'غسلِ جنابت اور دیگر غسلوں کے متعلق کتاب میں درج مباحث۔'},
+{t:'غسلِ جنابت کا طریقہ',c:'غسل و طہارت',p:82,i:'💧',d:'غسلِ جنابت کے طریقے سے متعلق اصل کتاب کا باب۔'},
+{t:'مسواک کا بیان',c:'وضو و مسواک',p:86,i:'🪥',d:'مسواک کے استعمال اور اس سے متعلق سنت و مسائل کا مطالعہ۔'},
+{t:'وضو کا بیان',c:'وضو و مسواک',p:87,i:'🫗',d:'وضو کے مسائل، مسنون طریقہ اور وضو کے بعد کے اذکار سے متعلق ابواب۔'},
+{t:'مسنون وضو کا طریقہ',c:'وضو و مسواک',p:88,i:'🤲',d:'کتاب میں بیان کردہ مسنون وضو کے طریقے کا مطالعہ۔ ہر عمل کی تفصیل اصل ماخذ سے دیکھیں۔'},
+{t:'وضو کے بعد مسنون دعائیں',c:'وضو و مسواک',p:92,i:'📿',d:'وضو مکمل کرنے کے بعد پڑھی جانے والی دعاؤں کا باب۔'},
+{t:'وضو کے دیگر مسائل',c:'وضو و مسواک',p:93,i:'📚',d:'وضو کے متعلق مزید مسائل اور ان کے دلائل کا مطالعہ۔'},
+{t:'موزوں اور جرابوں پر مسح',c:'وضو و مسواک',p:98,i:'🧦',d:'موزوں اور جرابوں پر مسح سے متعلق احکام و مسائل۔'},
+{t:'نواقضِ وضو',c:'وضو و مسواک',p:101,i:'⚖️',d:'وضو ٹوٹنے کے اسباب اور متعلقہ مسائل کا مطالعہ۔'},
+{t:'تیمم کا بیان اور طریقہ',c:'وضو و مسواک',p:105,i:'🌿',d:'تیمم کے اسباب، جنابت کی حالت میں تیمم اور طریقۂ تیمم سے متعلق ابواب۔'},
+{t:'نماز کا لباس',c:'نماز کی تیاری',p:109,i:'👕',d:'نماز کے لباس اور ستر سے متعلق کتاب کے مباحث۔'},
+{t:'مساجد کے احکام و فضائل',c:'مسجد و جماعت',p:114,i:'🕌',d:'مسجد کی فضیلت، مسجد کے آداب، تحیۃ المسجد اور مسجد سے متعلق مسائل۔'},
+{t:'مسجد میں داخلے اور نکلنے کی دعائیں',c:'مسجد و جماعت',p:122,i:'🚪',d:'مسجد میں داخل ہوتے اور نکلتے وقت کی دعاؤں کا باب۔'},
+{t:'اوقاتِ نماز',c:'اوقات و جماعت',p:124,i:'🕰️',d:'نمازوں کے اوقات اور فجر، عصر، مغرب، عشاء اور جمعہ کے وقت سے متعلق مباحث۔'},
+{t:'نمازِ جمعہ کا وقت',c:'اوقات و جماعت',p:127,i:'🌤️',d:'نمازِ جمعہ کے وقت سے متعلق کتاب کا مخصوص باب۔'},
+{t:'نمازِ عصر اور مغرب کا وقت',c:'اوقات و جماعت',p:128,i:'🌇',d:'عصر اور مغرب کے اوقات سے متعلق اصل کتاب کا مطالعہ۔'},
+{t:'نمازِ عشاء کا وقت',c:'اوقات و جماعت',p:129,i:'🌙',d:'عشاء کے وقت سے متعلق کتاب میں درج دلائل اور مسائل۔'},
+{t:'نماز کا مسنون طریقہ',c:'نماز کا طریقہ',p:130,i:'🤲',d:'نماز کے عملی طریقے کے متعلق کتاب کے ابواب کو مرحلہ وار پڑھیں۔ اس مطالعے میں اصل کتاب کے الفاظ اور حوالہ کو بنیادی ماخذ رکھا جائے گا۔'}
+];
 function prayerHTML(){return `<section class="namaz-section">
- <div class="namaz-brand-head"><span>HAROON IBN RASHEED ONLINE QURAN ACADEMY</span><h2>Namaz-e-Nabawi ﷺ</h2><p>نمازِ نبوی ﷺ — اصل فراہم کردہ کتاب</p></div>
- <section class="namaz-book card"><div class="namaz-book-top"><h3>نمازِ نبوی ﷺ</h3><span>اصل کتاب · ویب سائٹ کے اندر مطالعہ</span></div>
-  <div class="namaz-toolbar"><button type="button" id="namazPrev">← پچھلا</button><label>صفحہ <input id="namazPageInput" type="number" min="1" value="1"></label><span id="namazPageCount">/ —</span><button type="button" id="namazGo">جائیں</button><button type="button" id="namazNext">اگلا →</button><button type="button" id="namazZoomOut">−</button><span id="namazZoomValue">Fit</span><button type="button" id="namazZoomIn">+</button><button type="button" id="namazFit">Fit</button><button type="button" id="namazFull">فل اسکرین</button></div>
-  <div class="namaz-canvas-wrap" id="namazCanvasWrap"><div id="namazStatus">نمازِ نبوی کتاب لوڈ ہو رہی ہے…</div><canvas id="namazCanvas" hidden aria-label="نمازِ نبوی کا صفحہ"></canvas></div>
-  <div class="namaz-bottom-controls"><button type="button" id="namazPrevBottom">← پچھلا صفحہ</button><span id="namazPageStatus">صفحہ 1</span><button type="button" id="namazNextBottom">اگلا صفحہ →</button></div>
- </section>
- <div class="cards namaz-guides"><article class="card"><h3>💧 Wudu learning</h3><ol><li>Make intention in your heart.</li><li>Wash hands.</li><li>Rinse mouth and nose.</li><li>Wash face.</li><li>Wash arms to elbows.</li><li>Wipe head and ears.</li><li>Wash feet to ankles.</li></ol><p>Learn the details and differences with your family or qualified teacher.</p><button onclick="window.LML.done('wudu-guide')">I reviewed wudu</button></article><article class="card"><h3>🕌 Prayer basics</h3><ol><li>Prepare with cleanliness and face the Qiblah.</li><li>Begin with Takbir.</li><li>Recite while standing.</li><li>Perform ruku and stand again.</li><li>Perform sujood and sit as taught.</li><li>Complete the prayer with salaam.</li></ol><p>Prayer has detailed conditions and recitations; practise with a trusted teacher.</p><button onclick="window.LML.done('prayer-basics')">I reviewed prayer basics</button></article></div>
+ <header class="namaz-library-hero"><span>MISHKAT AL-BAYAN · SALAH LEARNING</span><h2>نمازِ نبوی ﷺ</h2><p>قرآن و سنت کی روشنی میں نماز، طہارت اور مسجد کے مسائل کا منظم مطالعہ</p><div class="namaz-hero-stats"><b>26 موضوعات</b><b>اصل کتاب کے صفحہ حوالوں کے ساتھ</b></div></header>
+ <div class="namaz-source-note"><b>ماخذ:</b> نمازِ نبوی ﷺ، فراہم کردہ نسخہ۔ ہر موضوع کے ساتھ کتاب کا مطبوعہ صفحہ نمبر دیا گیا ہے۔ یہ مطالعہ گاہ کتاب کا PDF viewer نہیں؛ موضوعات الگ الگ کھلتے ہیں۔ مکمل فقہی تفصیل کے لیے اصل کتاب اور اہلِ علم کی رہنمائی ملاحظہ کریں۔</div>
+ <div class="namaz-library-tools"><input id="namazSearch" type="search" placeholder="باب یا موضوع تلاش کریں…" aria-label="باب تلاش کریں"><div id="namazCategories" class="namaz-categories"><button class="active" data-cat="all">تمام ابواب</button>${[...new Set(NAMAZ_TOPICS.map(x=>x.c))].map(x=>`<button data-cat="${x}">${x}</button>`).join('')}</div></div>
+ <p id="namazResultCount" class="namaz-result-count">26 موضوعات</p><div id="namazTopicGrid" class="namaz-topic-grid">${NAMAZ_TOPICS.map((x,n)=>namazTopicCard(x,n)).join('')}</div>
+ <article id="namazTopicDetail" class="namaz-topic-detail" hidden></article>
  </section>`}
-function bindPrayerBook(){
- const canvas=$('#namazCanvas'),wrap=$('#namazCanvasWrap'),status=$('#namazStatus'),input=$('#namazPageInput');
- if(!canvas||!wrap||!status)return;
- if(!window.pdfjsLib){status.textContent='PDF viewer library load نہیں ہوئی۔';return}
- pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
- let pdf=null,page=1,scale=-1,renderTask=null,rendering=false;
- async function paint(){
-  if(!pdf||rendering)return;
-  page=Math.max(1,Math.min(pdf.numPages,Math.floor(+page||1)));input.value=page;
-  $('#namazPageCount').textContent='/ '+pdf.numPages;$('#namazPageStatus').textContent=`صفحہ ${page} / ${pdf.numPages}`;
-  status.textContent=`صفحہ ${page} لوڈ ہو رہا ہے…`;
-  try{
-   const pg=await pdf.getPage(page),base=pg.getViewport({scale:1});
-   const maxW=Math.max(260,Math.min(wrap.clientWidth-24,1050));
-   const factor=scale===-1?maxW/base.width:scale,viewport=pg.getViewport({scale:factor});
-   const ratio=Math.min(window.devicePixelRatio||1,2);
-   canvas.width=Math.round(viewport.width*ratio);canvas.height=Math.round(viewport.height*ratio);
-   canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
-   if(renderTask){try{renderTask.cancel()}catch{}}
-   renderTask=pg.render({canvasContext:canvas.getContext('2d'),viewport,transform:ratio!==1?[ratio,0,0,ratio,0,0]:null});
-   rendering=true;await renderTask.promise;rendering=false;status.textContent='';
-   $('#namazZoomValue').textContent=scale===-1?'Fit':Math.round(scale*100)+'%';
-  }catch(e){rendering=false;if(e?.name!=='RenderingCancelledException')status.textContent='یہ صفحہ دکھایا نہیں جا سکا۔'}
- }
- const step=d=>{page+=d;paint()},go=()=>{page=+input.value;paint()};
- $('#namazPrev').onclick=$('#namazPrevBottom').onclick=()=>step(-1);
- $('#namazNext').onclick=$('#namazNextBottom').onclick=()=>step(1);
- $('#namazGo').onclick=go;input.onkeydown=e=>{if(e.key==='Enter')go()};
- $('#namazZoomIn').onclick=()=>{scale=scale===-1?1.15:Math.min(3,scale+.15);paint()};
- $('#namazZoomOut').onclick=()=>{scale=scale===-1?.85:Math.max(.5,scale-.15);paint()};
- $('#namazFit').onclick=()=>{scale=-1;paint()};
- $('#namazFull').onclick=()=>{const target=$('.namaz-book')||wrap; if(!document.fullscreenElement)target.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.();};
- const pdfUrl=new URL('./assets/namaz-e-nabavi.pdf',document.baseURI);
- fetch(pdfUrl.href,{cache:'no-store',credentials:'same-origin'}).then(response=>{
-  if(!response.ok)throw new Error(`HTTP ${response.status} — ${pdfUrl.pathname}`);
-  return response.arrayBuffer();
- }).then(buffer=>pdfjsLib.getDocument({data:new Uint8Array(buffer)}).promise).then(doc=>{pdf=doc;paint()}).catch(error=>{
-  console.error('[Mishkat Al-Bayan] Namaz-e-Nabavi PDF failed to load:',error);
-  status.textContent='نمازِ نبوی PDF لوڈ نہیں ہو سکی۔ براہِ کرم انٹرنیٹ اور assets/namaz-e-nabavi.pdf کا راستہ چیک کریں۔';
- });
+function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-card" data-topic="${n}"><span class="namaz-topic-art" aria-hidden="true">${x.i}</span><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · کتاب: صفحہ ${x.p}</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>`}
+function bindNamazLibrary(){
+ const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
+ if(!grid||!search||!detail||!cats)return;
+ let active='all';
+ function render(){const q=search.value.trim().toLocaleLowerCase();const list=NAMAZ_TOPICS.map((x,n)=>({...x,n})).filter(x=>(active==='all'||x.c===active)&&(!q||(x.t+' '+x.c).toLocaleLowerCase().includes(q)));grid.innerHTML=list.map(x=>namazTopicCard(x,x.n)).join('');document.getElementById('namazResultCount').textContent=list.length+' موضوعات';grid.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.topic)));}
+ function open(n){const x=NAMAZ_TOPICS[n];if(!x)return;detail.hidden=false;detail.innerHTML=`<button type="button" class="namaz-back" id="namazBack">← تمام ابواب پر واپس</button><div class="namaz-detail-hero"><span>${x.c}</span><div>${x.i}</div><h2>${x.t}</h2><p>نمازِ نبوی ﷺ · کتاب کا مطبوعہ صفحہ ${x.p}</p></div><section class="namaz-detail-content"><h3>اس باب کا تعارف</h3><p>${x.d}</p><div class="namaz-reference"><b>کتابی حوالہ</b><p>نمازِ نبوی ﷺ، فراہم کردہ PDF نسخہ، مطبوعہ صفحہ ${x.p}۔</p><small>یہ صفحہ حوالہ جاتی تعارف ہے، کتاب کے مکمل متن کا لفظی بدل نہیں۔ حدیث کے مکمل الفاظ، تخریج اور فقہی تفصیل کے لیے اصل ماخذ دیکھیں۔</small></div><button type="button" class="namaz-back" id="namazBackBottom">← فہرست پر واپس</button></section>`;detail.scrollIntoView({behavior:'smooth',block:'start'});document.getElementById('namazBack').onclick=document.getElementById('namazBackBottom').onclick=()=>{detail.hidden=true;detail.innerHTML='';grid.scrollIntoView({behavior:'smooth',block:'start'});}}
+ search.addEventListener('input',render);cats.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.cat;cats.querySelectorAll('button').forEach(z=>z.classList.toggle('active',z===b));render();}));render();
 }
 function mannersHTML(){let a=['Respect your parents and speak gently.','Tell the truth, even when it is difficult.','Share with others and help those in need.','Keep yourself, your clothes and your place clean.','Be kind to people, animals and the environment.','Listen respectfully to your teachers.'];return `<h2>Good Manners Garden</h2><div class="cards">${a.map((x,i)=>`<article class="card"><h3>${['💗 Respect','🌱 Honesty','🤝 Sharing','🫧 Cleanliness','🌼 Kindness','📚 Respect teachers'][i]}</h3><p>${x}</p><button onclick="window.LML.done('manners-${i}')">I practised this</button></article>`).join('')}</div>`}
 function ramadanHTML(){return window.RamadanWorld?.html()||'<div class="card">Ramadan module loading…</div>'}
@@ -218,7 +212,7 @@ function bindHifzPlanner(){
  document.querySelectorAll('[data-hifz-remove]').forEach(b=>b.addEventListener('click',()=>{let a=[];try{a=JSON.parse(localStorage.getItem('lml-quran-memorized-v1')||'[]')}catch{}localStorage.setItem('lml-quran-memorized-v1',JSON.stringify(a.filter(x=>x!==b.dataset.hifzRemove)));showTab('hifz')}));
 }
 
-function bindTab(tab){if(tab==='duas')window.MishkatDuas?.mount();if(tab==='tajweed')bindTajweed();if(tab==='hadith')bindHadith();if(tab==='hifz'){bindHifzPlanner();window.HifzQuran?.mount();}if(tab==='myquran'){document.getElementById('saveMyQuranNotes')?.addEventListener('click',()=>{localStorage.setItem('mishkat-personal-notes-v1',document.getElementById('myQuranNotes').value);document.getElementById('notesSavedStatus').textContent='Saved on this device.'})}if(tab==='goals'){document.getElementById('saveDailyGoal')?.addEventListener('click',()=>{const n=Math.max(1,Math.min(500,+document.getElementById('dailyAyahGoal').value||20));localStorage.setItem('mishkat-daily-goal-v1',n);document.getElementById('goalSaved').textContent='Daily target saved.'})}if(tab==='mushaf')bindMushaf();if(tab==='prayer')bindPrayerBook();if(tab==='ramadan')window.RamadanWorld?.mount();if(['quran','tafsir','translation','wordbyword'].includes(tab)){window.QuranLibrary?.setMode(tab);window.QuranLibrary?.mount();bindRecorder()}if(tab==='bedtime')$('#startSleep')?.addEventListener('click',()=>{let mins=+$('#sleepTimer').value;$('#sleepStatus').textContent=`Timer started for ${mins} minutes. Keep this page open.`;let until=Date.now()+mins*60000;let id=setInterval(()=>{if(Date.now()>=until){clearInterval(id);speechSynthesis?.cancel();$('#sleepStatus').textContent='Timer finished. Good night!'}},1000)});}
+function bindTab(tab){if(tab==='duas')window.MishkatDuas?.mount();if(tab==='tajweed')bindTajweed();if(tab==='hadith')bindHadith();if(tab==='hifz'){bindHifzPlanner();window.HifzQuran?.mount();}if(tab==='myquran'){document.getElementById('saveMyQuranNotes')?.addEventListener('click',()=>{localStorage.setItem('mishkat-personal-notes-v1',document.getElementById('myQuranNotes').value);document.getElementById('notesSavedStatus').textContent='Saved on this device.'})}if(tab==='goals'){document.getElementById('saveDailyGoal')?.addEventListener('click',()=>{const n=Math.max(1,Math.min(500,+document.getElementById('dailyAyahGoal').value||20));localStorage.setItem('mishkat-daily-goal-v1',n);document.getElementById('goalSaved').textContent='Daily target saved.'})}if(tab==='mushaf')bindMushaf();if(tab==='prayer')bindNamazLibrary();if(tab==='ramadan')window.RamadanWorld?.mount();if(['quran','tafsir','translation','wordbyword'].includes(tab)){window.QuranLibrary?.setMode(tab);window.QuranLibrary?.mount();bindRecorder()}if(tab==='bedtime')$('#startSleep')?.addEventListener('click',()=>{let mins=+$('#sleepTimer').value;$('#sleepStatus').textContent=`Timer started for ${mins} minutes. Keep this page open.`;let until=Date.now()+mins*60000;let id=setInterval(()=>{if(Date.now()>=until){clearInterval(id);speechSynthesis?.cancel();$('#sleepStatus').textContent='Timer finished. Good night!'}},1000)});}
 function bindRecorder(){let rec=null,chunks=[],url=null;$('#recordBtn')?.addEventListener('click',async()=>{if(rec?.state==='recording'){rec.stop();$('#recordBtn').textContent='● Start recording';return}try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(stream);chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let blob=new Blob(chunks,{type:rec.mimeType});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('#playRec').disabled=false;$('#recStatus').textContent='Recording stays in this page session only. Download or replay before leaving.';stream.getTracks().forEach(t=>t.stop())};rec.start();$('#recordBtn').textContent='■ Stop recording';$('#recStatus').textContent='Recording…'}catch(e){$('#recStatus').textContent='Microphone permission is unavailable or was denied.'}});$('#playRec')?.addEventListener('click',()=>{if(url)new Audio(url).play()})}
 function speak(t,lang){if(!('speechSynthesis'in window)){alert('Speech synthesis is not available in this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang=lang==='ar'?'ar-SA':(state.lang==='ur'?'ur-PK':'en-US');u.rate=.88;speechSynthesis.speak(u)}
 function story(i){let s=stories[i],d=$('#storyDetail');d.innerHTML=`<article class="card"><h2>${s.title}</h2><p><b>Quran reference:</b> ${s.ref}</p><div class="profilebar"><button onclick="window.LML.storyLang('en')">English</button><button onclick="window.LML.storyLang('ur')">اردو</button><button onclick="window.LML.speak(window.LML.currentStoryText(),'en')">▶ Play narration</button><button onclick="window.speechSynthesis?.cancel()">Ⅱ Pause / stop</button></div><p id="storyText">${s.en}</p><div class="progress"><span id="storyProgress" style="width:0%"></span></div><p><b>Lesson:</b> ${s.lesson}</p><h3>Quick questions</h3>${s.quiz.map((q,n)=>`<p>${n+1}. ${q}</p><div class="choices">${s.opts[n].map((o,j)=>`<button onclick="window.LML.answer(${i},${n},${j},this)">${o}</button>`).join('')}</div>`).join('')}<p id="storyResult"></p><button onclick="window.LML.done('story-${i}',3)">Complete story and earn stars</button></article>`;window.LML.current=i}
