@@ -38,3 +38,17 @@
 .namaz-reference small{display:block;color:#88703b;font-size:11px;line-height:1.9}
 @media(max-width:850px){.namaz-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.namaz-topic-grid{grid-template-columns:1fr;gap:9px}.namaz-topic-card{padding:12px}.namaz-topic-art{flex-basis:64px;width:64px;height:58px}.namaz-library-tools{position:relative;top:auto}.namaz-library-hero{text-align:center}.namaz-hero-stats{justify-content:center}}
+
+.namaz-learning-breadcrumb{padding:11px 14px;margin-bottom:16px;border-radius:11px;background:#eef5ec;color:#315b46;font-size:12px;line-height:1.9}
+.namaz-lesson{margin-top:18px;padding:clamp(15px,3vw,24px);border:1px solid #dfe9dc;border-radius:16px;background:#fff}
+.namaz-lesson h3{margin:0 0 10px;color:#20543f;font-size:21px}
+.namaz-lesson h4{margin:18px 0 8px;color:#765d2d;font-size:16px}
+.namaz-lesson p,.namaz-lesson li{font-size:14px;line-height:2.1;color:#405d4b}
+.namaz-lesson ol{padding-right:24px;margin:8px 0}
+.namaz-lesson li{padding:4px 0}
+.namaz-learning-note{padding:14px 16px;margin:18px 0;border-right:4px solid #b28c48;border-radius:10px;background:#faf6eb}
+.namaz-learning-note b{color:#745b2d}
+.namaz-learning-note p{margin:5px 0 0}
+.namaz-original-topic{padding-top:12px;border-top:1px solid #e7ece3;font-size:12px!important}
+.namaz-complete-label{display:flex;align-items:center;gap:10px;padding:14px;margin:18px 0;border:1px solid #dce7dc;border-radius:12px;background:#f7faf5;color:#28533d;font-weight:700;font-size:14px}
+.namaz-complete-label input{width:20px;height:20px;accent-color:#246b52}
