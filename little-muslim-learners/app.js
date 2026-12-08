@@ -375,7 +375,7 @@ function prayerHTML(){return `<section class="namaz-section">
  <article id="namazTopicDetail" class="namaz-topic-detail" hidden></article>
  </section>`}
 function namazTopicImage(x){const c=x.c||'';let k='prayer';if(/طہارت|وضو|غسل|مسواک|تیمم/.test(c))k='wudu';else if(/مسجد|امامت|باجماعت|صف بندی/.test(c))k='mosque';else if(/قراءت|قرآن/.test(c))k='quran';else if(/دعا|اذکار|وتر|قنوت/.test(c))k='dua';else if(/سفر/.test(c))k='travel';else if(/عید/.test(c))k='eid';else if(/جنازہ|وفات|قبر/.test(c))k='funeral';return 'assets/namaz/'+k+'.svg'}
-function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-card" data-topic="${n}"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="${namazTopicImage(x)}" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">${x.i||'📖'}</span></span><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · کتاب: صفحہ ${x.p}</small></span><span class="namaz-topic-open">اصل صفحات کھولیں ←</span></button>`}
+function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-card" data-topic="${n}" data-chapter="${n}"><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · اصل کتاب: صفحہ ${x.p}</small></span><span class="namaz-topic-open">اصل صفحات کھولیں ←</span></button>`}
 
 let namazPdfDocumentPromise=null;
 async function renderNamazPdfPages(first,last,printedFirst,printedLast){
