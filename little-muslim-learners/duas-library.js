@@ -414,7 +414,7 @@ render=function(){
  const root=document.querySelector('#view .mishkat-duas');if(!root||root.querySelector('.md-extra'))return;
  const today=new Date().toISOString().slice(0,10);
  let dailyState={};try{dailyState=JSON.parse(localStorage.getItem('mishkat-dhikr-daily-v1')||'{}')}catch{}
- if(dailyState.date!==today)dailyState={date:today,checks:[]};
+ dailyState.history=dailyState.history||{};if(dailyState.date&&dailyState.date!==today)dailyState.history[dailyState.date]=dailyState.checks||[];if(dailyState.date!==today)dailyState={...dailyState,date:today,checks:dailyState.history[today]||[],history:dailyState.history};
  let tas=+(localStorage.getItem('mishkat-tasbeeh-v1')||0);
  const checks=['صبح کے اذکار','شام کے اذکار','نماز کے بعد کے اذکار','سونے سے پہلے کے اذکار'];
  const dailyIndex=Math.floor(new Date(today).getTime()/86400000)%items.length,daily=items[dailyIndex];
@@ -435,7 +435,7 @@ render=function(){
  extra.querySelector('#mdToday').onclick=()=>{detailIndex=dailyIndex;render();window.scrollTo({top:0,behavior:'smooth'})};
  extra.querySelector('#mdTasPlus').onclick=()=>{tas++;localStorage.setItem('mishkat-tasbeeh-v1',tas);extra.querySelector('#mdTasCount').textContent=tas};
  extra.querySelector('#mdTasReset').onclick=()=>{tas=0;localStorage.setItem('mishkat-tasbeeh-v1','0');extra.querySelector('#mdTasCount').textContent='0'};
- extra.querySelectorAll('[data-md-check]').forEach(el=>el.onchange=()=>{const i=+el.dataset.mdCheck;dailyState.checks=el.checked?[...new Set([...dailyState.checks,i])]:dailyState.checks.filter(x=>x!==i);localStorage.setItem('mishkat-dhikr-daily-v1',JSON.stringify(dailyState));extra.querySelector('#mdCheckCount').textContent=dailyState.checks.length+' / 4 مکمل'});
+ extra.querySelectorAll('[data-md-check]').forEach(el=>el.onchange=()=>{const i=+el.dataset.mdCheck;dailyState.checks=el.checked?[...new Set([...dailyState.checks,i])]:dailyState.checks.filter(x=>x!==i);dailyState.history=dailyState.history||{};dailyState.history[today]=dailyState.checks;localStorage.setItem('mishkat-dhikr-daily-v1',JSON.stringify(dailyState));extra.querySelector('#mdCheckCount').textContent=dailyState.checks.length+' / 4 مکمل'});
  const font=extra.querySelector('#mdFontSize');font.oninput=()=>{const n=+font.value;extra.querySelector('#mdFontLabel').textContent=n+'px';root.querySelectorAll('.md-arabic').forEach(el=>el.style.fontSize=n+'px');localStorage.setItem('mishkat-dua-font-v1',n)};font.dispatchEvent(new Event('input'));
  const rate=extra.querySelector('#mdSpeechRate');rate.oninput=()=>{window.MishkatDuasRate=+rate.value/10;extra.querySelector('#mdRateLabel').textContent=window.MishkatDuasRate.toFixed(1)+'×'};
  extra.querySelector('#mdSaveNotes').onclick=()=>{localStorage.setItem('mishkat-personal-duas-v1',extra.querySelector('#mdPersonalNotes').value);extra.querySelector('#mdNoteStatus').textContent='محفوظ ہوگیا۔'};
