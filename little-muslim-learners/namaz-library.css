@@ -143,3 +143,11 @@
 .namaz-source-page-wrap figcaption{text-align:center;color:#315a49;font-size:13px;padding:8px 4px}
 .namaz-pdf-status,.namaz-pdf-error,.namaz-pdf-page-error{padding:14px;text-align:center;color:#315a49}
 .namaz-pdf-error button,.namaz-pdf-page-error+button{background:#145b43!important;color:#fff!important;border:0;border-radius:9px;padding:10px 16px;font-weight:700}
+
+/* Compact original-book contents list: no decorative fake book thumbnails */
+.namaz-topic-art-wrap{display:none!important}
+.namaz-topic-card{min-height:64px;grid-template-columns:minmax(0,1fr) auto!important}
+.namaz-topic-copy{min-width:0}
+.namaz-topic-copy b{line-height:1.65}
+.namaz-topic-open{white-space:nowrap}
+@media(max-width:520px){.namaz-topic-card{padding:12px!important;gap:8px!important}.namaz-topic-open{font-size:12px}}
