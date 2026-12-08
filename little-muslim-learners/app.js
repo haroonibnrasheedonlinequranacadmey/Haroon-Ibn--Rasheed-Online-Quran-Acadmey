@@ -354,6 +354,52 @@ const NAMAZ_TOPICS=[
 {t:"گھبراہٹ اور نماز میں خشوع",c:"نماز کے مسائل",p:177,i:"🕊️",d:"نماز کے آغاز اور خشوع سے متعلق فہرست میں درج موضوع؛ اصل متن میں تفصیل دیکھیں۔"},
 {t:"رفع الیدین نہ کرنے والوں کے دلائل کا تجزیہ",c:"نماز کے مسائل",p:209,i:"📚",d:"رفع الیدین کے مسئلے میں مختلف دلائل کے تجزیے سے متعلق کتاب کا باب۔"}
 ];
+const NAMAZ_CHAPTERS=[
+{ id:'prayer-foundation',t:'نماز: فرضیت، فضیلت اور اہمیت',p:48,c:'نماز کی بنیاد',i:'🕌' },
+{ id:'purity-rulings',t:'احکامِ طہارت',p:59,c:'طہارت',i:'💧' },
+{ id:'ghusl',t:'غسل کا بیان',p:82,c:'غسل',i:'🚿' },
+{ id:'wudu',t:'وضو کا بیان',p:87,c:'وضو',i:'🫧' },
+{ id:'nullifiers-wudu',t:'نواقضِ وضو',p:101,c:'وضو',i:'📖' },
+{ id:'tayammum',t:'تیمم کا بیان',p:105,c:'طہارت',i:'🌿' },
+{ id:'prayer-clothing',t:'نمازی کا لباس',p:109,c:'نماز کی تیاری',i:'👕' },
+{ id:'mosques',t:'مساجد کے احکام',p:114,c:'مساجد',i:'🕌' },
+{ id:'prayer-times',t:'اوقاتِ نماز',p:124,c:'اوقاتِ نماز',i:'🕰️' },
+{ id:'adhan-iqamah',t:'اذان و اقامت',p:135,c:'اذان و اقامت',i:'📢' },
+{ id:'qiblah-sutrah',t:'قبلہ اور سترہ',p:150,c:'نماز کی تیاری',i:'🧭' },
+{ id:'congregation',t:'نماز باجماعت',p:155,c:'جماعت',i:'👥' },
+{ id:'imamate',t:'امامت کا بیان',p:167,c:'امامت',i:'🕌' },
+{ id:'prophetic-prayer',t:'نمازِ نبوی ﷺ: تکبیرِ اولیٰ سے سلام تک',p:177,c:'نماز کا طریقہ',i:'🤲' },
+{ id:'ruku',t:'رکوع کا بیان',p:214,c:'نماز کا طریقہ',i:'📖' },
+{ id:'sujood',t:'سجدے کے احکام',p:224,c:'نماز کا طریقہ',i:'🕌' },
+{ id:'ending-prayer',t:'نماز کا اختتام',p:246,c:'نماز کا طریقہ',i:'📖' },
+{ id:'after-prayer-adhkar',t:'نماز کے بعد مسنون اذکار',p:255,c:'اذکار',i:'📿' },
+{ id:'sunan-prayers',t:'سنن کا بیان',p:269,c:'سنن و نوافل',i:'📖' },
+{ id:'tahajjud-qiyam',t:'تہجد و قیام اللیل',p:275,c:'سنن و نوافل',i:'🌙' },
+{ id:'travel-prayer',t:'نمازِ سفر',p:303,c:'دیگر نمازیں',i:'🧳' },
+{ id:'jumuah',t:'نمازِ جمعہ',p:310,c:'دیگر نمازیں',i:'🕌' },
+{ id:'eid',t:'نمازِ عیدین',p:322,c:'دیگر نمازیں',i:'🌙' },
+{ id:'eclipse',t:'نمازِ کسوف',p:331,c:'دیگر نمازیں',i:'🌘' },
+{ id:'rain',t:'نمازِ استسقاء',p:335,c:'دیگر نمازیں',i:'🌧️' },
+{ id:'ishraq',t:'نمازِ اشراق',p:340,c:'دیگر نمازیں',i:'☀️' },
+{ id:'istikharah',t:'نمازِ استخارہ',p:342,c:'دیگر نمازیں',i:'🤲' },
+{ id:'tawbah',t:'نمازِ توبہ',p:344,c:'دیگر نمازیں',i:'📖' },
+{ id:'deceased',t:'احکامِ اموات',p:348,c:'احکامِ اموات',i:'📖' },
+{ id:'funeral-preparation',t:'تجہیز و تکفین',p:355,c:'احکامِ اموات',i:'🕊️' },
+{ id:'janazah',t:'نمازِ جنازہ',p:363,c:'احکامِ اموات',i:'🕌' },
+{ id:'condolence-visits',t:'تعزیت و زیارت',p:371,c:'احکامِ اموات',i:'🤲' },
+{ id:'other-prayers',t:'دیگر نمازیں',p:377,c:'دیگر نمازیں',i:'📚' },
+{ id:'conclusion',t:'کلامِ اختتام',p:379,c:'اختتام',i:'📖' }
+];
+function prayerHTML(){
+ return `<section class="namaz-section">
+  <header class="namaz-library-hero"><span>MISHKAT AL-BAYAN · اصل کتاب</span><h2>نمازِ نبوی ﷺ — ڈیجیٹل مطالعہ</h2><p>دارالسلام، Book No. 2 · اصل کتاب کے صفحات باب وار پڑھیں</p><div class="namaz-hero-stats"><b>${NAMAZ_CHAPTERS.length} بڑے ابواب</b><b>اصل مطبوعہ صفحات 48 تا 379</b></div></header>
+  <div class="namaz-source-note"><b>اصل ماخذ:</b> فراہم کردہ نمازِ نبوی ﷺ PDF۔ یہاں صفحات PDF.js کے ذریعے ویب سائٹ کے اندر دکھائے جاتے ہیں۔ عربی و اردو متن اصل صفحے کی تصویر سے پڑھیں؛ کوئی خود ساختہ خلاصہ اصل کتاب کے متن کے طور پر شامل نہیں کیا گیا۔</div>
+  <div class="namaz-library-tools"><input id="namazSearch" type="search" placeholder="بڑے باب کا عنوان تلاش کریں…" aria-label="باب تلاش کریں"><div id="namazCategories" class="namaz-categories"><button class="active" data-cat="all">تمام بڑے ابواب</button></div></div>
+  <p id="namazResultCount" class="namaz-result-count">${NAMAZ_CHAPTERS.length} بڑے ابواب</p>
+  <div id="namazTopicGrid" class="namaz-topic-grid">${NAMAZ_CHAPTERS.map((x,n)=>`<button type="button" class="namaz-topic-card" data-chapter="${x.id}"><span class="namaz-topic-art-wrap"><span class="namaz-topic-symbol" aria-hidden="true">${x.i}</span></span><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · مطبوعہ صفحہ ${x.p}</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>`).join('')}</div>
+  <article id="namazTopicDetail" class="namaz-topic-detail" hidden></article>
+ </section>`;
+}
 function prayerHTML(){return `<section class="namaz-section">
  <header class="namaz-library-hero"><span>MISHKAT AL-BAYAN · SALAH LEARNING</span><h2>نمازِ نبوی ﷺ</h2><p>ویب سائٹ پر ہی نماز پڑھیں، دعائیں یاد کریں اور قدم بہ قدم اسلامی عبادات سیکھیں</p><div class="namaz-hero-stats"><b>${NAMAZ_TOPICS.length} موضوعات</b><b>ہر موضوع کا اپنا آن لائن سبق</b></div></header>
  <div class="namaz-source-note"><b>ماخذ:</b> نمازِ نبوی ﷺ، فراہم کردہ نسخہ۔ ہر موضوع کے ساتھ کتاب کا مطبوعہ صفحہ نمبر دیا گیا ہے۔ کسی PDF یا کتاب کو کھولنے کی ضرورت نہیں۔ مکمل فقہی تفصیل کے لیے اصل کتاب اور اہلِ علم کی رہنمائی ملاحظہ کریں۔</div>
@@ -366,75 +412,88 @@ function prayerHTML(){return `<section class="namaz-section">
 function namazTopicImage(x){const c=x.c||'';let k='prayer';if(/طہارت|وضو|غسل|مسواک|تیمم/.test(c))k='wudu';else if(/مسجد|امامت|باجماعت|صف بندی/.test(c))k='mosque';else if(/قراءت|قرآن/.test(c))k='quran';else if(/دعا|اذکار|وتر|قنوت/.test(c))k='dua';else if(/سفر/.test(c))k='travel';else if(/عید/.test(c))k='eid';else if(/جنازہ|وفات|قبر/.test(c))k='funeral';return 'assets/namaz/'+k+'.svg'}
 function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-card" data-topic="${n}"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="${namazTopicImage(x)}" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">${x.i||'📖'}</span></span><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · کتاب: صفحہ ${x.p}</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>`}
 
-async function renderNamazPdfPages(first,last,printedFirst,printedLast){
- const host=document.getElementById('namazPdfPages');if(!host)return;
- try{
-  if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});}
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const pdf=await window.pdfjsLib.getDocument('assets/namaz-e-nabavi.pdf').promise;
-  const end=Math.min(last,pdf.numPages);host.innerHTML='';
-  for(let pageNo=first;pageNo<=end;pageNo++){
-   const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale:1.35});
-   const canvas=document.createElement('canvas');canvas.className='namaz-source-page';canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','نمازِ نبوی اصل صفحہ '+(pageNo+1));
-   const wrap=document.createElement('figure');wrap.className='namaz-source-page-wrap';
-   const caption=document.createElement('figcaption');caption.textContent='اصل کتاب — صفحہ '+(pageNo+1);
-   wrap.append(canvas,caption);host.appendChild(wrap);
-   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-  }
-  if(!host.children.length)host.textContent='اس عنوان کے صفحات دستیاب نہیں۔';
- }catch(error){host.innerHTML='<p>اصل صفحات لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ کنکشن چیک کریں۔</p>';console.error('Namaz PDF render:',error);}
-}
-
-function bindNamazLibrary(){
+async function bindNamazLibrary(){
  const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
  if(!grid||!search||!detail||!cats)return;
- const chapters=NAMAZ_TOPICS.map((x,n)=>({...x,n})).sort((a,b)=>(Number(a.p)||1)-(Number(b.p)||1)||a.n-b.n);
- chapters.forEach((x,i)=>{const next=chapters.slice(i+1).find(y=>Number(y.p)>Number(x.p));x.end=(next?Number(next.p)-1:379);});
- let active='all';
+ const chapters=NAMAZ_CHAPTERS.map((x,i)=>({...x,n:i,end:(NAMAZ_CHAPTERS[i+1]?.p||380)-1}));
+ const doneKey=id=>'mishkat-namaz-major-chapter-done-'+id;
+ let active='all',pdfPromise=null,current=null;
+ const getPdf=()=>pdfPromise||(pdfPromise=window.pdfjsLib.getDocument('assets/namaz-e-nabavi.pdf').promise);
+ const renderPage=async printed=>{
+  const host=document.getElementById('namazPdfPages');if(!host||!current)return;
+  const chapter=chapters.find(x=>x.id===current.id);if(!chapter)return;
+  const p=Math.max(chapter.p,Math.min(chapter.end,Number(printed)||chapter.p));
+  host.innerHTML='<p>اصل کتاب کا صفحہ لوڈ ہو رہا ہے…</p>';
+  try{
+   const pdf=await getPdf(),pdfPageNumber=p-1;
+   if(pdfPageNumber<1||pdfPageNumber>pdf.numPages)throw Error('Printed page mapping is outside the source PDF.');
+   const page=await pdf.getPage(pdfPageNumber);
+   const width=Math.min(980,Math.max(300,(host.clientWidth||600)-12));
+   const base=page.getViewport({scale:1});
+   const scale=Math.min(1.45,width/base.width);
+   const viewport=page.getViewport({scale});
+   const canvas=document.createElement('canvas');canvas.className='namaz-source-page';canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','نمازِ نبوی اصل مطبوعہ صفحہ '+p);
+   const wrap=document.createElement('figure');wrap.className='namaz-source-page-wrap';
+   const caption=document.createElement('figcaption');caption.textContent='اصل کتاب — مطبوعہ صفحہ '+p+' · PDF صفحہ '+pdfPageNumber;
+   wrap.append(canvas,caption);host.replaceChildren(wrap);
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+   const label=document.getElementById('namazCurrentPage');if(label)label.textContent='صفحہ '+p+' / '+chapter.end;
+   const jump=document.getElementById('namazPageJump');if(jump)jump.value=String(p);
+   const prev=document.getElementById('namazPagePrev'),next=document.getElementById('namazPageNext');
+   if(prev)prev.disabled=p<=chapter.p;if(next)next.disabled=p>=chapter.end;
+   current.page=p;
+  }catch(error){host.innerHTML='<p>اصل صفحہ لوڈ نہیں ہو سکا۔ PDF فائل یا انٹرنیٹ کنکشن چیک کریں۔</p>';console.error('Namaz source page:',error);}
+ };
  function updateProgress(){
-  const count=chapters.filter(x=>localStorage.getItem('mishkat-namaz-chapter-done-'+x.n)==='1').length;
-  const t=document.getElementById('namazProgressText'),f=document.getElementById('namazProgressFill');
-  if(t)t.textContent=count+' / '+chapters.length;
-  if(f)f.style.width=(count/chapters.length*100)+'%';
+  const count=chapters.filter(x=>localStorage.getItem(doneKey(x.id))==='1').length;
+  const t=document.getElementById('namazProgressText');if(t)t.textContent=count+' / '+chapters.length;
  }
  function render(){
   const q=search.value.trim().toLocaleLowerCase();
-  const list=chapters.filter(x=>(active==='all'||x.c===active)&&(!q||(x.t+' '+x.c).toLocaleLowerCase().includes(q)));
-  grid.innerHTML=list.map(x=>'<button type="button" class="namaz-topic-card" data-chapter="'+x.n+'"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="'+namazTopicImage(x)+'" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">'+(x.i||'📖')+'</span></span><span class="namaz-topic-copy"><b>'+x.t+'</b><small>'+x.c+' · اصل کتاب: صفحہ '+x.p+'</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>').join('');
-  const result=document.getElementById('namazResultCount');if(result)result.textContent=list.length+' ابواب';
-  grid.querySelectorAll('[data-chapter]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.chapter)));
+  const list=chapters.filter(x=>(active==='all'||x.c===active)&&(!q||(x.t+' '+x.c+' '+x.p).toLocaleLowerCase().includes(q)));
+  grid.innerHTML=list.map(x=>'<button type="button" class="namaz-topic-card" data-chapter="'+x.id+'"><span class="namaz-topic-art-wrap"><span class="namaz-topic-symbol" aria-hidden="true">'+x.i+'</span></span><span class="namaz-topic-copy"><b>'+x.t+'</b><small>'+x.c+' · مطبوعہ صفحہ '+x.p+'</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>').join('');
+  const result=document.getElementById('namazResultCount');if(result)result.textContent=list.length+' بڑے ابواب';
+  grid.querySelectorAll('[data-chapter]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.chapter)));
  }
- function open(n){
-  const x=chapters.find(y=>y.n===n);if(!x)return;
-  history.replaceState(null,'',location.pathname+location.search+'#namaz-chapter-'+n);
+ async function open(id,pageOverride){
+  const x=chapters.find(y=>y.id===id);if(!x)return;
+  current={id:x.id,page:pageOverride||x.p};
+  const hash='#namaz-chapter-'+x.id;
+  history.replaceState(null,'',location.pathname+location.search+hash);
   detail.hidden=false;
-  const firstPdf=Math.max(1,Number(x.p)-1),lastPdf=Math.max(firstPdf,Number(x.end)-1);
-  detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام ابواب پر واپس</button>'+
-   '<div class="namaz-detail-hero"><span>'+x.c+'</span><h2>'+x.t+'</h2><p>اصل کتاب کے صفحات '+x.p+' تا '+x.end+' · باب '+(n+1)+' / '+NAMAZ_TOPICS.length+'</p>'+
+  const subtopics=NAMAZ_TOPICS.filter(t=>Number(t.p)>=x.p&&Number(t.p)<=x.end&&t.t!==x.t);
+  detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام بڑے ابواب</button>'+
+   '<div class="namaz-detail-hero"><span>'+x.c+'</span><h2>'+x.t+'</h2><p>اصل کتاب کے مطبوعہ صفحات '+x.p+' تا '+x.end+'</p>'+
    '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>باب کا لنک شیئر کریں</button>'+
-   '<button type="button" data-namaz-prev '+(n===0?'disabled':'')+'>پچھلا باب</button>'+
-   '<button type="button" data-namaz-next '+(n===chapters.length-1?'disabled':'')+'>اگلا باب</button></div></div>'+
-   '<section class="namaz-detail-content"><h3>اصل کتاب کا مکمل مواد</h3>'+
-   '<p>اس باب کے تمام متعلقہ صفحات اصل PDF سے تصویری صورت میں ترتیب وار دکھائے گئے ہیں۔</p>'+
-   '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>اصل صفحات لوڈ ہو رہے ہیں…</p></div>'+
-   '<label class="namaz-complete-label"><input type="checkbox" data-namaz-done="'+n+'"> میں نے یہ باب پڑھ لیا ہے</label>'+
-   '<button type="button" class="namaz-back" id="namazBackBottom">← تمام ابواب پر واپس</button></section>';
-  renderNamazPdfPages(firstPdf,lastPdf,x.p,x.end);
-  detail.querySelector('[data-namaz-prev]')?.addEventListener('click',()=>{if(n>0)open(n-1)});
-  detail.querySelector('[data-namaz-next]')?.addEventListener('click',()=>{if(n<chapters.length-1)open(n+1)});
+   '<button type="button" data-namaz-prev '+(x.n===0?'disabled':'')+'>پچھلا بڑا باب</button>'+
+   '<button type="button" data-namaz-next '+(x.n===chapters.length-1?'disabled':'')+'>اگلا بڑا باب</button></div></div>'+
+   '<section class="namaz-detail-content"><h3>اصل کتاب کے صفحات</h3>'+
+   '<p>ہر صفحہ الگ دکھایا گیا ہے تاکہ موبائل پر بھی مکمل اصل عبارت واضح رہے۔ صفحہ بدلنے کے لیے اگلا/پچھلا یا مطبوعہ صفحہ نمبر استعمال کریں۔</p>'+
+   '<div class="namaz-page-nav"><button type="button" id="namazPagePrev">پچھلا صفحہ</button><b id="namazCurrentPage">صفحہ '+x.p+' / '+x.end+'</b><button type="button" id="namazPageNext">اگلا صفحہ</button><form id="namazPageJumpForm"><label>صفحہ نمبر <input id="namazPageJump" type="number" min="'+x.p+'" max="'+x.end+'" value="'+x.p+'"></label><button type="submit">جائیں</button></form></div>'+
+   '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>اصل صفحہ لوڈ ہو رہا ہے…</p></div>'+
+   '<div class="namaz-subtopics"><h3>فہرست میں موجود متعلقہ عنوانات</h3><p>یہ عنوانات موجودہ فہرست سے دکھائے جا رہے ہیں؛ اصل عبارت اور درست مقام کی تصدیق اصل صفحات سے کریں۔</p><ul>'+subtopics.map(t=>'<li><button type="button" data-subpage="'+t.p+'">'+t.t+' — صفحہ '+t.p+'</button></li>').join('')+'</ul></div>'+
+   '<label class="namaz-complete-label"><input type="checkbox" id="namazChapterDone"> میں نے یہ بڑا باب پڑھ لیا ہے</label>'+
+   '<button type="button" class="namaz-back" id="namazBackBottom">← تمام بڑے ابواب</button></section>';
+  const check=document.getElementById('namazChapterDone');check.checked=localStorage.getItem(doneKey(x.id))==='1';
+  check.addEventListener('change',()=>{localStorage.setItem(doneKey(x.id),check.checked?'1':'0');updateProgress();});
+  document.getElementById('namazPagePrev').onclick=()=>renderPage(current.page-1);
+  document.getElementById('namazPageNext').onclick=()=>renderPage(current.page+1);
+  document.getElementById('namazPageJumpForm').onsubmit=e=>{e.preventDefault();renderPage(+document.getElementById('namazPageJump').value)};
+  detail.querySelectorAll('[data-subpage]').forEach(b=>b.addEventListener('click',()=>renderPage(+b.dataset.subpage)));
+  detail.querySelector('[data-namaz-prev]')?.addEventListener('click',()=>{if(x.n>0)open(chapters[x.n-1].id)});
+  detail.querySelector('[data-namaz-next]')?.addEventListener('click',()=>{if(x.n<chapters.length-1)open(chapters[x.n+1].id)});
   detail.querySelector('[data-namaz-share]')?.addEventListener('click',async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:x.t,text:'مشکاة البیان — '+x.t,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('باب کا لنک کاپی ہو گیا ہے۔')}else{prompt('اس باب کا لنک کاپی کریں:',url)}}catch(e){if(e.name!=='AbortError')alert('لنک شیئر نہیں ہو سکا۔')}});
-  const check=detail.querySelector('[data-namaz-done]');
-  if(check){check.checked=localStorage.getItem('mishkat-namaz-chapter-done-'+n)==='1';check.addEventListener('change',()=>{localStorage.setItem('mishkat-namaz-chapter-done-'+n,check.checked?'1':'0');updateProgress();});}
+  const back=()=>{history.replaceState(null,'',location.pathname+location.search);detail.hidden=true;detail.innerHTML='';current=null;grid.scrollIntoView({behavior:'smooth',block:'start'});};
+  document.getElementById('namazBack').onclick=document.getElementById('namazBackBottom').onclick=back;
+  await renderPage(current.page);
   detail.scrollIntoView({behavior:'smooth',block:'start'});
-  document.getElementById('namazBack').onclick=document.getElementById('namazBackBottom').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);detail.hidden=true;detail.innerHTML='';grid.scrollIntoView({behavior:'smooth',block:'start'});};
  }
  search.addEventListener('input',render);
- const categories=[...new Set(NAMAZ_TOPICS.map(x=>x.c))];
- cats.innerHTML='<button type="button" class="active" data-cat="all">تمام ابواب</button>'+categories.map(x=>'<button type="button" data-cat="'+x+'">'+x+'</button>').join('');
+ cats.innerHTML='<button type="button" class="active" data-cat="all">تمام بڑے ابواب</button>'+[...new Set(chapters.map(x=>x.c))].map(x=>'<button type="button" data-cat="'+x+'">'+x+'</button>').join('');
  cats.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.cat;cats.querySelectorAll('button').forEach(z=>z.classList.toggle('active',z===b));render();}));
  render();updateProgress();
- const deep=location.hash.match(/^#namaz-chapter-(\d+)$/);if(deep)open(+deep[1]);
+ const deep=location.hash.match(/^#namaz-chapter-([a-z0-9-]+)$/);if(deep)open(deep[1]);
 }
 function mannersHTML(){let a=['Respect your parents and speak gently.','Tell the truth, even when it is difficult.','Share with others and help those in need.','Keep yourself, your clothes and your place clean.','Be kind to people, animals and the environment.','Listen respectfully to your teachers.'];return `<h2>Good Manners Garden</h2><div class="cards">${a.map((x,i)=>`<article class="card"><h3>${['💗 Respect','🌱 Honesty','🤝 Sharing','🫧 Cleanliness','🌼 Kindness','📚 Respect teachers'][i]}</h3><p>${x}</p><button onclick="window.LML.done('manners-${i}')">I practised this</button></article>`).join('')}</div>`}
 function ramadanHTML(){return window.RamadanWorld?.html()||'<div class="card">Ramadan module loading…</div>'}
