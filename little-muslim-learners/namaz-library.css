@@ -1,0 +1,40 @@
+/* Mishkat Al-Bayan — chapter-wise Namaz-e-Nabawi learning library */
+.namaz-section{max-width:1180px;margin:0 auto;color:var(--text,#18372f)}
+.namaz-library-hero{padding:clamp(25px,5vw,48px);border-radius:22px;background:linear-gradient(120deg,#102f2b,#1d6048 68%,#b08a45);color:#fff;box-shadow:0 12px 34px #153d3020}
+.namaz-library-hero>span{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#f0dfb2}
+.namaz-library-hero h2{font-size:clamp(28px,5vw,42px);margin:10px 0;color:#fff}
+.namaz-library-hero p{max-width:720px;line-height:1.9;color:#f0f5ef;margin:0}
+.namaz-hero-stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.namaz-hero-stats b{font-size:12px;padding:8px 12px;border:1px solid #ffffff4a;border-radius:30px;background:#ffffff18;color:#fff}
+.namaz-source-note{margin:17px 0;padding:14px 16px;border:1px solid #e1e8da;border-radius:14px;background:#f8faf5;color:#52675a;font-size:13px;line-height:1.9}
+.namaz-source-note b{color:#28533d}
+.namaz-library-tools{position:sticky;top:5px;z-index:5;padding:12px;border:1px solid #dce7dc;border-radius:16px;background:#f8fbf5ed;backdrop-filter:blur(12px)}
+.namaz-library-tools input{box-sizing:border-box;width:100%;min-height:46px;padding:10px 14px;border:1px solid #cfddcf;border-radius:11px;background:#fff;color:#173d31;font:inherit}
+.namaz-categories{display:flex;gap:7px;overflow-x:auto;padding:10px 1px 2px;scrollbar-width:thin}
+.namaz-categories button{flex:0 0 auto;border:1px solid #d6e2d7;border-radius:20px;padding:8px 12px;background:#fff;color:#315b46;font:inherit;font-size:12px;cursor:pointer}
+.namaz-categories button.active{background:#174d39;border-color:#174d39;color:#fff}
+.namaz-result-count{font-size:12px;color:#728176;margin:12px 3px}
+.namaz-topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.namaz-topic-card{display:flex;align-items:center;gap:13px;min-width:0;text-align:right;padding:15px;border:1px solid #dce7dc;border-radius:16px;background:#fff;color:#173d31;box-shadow:0 5px 18px #173d3010;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.namaz-topic-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px #173d301c}
+.namaz-topic-art{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:14px;background:linear-gradient(145deg,#edf5eb,#e3eee4);font-size:27px}
+.namaz-topic-copy{display:grid;gap:6px;min-width:0;flex:1}
+.namaz-topic-copy b{font-size:14px;line-height:1.7}
+.namaz-topic-copy small{font-size:10px;line-height:1.6;color:#758477}
+.namaz-topic-open{font-size:10px;color:#8c713b;white-space:nowrap}
+.namaz-topic-detail{max-width:850px;margin:20px auto 0;scroll-margin-top:12px}
+.namaz-back{border:1px solid #d6e2d7;border-radius:11px;padding:10px 14px;background:#fff;color:#28533d;font:inherit;font-weight:700;cursor:pointer;margin:5px 0 14px}
+.namaz-detail-hero{padding:25px;border-radius:19px;background:linear-gradient(120deg,#123f35,#246b52);color:#fff}
+.namaz-detail-hero>span{font-size:12px;color:#ead9a8}
+.namaz-detail-hero>div{font-size:38px;margin:9px 0}
+.namaz-detail-hero h2{font-size:clamp(23px,4vw,34px);color:#fff;margin:5px 0 8px}
+.namaz-detail-hero p{font-size:12px;color:#e5eee6;margin:0}
+.namaz-detail-content{margin-top:14px;padding:clamp(16px,3vw,28px);border:1px solid #e0e9df;border-radius:18px;background:#fff;line-height:2}
+.namaz-detail-content h3{color:#24533f;margin-top:0}
+.namaz-detail-content>p{color:#405d4b}
+.namaz-reference{margin:18px 0;padding:15px;border-radius:13px;background:#f5f8f1;border:1px solid #e4ecdf}
+.namaz-reference b{color:#28533d}
+.namaz-reference p{margin:5px 0;color:#405d4b}
+.namaz-reference small{display:block;color:#88703b;font-size:11px;line-height:1.9}
+@media(max-width:850px){.namaz-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.namaz-topic-grid{grid-template-columns:1fr;gap:9px}.namaz-topic-card{padding:12px}.namaz-topic-art{flex-basis:48px;width:48px;height:48px}.namaz-library-tools{position:relative;top:auto}.namaz-library-hero{text-align:center}.namaz-hero-stats{justify-content:center}}
