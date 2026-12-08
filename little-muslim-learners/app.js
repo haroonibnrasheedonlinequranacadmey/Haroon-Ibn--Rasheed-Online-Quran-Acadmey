@@ -449,6 +449,19 @@ function namazTasbeehHTML(x){
  if(!/نماز کے بعد مسنون اذکار|تسبیح اور دعا میں اضافہ/.test(x.t||''))return '';
  return '<div class="namaz-prayer-text namaz-tasbeeh"><h3>نماز کے بعد تسبیح شمار کریں</h3><p>ہر ذکر کے لیے بٹن دبائیں۔ گنتی اسی صفحے کے دوران محفوظ رہے گی۔</p><div class="namaz-tasbeeh-row"><div><b>سُبْحَانَ اللَّهِ</b><small>33 مرتبہ</small></div><strong id="tasbeehA">0</strong><button type="button" data-tasbeeh="a">گنتی بڑھائیں</button></div><div class="namaz-tasbeeh-row"><div><b>الْحَمْدُ لِلَّهِ</b><small>33 مرتبہ</small></div><strong id="tasbeehB">0</strong><button type="button" data-tasbeeh="b">گنتی بڑھائیں</button></div><div class="namaz-tasbeeh-row"><div><b>اللَّهُ أَكْبَرُ</b><small>33 مرتبہ</small></div><strong id="tasbeehC">0</strong><button type="button" data-tasbeeh="c">گنتی بڑھائیں</button></div><div class="namaz-tasbeeh-row"><div><b>لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ</b><small>ایک مرتبہ، تسبیح مکمل کرنے کے لیے</small></div><strong id="tasbeehD">0</strong><button type="button" data-tasbeeh="d">گنتی بڑھائیں</button></div><button type="button" id="tasbeehReset" class="namaz-back">گنتی دوبارہ شروع کریں</button><small>حوالہ: صحیح مسلم، حدیث 597۔</small></div>';
 }
+
+function namazSourceLessonHTML(x){
+ if(x.t!=='نماز کی فرضیت، فضیلت اور اہمیت')return '';
+ return '<div class="namaz-topic-study"><h3>اصل کتاب کے صفحات 47 تا 57 کا مطالعہ</h3>'+
+ '<p>یہ خلاصہ کتاب کے اسی حصے کو اپنے الفاظ میں بیان کرتا ہے۔ کتاب میں نماز کی فرضیت، اس کی پابندی، بچوں کی تربیت، جماعت اور نماز کی دینی اہمیت پر دلائل جمع کیے گئے ہیں۔</p>'+
+ '<h4>1۔ بچوں کو نماز کی تعلیم</h4><p>مصنف اس حصے میں والدین کو تاکید کرتے ہیں کہ بچوں کو کم عمری ہی سے نماز کی عادت ڈالیں۔ صفحہ 47 پر سات برس کی عمر میں نماز کا حکم دینے اور دس برس میں کوتاہی پر تادیبی تربیت سے متعلق روایت نقل کی گئی ہے۔ مقصد گھر میں نماز کی باقاعدہ تعلیم اور نگرانی ہے۔</p>'+
+ '<h4>2۔ نماز چھوڑنے کی سنگینی</h4><p>صفحات 48 تا 49 میں نماز ترک کرنے کے بارے میں سخت وعید والی روایات پیش کی گئی ہیں۔ مصنف ان روایات سے نماز کی فرضیت اور اسے جان بوجھ کر چھوڑنے کی سنگینی واضح کرتے ہیں۔ یہ فقہی و اعتقادی مسئلہ ہے؛ کسی فرد پر حکم لگانے کے بجائے اہلِ علم سے رجوع کیا جائے۔</p>'+
+ '<h4>3۔ پانچ نمازوں کی فضیلت</h4><p>صفحہ 49 میں پانچ فرض نمازوں اور جمعہ کے ذریعے گناہوں کی معافی سے متعلق روایت درج ہے، ساتھ ہی کبیرہ گناہوں سے بچنے کی اہمیت بیان کی گئی ہے۔</p>'+
+ '<h4>4۔ نماز باجماعت اور وقت کی پابندی</h4><p>صفحات 50 تا 53 میں جماعت کے ساتھ نماز، نماز کو وقت پر ادا کرنے، فجر و عشاء کی پابندی اور مسجد میں حاضر ہونے کی ترغیب سے متعلق روایات و آثار زیرِ بحث آتے ہیں۔ کتاب ان مباحث کے ذریعے نماز کو روزمرہ زندگی کا مستقل معمول بنانے پر زور دیتی ہے۔</p>'+
+ '<h4>5۔ نماز کی دینی اہمیت</h4><p>صفحات 54 تا 57 میں نماز کی اہمیت، اللہ تعالیٰ سے تعلق، خشوع، پابندی اور نماز کے اثرات سے متعلق دلائل بیان کیے گئے ہیں۔ اس حصے کا مرکزی سبق یہ ہے کہ نماز محض رسمی عمل نہیں بلکہ بندگی، اطاعت اور روزانہ اللہ کی طرف رجوع کا بنیادی ذریعہ ہے۔</p>'+
+ '<h4>اس باب سے عملی رہنمائی</h4><ol><li>پانچوں فرض نمازوں کے اوقات معلوم کر کے روزانہ پابندی کا معمول بنائیں۔</li><li>گھر میں بچوں کو محبت اور مستقل مزاجی سے نماز سکھائیں۔</li><li>ممکن ہو تو جماعت کے ساتھ نماز ادا کریں۔</li><li>نماز میں جلد بازی سے بچیں اور خشوع و اطمینان پیدا کرنے کی کوشش کریں۔</li></ol>'+
+ '<div class="namaz-learning-note"><b>ماخذ اور حدود</b><p>یہ عبارت اصل کتاب کی لفظ بہ لفظ نقل نہیں بلکہ صفحات 47 تا 57 کا خلاصہ ہے۔ احادیث کے مکمل الفاظ، تخریج اور فقہی تفصیل کے لیے اصل مطبوعہ نسخہ اور مستند اہلِ علم کی رہنمائی دیکھی جائے۔</p></div></div>';
+}
 function bindNamazLibrary(){
  const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
  if(!grid||!search||!detail||!cats)return;
@@ -460,7 +473,7 @@ function bindNamazLibrary(){
   const x=NAMAZ_TOPICS[n];if(!x)return;
   history.replaceState(null,'',location.pathname+location.search+'#namaz-'+n);
   detail.hidden=false;
-  const prayerContent=namazCorePrayerHTML(x)+namazPrayerTextHTML(x)+namazTasbeehHTML(x);
+  const prayerContent=namazSourceLessonHTML(x)+namazCorePrayerHTML(x)+namazPrayerTextHTML(x)+namazTasbeehHTML(x);
   detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام ابواب پر واپس</button>'+
    '<div class="namaz-detail-hero"><span>'+x.c+'</span>'+
    '<div class="namaz-detail-art-wrap"><img class="namaz-detail-art" src="'+namazTopicImage(x)+'" alt="'+x.t+'" loading="lazy"></div>'+
