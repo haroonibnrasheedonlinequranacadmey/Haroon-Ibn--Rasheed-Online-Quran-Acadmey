@@ -52,3 +52,9 @@
 .namaz-original-topic{padding-top:12px;border-top:1px solid #e7ece3;font-size:12px!important}
 .namaz-complete-label{display:flex;align-items:center;gap:10px;padding:14px;margin:18px 0;border:1px solid #dce7dc;border-radius:12px;background:#f7faf5;color:#28533d;font-weight:700;font-size:14px}
 .namaz-complete-label input{width:20px;height:20px;accent-color:#246b52}
+
+.namaz-prayer-text{margin:18px 0;padding:18px;border:1px solid #e2e8d9;border-radius:15px;background:#fbfaf3}
+.namaz-prayer-text h3{margin:0 0 12px;color:#24533f}
+.namaz-prayer-text p{line-height:2.1;color:#405d4b}
+.namaz-prayer-text .namaz-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(22px,4vw,30px);line-height:2.2;text-align:center;color:#173f31}
+.namaz-prayer-text small{display:block;color:#826c40;line-height:1.9}
