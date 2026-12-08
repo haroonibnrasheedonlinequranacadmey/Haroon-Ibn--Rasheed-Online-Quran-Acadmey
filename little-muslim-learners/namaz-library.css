@@ -135,3 +135,11 @@
 .namaz-pdf-pages{margin:8px 0 14px;gap:12px}
 .namaz-source-page-wrap{padding:6px}
 .namaz-source-page-wrap figcaption{font-size:12px;padding:5px 2px}
+
+/* Stable, readable source-book page viewer */
+.namaz-pdf-pages{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;min-width:0}
+.namaz-source-page-wrap{width:100%;max-width:900px;margin:0 auto;background:#fff;border:1px solid #d9e3dd;border-radius:12px;padding:8px;box-sizing:border-box;overflow:hidden}
+.namaz-source-page{display:block;width:100%;height:auto;max-width:100%;margin:0 auto;background:#fff}
+.namaz-source-page-wrap figcaption{text-align:center;color:#315a49;font-size:13px;padding:8px 4px}
+.namaz-pdf-status,.namaz-pdf-error,.namaz-pdf-page-error{padding:14px;text-align:center;color:#315a49}
+.namaz-pdf-error button,.namaz-pdf-page-error+button{background:#145b43!important;color:#fff!important;border:0;border-radius:9px;padding:10px 16px;font-weight:700}
