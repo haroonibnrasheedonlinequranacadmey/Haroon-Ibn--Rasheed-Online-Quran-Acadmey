@@ -444,7 +444,8 @@ function bindNamazLibrary(){
   const list=chapters.filter(x=>(active==='all'||x.c===active)&&(!q||(x.t+' '+x.c).toLocaleLowerCase().includes(q)));
   grid.innerHTML=list.map(x=>'<button type="button" class="namaz-topic-card" data-chapter="'+x.n+'"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="'+namazTopicImage(x)+'" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">'+(x.i||'📖')+'</span></span><span class="namaz-topic-copy"><b>'+x.t+'</b><small>'+x.c+' · اصل کتاب: صفحہ '+x.p+'</small></span><span class="namaz-topic-open">اصل صفحات کھولیں ←</span></button>').join('');
   const result=document.getElementById('namazResultCount');if(result)result.textContent=list.length+' عنوان';
-  grid.querySelectorAll('[data-chapter]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.chapter)));
+  // Click delegation remains active when the chapter list is rebuilt by search/filter.
+  grid.onclick=e=>{const b=e.target.closest('[data-chapter]');if(!b||!grid.contains(b))return;e.preventDefault();open(Number(b.dataset.chapter));};
  }
  function open(n){
   const x=chapters.find(y=>y.n===n);if(!x)return;
