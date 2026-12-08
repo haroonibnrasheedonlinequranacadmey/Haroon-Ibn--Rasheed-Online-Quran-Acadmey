@@ -58,3 +58,10 @@
 .namaz-prayer-text p{line-height:2.1;color:#405d4b}
 .namaz-prayer-text .namaz-arabic{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(22px,4vw,30px);line-height:2.2;text-align:center;color:#173f31}
 .namaz-prayer-text small{display:block;color:#826c40;line-height:1.9}
+
+.namaz-core-guide{margin-top:20px}
+.namaz-core-row{padding:12px 0;border-bottom:1px solid #e8ecdf}
+.namaz-core-row:last-of-type{border-bottom:0}
+.namaz-core-row>b{color:#765d2d;font-size:14px}
+.namaz-core-row p{margin:7px 0}
+.namaz-core-row .namaz-arabic{font-size:clamp(22px,4vw,30px);line-height:2.1;color:#173f31;text-align:center}
