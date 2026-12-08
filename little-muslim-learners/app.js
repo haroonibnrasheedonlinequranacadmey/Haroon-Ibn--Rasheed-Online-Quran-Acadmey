@@ -510,6 +510,26 @@ function namazArabicSummary(x){
  return '<section class="namaz-arabic-summary" lang="ar" dir="rtl" style="margin:18px 0;padding:18px;border:1px solid #d9e5d9;border-radius:14px;background:#f7faf6;color:#173d31;text-align:right"><span style="font-size:12px;font-weight:700;color:#6b815f">مُلَخَّصٌ تَعْلِيمِيٌّ بِاللُّغَةِ الْعَرَبِيَّةِ</span><h4 style="font-size:23px;line-height:1.8;margin:8px 0">'+a.h+'</h4><p style="font-size:19px;line-height:2.1;margin:0">'+a.p+'</p><small style="display:block;margin-top:10px;color:#647568">هٰذَا شَرْحٌ تَعْلِيمِيٌّ مُعَادُ الصِّيَاغَةِ، وَلَيْسَ نَصًّا مَنْقُولًا مِنَ الْكِتَابِ.</small></section>';
 }
 
+async function renderNamazPdfPages(first,last,printedFirst,printedLast){
+ const host=document.getElementById('namazPdfPages');if(!host)return;
+ try{
+  if(!window.pdfjsLib){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});}
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await window.pdfjsLib.getDocument('assets/namaz-e-nabavi.pdf').promise;
+  const end=Math.min(last,pdf.numPages);host.innerHTML='';
+  for(let pageNo=first;pageNo<=end;pageNo++){
+   const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale:1.35});
+   const canvas=document.createElement('canvas');canvas.className='namaz-source-page';canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','نمازِ نبوی اصل صفحہ '+(pageNo+1));
+   const wrap=document.createElement('figure');wrap.className='namaz-source-page-wrap';
+   const caption=document.createElement('figcaption');caption.textContent='اصل کتاب — صفحہ '+(pageNo+1);
+   wrap.append(canvas,caption);host.appendChild(wrap);
+   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+  }
+  if(!host.children.length)host.textContent='اس عنوان کے صفحات دستیاب نہیں۔';
+ }catch(error){host.innerHTML='<p>اصل صفحات لوڈ نہیں ہو سکے۔ براہِ کرم انٹرنیٹ کنکشن چیک کریں۔</p>';console.error('Namaz PDF render:',error);}
+}
+
 function bindNamazLibrary(){
  const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
  if(!grid||!search||!detail||!cats)return;
@@ -521,19 +541,23 @@ function bindNamazLibrary(){
   const x=NAMAZ_TOPICS[n];if(!x)return;
   history.replaceState(null,'',location.pathname+location.search+'#namaz-'+n);
   detail.hidden=false;
-  const prayerContent=namazArabicSummary(x)+namazSourceLessonHTML(x)+namazCorePrayerHTML(x)+namazPrayerTextHTML(x)+namazTasbeehHTML(x);
+  const nextStart=NAMAZ_TOPICS.filter((item,i)=>i!==n&&Number(item.p)>Number(x.p)).reduce((m,item)=>Math.min(m,Number(item.p)),Infinity);
+  const lastPrinted=Number.isFinite(nextStart)?nextStart-1:379;
+  const firstPdf=Math.max(1,Number(x.p)-1),lastPdf=Math.max(firstPdf,lastPrinted-1);
   detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام ابواب پر واپس</button>'+
    '<div class="namaz-detail-hero"><span>'+x.c+'</span>'+
-   '<div class="namaz-detail-art-wrap"><img class="namaz-detail-art" src="'+namazTopicImage(x)+'" alt="'+x.t+'" loading="lazy"></div>'+
-   '<h2>'+x.t+'</h2><p>کتاب کا صفحہ '+x.p+' · باب '+(n+1)+' / '+NAMAZ_TOPICS.length+'</p>'+
-   '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>سبق کا لنک شیئر کریں</button>'+
+   '<div class="namaz-detail-art-wrap"><img class="namaz-detail-art" src="'+namazTopicImage(x)+'" alt="" loading="lazy"></div>'+
+   '<h2>'+x.t+'</h2><p>اصل کتاب کے صفحات '+x.p+' تا '+lastPrinted+' · موضوع '+(n+1)+' / '+NAMAZ_TOPICS.length+'</p>'+
+   '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>باب کا لنک شیئر کریں</button>'+
    '<button type="button" data-namaz-prev '+(n===0?'disabled':'')+'>پچھلا باب</button>'+
    '<button type="button" data-namaz-next '+(n===NAMAZ_TOPICS.length-1?'disabled':'')+'>اگلا باب</button></div></div>'+
-   '<section class="namaz-detail-content"><h3>اس باب کا موضوع</h3><p>'+x.d+'</p>'+
-   (prayerContent||'<p class="namaz-chapter-pending">اس باب کا اصل متن اور اس سے متعلق عربی، ترجمہ اور دلائل کی تصدیق کے بعد یہاں شامل کیے جائیں گے۔</p>')+
-   '<p class="namaz-source-line">ماخذ: نمازِ نبوی ﷺ، صفحہ '+x.p+'</p>'+
+   '<section class="namaz-detail-content"><h3>اصل کتاب کے صفحات</h3>'+
+   '<p>نیچے اسی فراہم کردہ کتاب کے اصل صفحات تصویری صورت میں دکھائے جا رہے ہیں۔</p>'+
+   '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>اصل صفحات لوڈ ہو رہے ہیں…</p></div>'+
    '<label class="namaz-complete-label"><input type="checkbox" data-namaz-done="'+n+'"> میں نے یہ باب پڑھ لیا ہے</label>'+
    '<button type="button" class="namaz-back" id="namazBackBottom">← تمام ابواب پر واپس</button></section>';
+  renderNamazPdfPages(firstPdf,lastPdf,x.p,lastPrinted);
+
   detail.querySelector('[data-namaz-prev]')?.addEventListener('click',()=>{if(n>0)open(n-1)});
   detail.querySelector('[data-namaz-next]')?.addEventListener('click',()=>{if(n<NAMAZ_TOPICS.length-1)open(n+1)});
   detail.querySelector('[data-namaz-share]')?.addEventListener('click',async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:x.t,text:'مشکاة البیان — '+x.t,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('سبق کا لنک کاپی ہو گیا ہے۔')}else{prompt('اس سبق کا لنک کاپی کریں:',url)}}catch(e){if(e.name!=='AbortError')alert('لنک شیئر نہیں ہو سکا۔')}});
