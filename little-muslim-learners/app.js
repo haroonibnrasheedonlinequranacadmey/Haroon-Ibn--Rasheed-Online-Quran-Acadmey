@@ -533,43 +533,55 @@ async function renderNamazPdfPages(first,last,printedFirst,printedLast){
 function bindNamazLibrary(){
  const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
  if(!grid||!search||!detail||!cats)return;
+ const chapters=[...new Set(NAMAZ_TOPICS.map(x=>x.c||'دیگر ابواب'))].map(name=>{
+  const items=NAMAZ_TOPICS.filter(x=>(x.c||'دیگر ابواب')===name);
+  return {name,items,start:Math.min(...items.map(x=>Number(x.p)||48))};
+ }).sort((a,b)=>a.start-b.start);
+ chapters.forEach((ch,i)=>ch.end=(chapters[i+1]?.start||379)-1);
  let active='all';
- function updateProgress(){const count=NAMAZ_TOPICS.filter((x,n)=>localStorage.getItem('mishkat-namaz-done-'+n)==='1').length;const t=document.getElementById('namazProgressText'),f=document.getElementById('namazProgressFill');if(t)t.textContent=count+' / '+NAMAZ_TOPICS.length;if(f)f.style.width=(count/NAMAZ_TOPICS.length*100)+'%';}
- document.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>{const q=b.dataset.start;const n=NAMAZ_TOPICS.findIndex(x=>x.t===q);if(n>=0)open(n);}));
- function render(){const q=search.value.trim().toLocaleLowerCase();const list=NAMAZ_TOPICS.map((x,n)=>({...x,n})).filter(x=>(active==='all'||x.c===active)&&(!q||(x.t+' '+x.c+' '+x.d).toLocaleLowerCase().includes(q)));grid.innerHTML=list.map(x=>namazTopicCard(x,x.n)).join('');document.getElementById('namazResultCount').textContent=list.length+' موضوعات';grid.querySelectorAll('[data-topic]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.topic)));}
+ function updateProgress(){
+  const count=chapters.filter((x,n)=>localStorage.getItem('mishkat-namaz-chapter-done-'+n)==='1').length;
+  const t=document.getElementById('namazProgressText'),f=document.getElementById('namazProgressFill');
+  if(t)t.textContent=count+' / '+chapters.length;
+  if(f)f.style.width=(count/chapters.length*100)+'%';
+ }
+ function render(){
+  const q=search.value.trim().toLocaleLowerCase();
+  const list=chapters.map((x,n)=>({...x,n})).filter(x=>(active==='all'||x.name===active)&&(!q||(x.name+' '+x.items.map(y=>y.t).join(' ')).toLocaleLowerCase().includes(q)));
+  grid.innerHTML=list.map(x=>'<button type="button" class="namaz-topic-card" data-chapter="'+x.n+'"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="'+namazTopicImage({t:x.name,c:x.name,p:x.start,i:'📖'})+'" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">📖</span></span><span class="namaz-topic-copy"><b>'+x.name+'</b><small>'+x.items.length+' ذیلی عنوانات · اصل کتاب: صفحہ '+x.start+'</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>').join('');
+  const result=document.getElementById('namazResultCount');if(result)result.textContent=list.length+' ابواب';
+  grid.querySelectorAll('[data-chapter]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.chapter)));
+ }
  function open(n){
-  const x=NAMAZ_TOPICS[n];if(!x)return;
-  history.replaceState(null,'',location.pathname+location.search+'#namaz-'+n);
+  const x=chapters[n];if(!x)return;
+  history.replaceState(null,'',location.pathname+location.search+'#namaz-chapter-'+n);
   detail.hidden=false;
-  const nextStart=NAMAZ_TOPICS.filter((item,i)=>i!==n&&Number(item.p)>Number(x.p)).reduce((m,item)=>Math.min(m,Number(item.p)),Infinity);
-  const lastPrinted=Number.isFinite(nextStart)?nextStart-1:379;
-  const firstPdf=Math.max(1,Number(x.p)-1),lastPdf=Math.max(firstPdf,lastPrinted-1);
+  const firstPdf=Math.max(1,x.start-1),lastPdf=Math.max(firstPdf,x.end-1);
+  const subtopics=x.items.map(y=>'<li>'+y.t+'</li>').join('');
   detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام ابواب پر واپس</button>'+
-   '<div class="namaz-detail-hero"><span>'+x.c+'</span>'+
-   '<div class="namaz-detail-art-wrap"><img class="namaz-detail-art" src="'+namazTopicImage(x)+'" alt="" loading="lazy"></div>'+
-   '<h2>'+x.t+'</h2><p>اصل کتاب کے صفحات '+x.p+' تا '+lastPrinted+' · موضوع '+(n+1)+' / '+NAMAZ_TOPICS.length+'</p>'+
+   '<div class="namaz-detail-hero"><span>نمازِ نبوی — اصل کتاب</span><h2>'+x.name+'</h2><p>کتاب کے اصل صفحات '+x.start+' تا '+x.end+' · '+x.items.length+' ذیلی عنوانات</p>'+
    '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>باب کا لنک شیئر کریں</button>'+
    '<button type="button" data-namaz-prev '+(n===0?'disabled':'')+'>پچھلا باب</button>'+
-   '<button type="button" data-namaz-next '+(n===NAMAZ_TOPICS.length-1?'disabled':'')+'>اگلا باب</button></div></div>'+
-   '<section class="namaz-detail-content"><h3>اصل کتاب کے صفحات</h3>'+
-   '<p>نیچے اسی فراہم کردہ کتاب کے اصل صفحات تصویری صورت میں دکھائے جا رہے ہیں۔</p>'+
+   '<button type="button" data-namaz-next '+(n===chapters.length-1?'disabled':'')+'>اگلا باب</button></div></div>'+
+   '<section class="namaz-detail-content"><h3>اس باب کے ذیلی عنوانات</h3><ol class="namaz-subtopic-list">'+subtopics+'</ol>'+
+   '<h3>اصل کتاب کے مکمل صفحات</h3><p>یہاں اسی PDF کے اصل صفحات تصویری صورت میں، ترتیب کے ساتھ دکھائے گئے ہیں۔</p>'+
    '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>اصل صفحات لوڈ ہو رہے ہیں…</p></div>'+
    '<label class="namaz-complete-label"><input type="checkbox" data-namaz-done="'+n+'"> میں نے یہ باب پڑھ لیا ہے</label>'+
    '<button type="button" class="namaz-back" id="namazBackBottom">← تمام ابواب پر واپس</button></section>';
-  renderNamazPdfPages(firstPdf,lastPdf,x.p,lastPrinted);
-
+  renderNamazPdfPages(firstPdf,lastPdf,x.start,x.end);
   detail.querySelector('[data-namaz-prev]')?.addEventListener('click',()=>{if(n>0)open(n-1)});
-  detail.querySelector('[data-namaz-next]')?.addEventListener('click',()=>{if(n<NAMAZ_TOPICS.length-1)open(n+1)});
-  detail.querySelector('[data-namaz-share]')?.addEventListener('click',async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:x.t,text:'مشکاة البیان — '+x.t,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('سبق کا لنک کاپی ہو گیا ہے۔')}else{prompt('اس سبق کا لنک کاپی کریں:',url)}}catch(e){if(e.name!=='AbortError')alert('لنک شیئر نہیں ہو سکا۔')}});
-  const tasState={a:0,b:0,c:0,d:0};
-  detail.querySelectorAll('[data-tasbeeh]').forEach(btn=>btn.addEventListener('click',()=>{const k=btn.dataset.tasbeeh;tasState[k]=Math.min(k==='d'?1:33,tasState[k]+1);const el=document.getElementById('tasbeeh'+k.toUpperCase());if(el)el.textContent=tasState[k];}));
-  detail.querySelector('#tasbeehReset')?.addEventListener('click',()=>{for(const k of Object.keys(tasState)){tasState[k]=0;const el=document.getElementById('tasbeeh'+k.toUpperCase());if(el)el.textContent='0';}});
+  detail.querySelector('[data-namaz-next]')?.addEventListener('click',()=>{if(n<chapters.length-1)open(n+1)});
+  detail.querySelector('[data-namaz-share]')?.addEventListener('click',async()=>{const url=location.href;try{if(navigator.share)await navigator.share({title:x.name,text:'مشکاة البیان — '+x.name,url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);alert('باب کا لنک کاپی ہو گیا ہے۔')}else{prompt('اس باب کا لنک کاپی کریں:',url)}}catch(e){if(e.name!=='AbortError')alert('لنک شیئر نہیں ہو سکا۔')}});
   const check=detail.querySelector('[data-namaz-done]');
-  if(check){check.checked=localStorage.getItem('mishkat-namaz-done-'+n)==='1';check.addEventListener('change',()=>{localStorage.setItem('mishkat-namaz-done-'+n,check.checked?'1':'0');updateProgress();});}
+  if(check){check.checked=localStorage.getItem('mishkat-namaz-chapter-done-'+n)==='1';check.addEventListener('change',()=>{localStorage.setItem('mishkat-namaz-chapter-done-'+n,check.checked?'1':'0');updateProgress();});}
   detail.scrollIntoView({behavior:'smooth',block:'start'});
   document.getElementById('namazBack').onclick=document.getElementById('namazBackBottom').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);detail.hidden=true;detail.innerHTML='';grid.scrollIntoView({behavior:'smooth',block:'start'});};
  }
- search.addEventListener('input',render);cats.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.cat;cats.querySelectorAll('button').forEach(z=>z.classList.toggle('active',z===b));render();}));render();updateProgress();const deep=location.hash.match(/^#namaz-(\d+)$/);if(deep)open(+deep[1]);
+ search.addEventListener('input',render);
+ cats.innerHTML='<button type="button" class="active" data-cat="all">تمام ابواب</button>'+chapters.map(x=>'<button type="button" data-cat="'+x.name+'">'+x.name+'</button>').join('');
+ cats.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.cat;cats.querySelectorAll('button').forEach(z=>z.classList.toggle('active',z===b));render();}));
+ render();updateProgress();
+ const deep=location.hash.match(/^#namaz-chapter-(\d+)$/);if(deep)open(+deep[1]);
 }
 function mannersHTML(){let a=['Respect your parents and speak gently.','Tell the truth, even when it is difficult.','Share with others and help those in need.','Keep yourself, your clothes and your place clean.','Be kind to people, animals and the environment.','Listen respectfully to your teachers.'];return `<h2>Good Manners Garden</h2><div class="cards">${a.map((x,i)=>`<article class="card"><h3>${['💗 Respect','🌱 Honesty','🤝 Sharing','🫧 Cleanliness','🌼 Kindness','📚 Respect teachers'][i]}</h3><p>${x}</p><button onclick="window.LML.done('manners-${i}')">I practised this</button></article>`).join('')}</div>`}
 function ramadanHTML(){return window.RamadanWorld?.html()||'<div class="card">Ramadan module loading…</div>'}
