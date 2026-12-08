@@ -431,7 +431,7 @@ function bindNamazLibrary(){
  function render(){
   const q=search.value.trim().toLocaleLowerCase();
   const list=chapters.filter(x=>(active==='all'||x.c===active)&&(!q||(x.t+' '+x.c).toLocaleLowerCase().includes(q)));
-  grid.innerHTML=list.map(x=>'<button type="button" class="namaz-topic-card" data-chapter="'+x.n+'"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="'+namazTopicImage(x)+'" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">'+(x.i||'📖')+'</span></span><span class="namaz-topic-copy"><b>'+x.t+'</b><small>'+x.c+' · اصل کتاب: صفحہ '+x.p+'</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>').join('');
+  grid.innerHTML=list.map(x=>'<button type="button" class="namaz-topic-card" data-chapter="'+x.n+'"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="'+namazTopicImage(x)+'" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">'+(x.i||'📖')+'</span></span><span class="namaz-topic-copy"><b>'+x.t+'</b><small>'+x.c+' · اصل کتاب: صفحہ '+x.p+'</small></span><span class="namaz-topic-open">اصل صفحات کھولیں ←</span></button>').join('');
   const result=document.getElementById('namazResultCount');if(result)result.textContent=list.length+' عنوان';
   grid.querySelectorAll('[data-chapter]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.chapter)));
  }
@@ -442,12 +442,12 @@ function bindNamazLibrary(){
   const firstPdf=Math.max(1,Number(x.p)-1),lastPdf=Math.max(firstPdf,Number(x.end)-1);
   detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← فہرستِ مضامین پر واپس</button>'+
    '<div class="namaz-detail-hero"><span>'+x.c+'</span><h2>'+x.t+'</h2><p>اصل کتاب کے صفحات '+x.p+' تا '+x.end+' · عنوان '+(n+1)+' / '+NAMAZ_TOPICS.length+'</p>'+
-   '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>باب کا لنک شیئر کریں</button>'+
-   '<button type="button" data-namaz-prev '+(n===0?'disabled':'')+'>پچھلا باب</button>'+
-   '<button type="button" data-namaz-next '+(n===chapters.length-1?'disabled':'')+'>اگلا باب</button></div></div>'+
+   '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>عنوان کا لنک شیئر کریں</button>'+
+   '<button type="button" data-namaz-prev '+(n===0?'disabled':'')+'>پچھلا عنوان</button>'+
+   '<button type="button" data-namaz-next '+(n===chapters.length-1?'disabled':'')+'>اگلا عنوان</button></div></div>'+
    '<section class="namaz-detail-content">'+
    '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>صفحات لوڈ ہو رہے ہیں…</p></div>'+
-   '<label class="namaz-complete-label"><input type="checkbox" data-namaz-done="'+n+'"> میں نے یہ باب پڑھ لیا ہے</label>'+
+   '<label class="namaz-complete-label"><input type="checkbox" data-namaz-done="'+n+'"> میں نے یہ حصہ پڑھ لیا ہے</label>'+
    '<button type="button" class="namaz-back" id="namazBackBottom">← فہرستِ مضامین پر واپس</button></section>';
   renderNamazPdfPages(firstPdf,lastPdf,x.p,x.end);
   detail.querySelector('[data-namaz-prev]')?.addEventListener('click',()=>{if(n>0)open(n-1)});
