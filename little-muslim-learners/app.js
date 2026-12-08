@@ -355,12 +355,10 @@ const NAMAZ_TOPICS=[
 {t:"رفع الیدین نہ کرنے والوں کے دلائل کا تجزیہ",c:"نماز کے مسائل",p:209,i:"📚"}
 ];
 function prayerHTML(){return `<section class="namaz-section">
- <header class="namaz-library-hero"><span>MISHKAT AL-BAYAN · SALAH LEARNING</span><h2>نمازِ نبوی ﷺ</h2><p>ویب سائٹ پر ہی نماز پڑھیں، دعائیں یاد کریں اور قدم بہ قدم اسلامی عبادات سیکھیں</p><div class="namaz-hero-stats"><b>${NAMAZ_TOPICS.length} موضوعات</b><b>ہر موضوع کا اپنا آن لائن سبق</b></div></header>
- <div class="namaz-source-note"><b>ماخذ:</b> نمازِ نبوی ﷺ، فراہم کردہ نسخہ۔ ہر موضوع کے ساتھ کتاب کا مطبوعہ صفحہ نمبر دیا گیا ہے۔ کسی PDF یا کتاب کو کھولنے کی ضرورت نہیں۔ مکمل فقہی تفصیل کے لیے اصل کتاب اور اہلِ علم کی رہنمائی ملاحظہ کریں۔</div>
- <section class="namaz-start-panel"><h3>یہاں سے سیکھنا شروع کریں</h3><p>نئے سیکھنے والوں کے لیے آسان ترتیب</p><div class="namaz-start-grid"><button data-start="وضو کا بیان">💧 <b>وضو سیکھیں</b><small>پاکیزگی اور وضو کا طریقہ</small></button><button data-start="نماز کا مسنون طریقہ">🕌 <b>نماز سیکھیں</b><small>تکبیر سے سلام تک</small></button><button data-start="نماز کے بعد مسنون اذکار">📿 <b>اذکار یاد کریں</b><small>نماز کے بعد کے اذکار</small></button><button data-start="مسجد میں داخلے اور نکلنے کی دعائیں">🤲 <b>مسجد کی دعائیں</b><small>داخلے اور نکلنے کے آداب</small></button></div><div class="namaz-progress"><div><b>آپ کی سیکھنے کی پیش رفت</b><span id="namazProgressText">0 / ${NAMAZ_TOPICS.length}</span></div><div class="namaz-progress-track"><span id="namazProgressFill"></span></div></div></section>
- <section class="namaz-rakat-panel"><h3>پانچ فرض نمازوں کی رکعات</h3><p>فرض رکعات کی بنیادی یاددہانی</p><div class="namaz-rakat-grid"><div><b>فجر</b><strong>2</strong><small>فرض</small></div><div><b>ظہر</b><strong>4</strong><small>فرض</small></div><div><b>عصر</b><strong>4</strong><small>فرض</small></div><div><b>مغرب</b><strong>3</strong><small>فرض</small></div><div><b>عشاء</b><strong>4</strong><small>فرض</small></div></div><small class="namaz-disclaimer">یہ صرف فرض رکعات ہیں؛ سنت، نفل اور وتر اس شمار میں شامل نہیں۔</small></section>
- <div class="namaz-library-tools"><input id="namazSearch" type="search" placeholder="باب یا موضوع تلاش کریں…" aria-label="باب تلاش کریں"><div id="namazCategories" class="namaz-categories"><button class="active" data-cat="all">تمام ابواب</button>${[...new Set(NAMAZ_TOPICS.map(x=>x.c))].map(x=>`<button data-cat="${x}">${x}</button>`).join('')}</div></div>
- <p id="namazResultCount" class="namaz-result-count">${NAMAZ_TOPICS.length} موضوعات</p><div id="namazTopicGrid" class="namaz-topic-grid">${NAMAZ_TOPICS.map((x,n)=>namazTopicCard(x,n)).join('')}</div>
+ <header class="namaz-library-hero"><span>MISHKAT AL-BAYAN · اصل کتاب</span><h2>نمازِ نبوی ﷺ</h2><p>فہرستِ مضامین سے عنوان منتخب کریں اور متعلقہ اصل صفحات پڑھیں</p><div class="namaz-hero-stats"><b>${NAMAZ_TOPICS.length} فہرستی عناوین</b><b>378 اصل صفحات</b></div></header>
+ <div class="namaz-source-note"><b>اصل ماخذ:</b> نمازِ نبوی ﷺ، دارالسلام، Book No. 2۔ نیچے ہر عنوان کے ساتھ فہرست میں درج مطبوعہ صفحہ نمبر دیا گیا ہے۔ اصل کتاب کے اسکین شدہ صفحات اسی ترتیب سے دکھائے جاتے ہیں؛ کوئی خود ساختہ حدیث یا مصنف کی طرف منسوب تشریح شامل نہیں۔</div>
+ <div class="namaz-library-tools"><input id="namazSearch" type="search" placeholder="عنوان، اردو عبارت یا موضوع تلاش کریں…" aria-label="فہرستِ مضامین تلاش کریں"><div id="namazCategories" class="namaz-categories"><button class="active" data-cat="all">تمام عناوین</button>${[...new Set(NAMAZ_TOPICS.map(x=>x.c))].map(x=>`<button data-cat="${x}">${x}</button>`).join('')}</div></div>
+ <p id="namazResultCount" class="namaz-result-count">${NAMAZ_TOPICS.length} عناوین</p><div id="namazTopicGrid" class="namaz-topic-grid">${NAMAZ_TOPICS.map((x,n)=>namazTopicCard(x,n)).join('')}</div>
  <article id="namazTopicDetail" class="namaz-topic-detail" hidden></article>
  </section>`}
 function namazTopicImage(x){const c=x.c||'';let k='prayer';if(/طہارت|وضو|غسل|مسواک|تیمم/.test(c))k='wudu';else if(/مسجد|امامت|باجماعت|صف بندی/.test(c))k='mosque';else if(/قراءت|قرآن/.test(c))k='quran';else if(/دعا|اذکار|وتر|قنوت/.test(c))k='dua';else if(/سفر/.test(c))k='travel';else if(/عید/.test(c))k='eid';else if(/جنازہ|وفات|قبر/.test(c))k='funeral';return 'assets/namaz/'+k+'.svg'}
@@ -460,7 +458,7 @@ function bindNamazLibrary(){
  }
  search.addEventListener('input',render);
  const categories=[...new Set(NAMAZ_TOPICS.map(x=>x.c))];
- cats.innerHTML='<button type="button" class="active" data-cat="all">تمام ابواب</button>'+categories.map(x=>'<button type="button" data-cat="'+x+'">'+x+'</button>').join('');
+ cats.innerHTML='<button type="button" class="active" data-cat="all">تمام عناوین</button>'+categories.map(x=>'<button type="button" data-cat="'+x+'">'+x+'</button>').join('');
  cats.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.cat;cats.querySelectorAll('button').forEach(z=>z.classList.toggle('active',z===b));render();}));
  render();updateProgress();
  const deep=location.hash.match(/^#namaz-chapter-(\d+)$/);if(deep)open(+deep[1]);
