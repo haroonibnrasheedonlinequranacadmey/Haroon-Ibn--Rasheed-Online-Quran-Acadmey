@@ -355,6 +355,8 @@ const NAMAZ_TOPICS=[
 {t:"رفع الیدین نہ کرنے والوں کے دلائل کا تجزیہ",c:"نماز کے مسائل",p:209,i:"📚",d:"رفع الیدین کے مسئلے میں مختلف دلائل کے تجزیے سے متعلق کتاب کا باب۔"}
 ];
 const NAMAZ_CHAPTERS=[
+{ id:'front-matter',t:'سرورق، ناشر اور فہرستِ مضامین',p:1,pdfStart:1,pdfEnd:19,c:'ابتدائی صفحات',i:'📚' },
+{ id:'publisher-introduction',t:'عرضِ ناشر، ابتدائیہ اور مقدمات',p:21,c:'مقدمات',i:'📖' },
 { id:'prayer-foundation',t:'نماز: فرضیت، فضیلت اور اہمیت',p:48,c:'نماز کی بنیاد',i:'🕌' },
 { id:'purity-rulings',t:'احکامِ طہارت',p:59,c:'طہارت',i:'💧' },
 { id:'ghusl',t:'غسل کا بیان',p:82,c:'غسل',i:'🚿' },
@@ -415,7 +417,7 @@ function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-ca
 async function bindNamazLibrary(){
  const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
  if(!grid||!search||!detail||!cats)return;
- const chapters=NAMAZ_CHAPTERS.map((x,i)=>({...x,n:i,end:(NAMAZ_CHAPTERS[i+1]?.p||380)-1}));
+ const chapters=NAMAZ_CHAPTERS.map((x,i)=>({...x,n:i,end:x.pdfEnd||(NAMAZ_CHAPTERS[i+1]?.p||380)-1}));
  const doneKey=id=>'mishkat-namaz-major-chapter-done-'+id;
  let active='all',pdfPromise=null,current=null;
  const getPdf=()=>pdfPromise||(pdfPromise=window.pdfjsLib.getDocument('assets/namaz-e-nabavi.pdf').promise);
@@ -425,7 +427,7 @@ async function bindNamazLibrary(){
   const p=Math.max(chapter.p,Math.min(chapter.end,Number(printed)||chapter.p));
   host.innerHTML='<p>اصل کتاب کا صفحہ لوڈ ہو رہا ہے…</p>';
   try{
-   const pdf=await getPdf(),pdfPageNumber=p-1;
+   const pdf=await getPdf(),pdfPageNumber=chapter.pdfStart?p:p-1;
    if(pdfPageNumber<1||pdfPageNumber>pdf.numPages)throw Error('Printed page mapping is outside the source PDF.');
    const page=await pdf.getPage(pdfPageNumber);
    const width=Math.min(980,Math.max(300,(host.clientWidth||600)-12));
@@ -435,7 +437,7 @@ async function bindNamazLibrary(){
    const canvas=document.createElement('canvas');canvas.className='namaz-source-page';canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
    canvas.setAttribute('role','img');canvas.setAttribute('aria-label','نمازِ نبوی اصل مطبوعہ صفحہ '+p);
    const wrap=document.createElement('figure');wrap.className='namaz-source-page-wrap';
-   const caption=document.createElement('figcaption');caption.textContent='اصل کتاب — مطبوعہ صفحہ '+p+' · PDF صفحہ '+pdfPageNumber;
+   const caption=document.createElement('figcaption');caption.textContent=chapter.pdfStart?'اصل کتاب — PDF صفحہ '+p:'اصل کتاب — مطبوعہ صفحہ '+p+' · PDF صفحہ '+pdfPageNumber;
    wrap.append(canvas,caption);host.replaceChildren(wrap);
    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
    const label=document.getElementById('namazCurrentPage');if(label)label.textContent='صفحہ '+p+' / '+chapter.end;
@@ -464,7 +466,7 @@ async function bindNamazLibrary(){
   detail.hidden=false;
   const subtopics=NAMAZ_TOPICS.filter(t=>Number(t.p)>=x.p&&Number(t.p)<=x.end&&t.t!==x.t);
   detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام بڑے ابواب</button>'+
-   '<div class="namaz-detail-hero"><span>'+x.c+'</span><h2>'+x.t+'</h2><p>اصل کتاب کے مطبوعہ صفحات '+x.p+' تا '+x.end+'</p>'+
+   '<div class="namaz-detail-hero"><span>'+x.c+'</span><h2>'+x.t+'</h2><p>'+(x.pdfStart?'اصل PDF صفحات ':'اصل کتاب کے مطبوعہ صفحات ')+x.p+' تا '+x.end+'</p>'+
    '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>باب کا لنک شیئر کریں</button>'+
    '<button type="button" data-namaz-prev '+(x.n===0?'disabled':'')+'>پچھلا بڑا باب</button>'+
    '<button type="button" data-namaz-next '+(x.n===chapters.length-1?'disabled':'')+'>اگلا بڑا باب</button></div></div>'+
