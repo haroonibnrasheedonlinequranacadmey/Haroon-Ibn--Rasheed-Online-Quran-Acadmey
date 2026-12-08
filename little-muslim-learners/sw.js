@@ -1,4 +1,4 @@
-const CACHE = 'albayan-static-v38';
+const CACHE = 'albayan-static-v39';
 const CORE_FILES = [
   './',
   './index.html',
@@ -47,6 +47,21 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  if (['www.hisnmuslim.com','hisnmuslim.com','images.unsplash.com'].includes(url.hostname)) {
+    event.respondWith((async () => {
+      const mediaCache = await caches.open('mishkat-duas-media-v1');
+      const cached = await mediaCache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok || response.type === 'opaque') await mediaCache.put(request, response.clone());
+        return response;
+      } catch (error) {
+        return cached || Response.error();
+      }
+    })());
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   const path = url.pathname;
