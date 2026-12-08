@@ -415,9 +415,8 @@ function bindNamazLibrary(){
    '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>باب کا لنک شیئر کریں</button>'+
    '<button type="button" data-namaz-prev '+(n===0?'disabled':'')+'>پچھلا باب</button>'+
    '<button type="button" data-namaz-next '+(n===chapters.length-1?'disabled':'')+'>اگلا باب</button></div></div>'+
-   '<section class="namaz-detail-content"><h3>اصل کتاب کا مکمل مواد</h3>'+
-   '<p>اس باب کے تمام متعلقہ صفحات اصل PDF سے تصویری صورت میں ترتیب وار دکھائے گئے ہیں۔</p>'+
-   '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>اصل صفحات لوڈ ہو رہے ہیں…</p></div>'+
+   '<section class="namaz-detail-content">'+
+   '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>صفحات لوڈ ہو رہے ہیں…</p></div>'+
    '<label class="namaz-complete-label"><input type="checkbox" data-namaz-done="'+n+'"> میں نے یہ باب پڑھ لیا ہے</label>'+
    '<button type="button" class="namaz-back" id="namazBackBottom">← تمام ابواب پر واپس</button></section>';
   renderNamazPdfPages(firstPdf,lastPdf,x.p,x.end);
