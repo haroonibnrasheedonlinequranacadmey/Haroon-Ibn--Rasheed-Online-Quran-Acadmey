@@ -67,3 +67,24 @@
 @media(max-width:900px){.md-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.md-hero{min-height:205px;text-align:center}.md-stats{justify-content:center}.md-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.md-topic-card,.md-topic-card img{min-height:136px;height:136px}.md-topic-copy{padding:24px 9px 9px}.md-topic-copy b{font-size:13px}.md-topic-copy small{font-size:10px}.md-tools{position:relative;top:auto}.md-cats{flex-wrap:nowrap;overflow-x:auto}.md-list{grid-template-columns:1fr}.md-visual img{height:165px}}
 @media(prefers-reduced-motion:reduce){.md-topic-card,.md-topic-card img{transition:none}}
+
+.md-open-title{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:0;border:0;background:transparent;text-align:right;color:#193b32;font:inherit;font-weight:800;cursor:pointer}
+.md-open-title span{flex:0 0 auto;color:#997832;font-size:11px;font-weight:700}
+.md-detail-page{max-width:900px}
+.md-back{border:1px solid #d8e4d9;border-radius:12px;padding:11px 16px;background:#fff;color:#24533f;font-weight:800;cursor:pointer;margin:4px 0 18px}
+.md-detail-hero{padding:25px;border-radius:20px;background:linear-gradient(120deg,#123f35,#246b52);color:#fff}
+.md-detail-hero span{color:#e7d4a0;font-size:13px;font-weight:800}
+.md-detail-hero h2{font-size:clamp(24px,4vw,36px);margin:9px 0;color:#fff}
+.md-detail-hero p{margin:0;color:#e7f2e9}
+.md-detail-card{margin-top:16px;padding:clamp(15px,3vw,28px);border:1px solid #dfe9df;border-radius:20px;background:#fff;box-shadow:0 8px 24px #183d3010}
+.md-detail-card .md-arabic{font-size:clamp(28px,4vw,40px);line-height:2.1;padding:25px 16px}
+.md-detail-translation{padding:15px 2px;border-bottom:1px solid #edf1eb;line-height:2}
+.md-detail-translation h3,.md-source b{margin:0;color:#24533f;font-size:16px}
+.md-detail-translation p,.md-source p{margin:6px 0;color:#314e40;line-height:2}
+.md-source{margin-top:14px;padding:15px;border-radius:13px;background:#f5f8f1}
+.md-source small,.md-audio-note{display:block;color:#8a6c2e;line-height:1.8;font-size:12px}
+.md-detail-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.md-detail-actions button{border:1px solid #cbdccf;border-radius:11px;padding:11px 14px;background:#f7faf6;color:#275640;font-weight:700;cursor:pointer}
+.md-offline-card p{font-size:13px;line-height:1.8;color:#5e7467}
+.md-offline-card button{margin:8px 0}
+@media(max-width:600px){.md-detail-hero{text-align:center;padding:20px 14px}.md-detail-actions button{flex:1 1 42%}.md-open-title{align-items:flex-start;flex-direction:column}.md-open-title span{font-size:10px}}
