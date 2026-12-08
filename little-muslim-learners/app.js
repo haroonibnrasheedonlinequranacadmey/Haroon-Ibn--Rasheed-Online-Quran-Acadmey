@@ -355,8 +355,8 @@ const NAMAZ_TOPICS=[
 {t:"رفع الیدین نہ کرنے والوں کے دلائل کا تجزیہ",c:"نماز کے مسائل",p:209,i:"📚",d:"رفع الیدین کے مسئلے میں مختلف دلائل کے تجزیے سے متعلق کتاب کا باب۔"}
 ];
 function prayerHTML(){return `<section class="namaz-section">
- <header class="namaz-library-hero"><span>MISHKAT AL-BAYAN · SALAH LEARNING</span><h2>نمازِ نبوی ﷺ</h2><p>قرآن و سنت کی روشنی میں نماز، طہارت اور مسجد کے مسائل کا منظم مطالعہ</p><div class="namaz-hero-stats"><b>${NAMAZ_TOPICS.length} موضوعات</b><b>اصل کتاب کے صفحہ حوالوں کے ساتھ</b></div></header>
- <div class="namaz-source-note"><b>ماخذ:</b> نمازِ نبوی ﷺ، فراہم کردہ نسخہ۔ ہر موضوع کے ساتھ کتاب کا مطبوعہ صفحہ نمبر دیا گیا ہے۔ یہ مطالعہ گاہ کتاب کا PDF viewer نہیں؛ موضوعات الگ الگ کھلتے ہیں۔ مکمل فقہی تفصیل کے لیے اصل کتاب اور اہلِ علم کی رہنمائی ملاحظہ کریں۔</div>
+ <header class="namaz-library-hero"><span>MISHKAT AL-BAYAN · SALAH LEARNING</span><h2>نمازِ نبوی ﷺ</h2><p>ویب سائٹ پر ہی نماز پڑھیں، دعائیں یاد کریں اور قدم بہ قدم اسلامی عبادات سیکھیں</p><div class="namaz-hero-stats"><b>${NAMAZ_TOPICS.length} موضوعات</b><b>ہر موضوع کا اپنا آن لائن سبق</b></div></header>
+ <div class="namaz-source-note"><b>ماخذ:</b> نمازِ نبوی ﷺ، فراہم کردہ نسخہ۔ ہر موضوع کے ساتھ کتاب کا مطبوعہ صفحہ نمبر دیا گیا ہے۔ کسی PDF یا کتاب کو کھولنے کی ضرورت نہیں۔ ہر موضوع اسی ویب سائٹ پر اپنے سبق، آسان رہنمائی اور دستیاب دعاؤں کے ساتھ کھلے گا۔ مکمل فقہی تفصیل کے لیے اصل کتاب اور اہلِ علم کی رہنمائی ملاحظہ کریں۔</div>
  <div class="namaz-library-tools"><input id="namazSearch" type="search" placeholder="باب یا موضوع تلاش کریں…" aria-label="باب تلاش کریں"><div id="namazCategories" class="namaz-categories"><button class="active" data-cat="all">تمام ابواب</button>${[...new Set(NAMAZ_TOPICS.map(x=>x.c))].map(x=>`<button data-cat="${x}">${x}</button>`).join('')}</div></div>
  <p id="namazResultCount" class="namaz-result-count">${NAMAZ_TOPICS.length} موضوعات</p><div id="namazTopicGrid" class="namaz-topic-grid">${NAMAZ_TOPICS.map((x,n)=>namazTopicCard(x,n)).join('')}</div>
  <article id="namazTopicDetail" class="namaz-topic-detail" hidden></article>
