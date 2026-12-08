@@ -126,3 +126,12 @@
 .namaz-source-page{display:block;width:100%;height:auto;max-width:900px;margin:0 auto;background:#fff}
 .namaz-source-page-wrap figcaption{padding:8px 4px 2px;text-align:center;color:#526779;font-size:.85rem}
 .namaz-detail-content #namazPdfPages+label{margin-top:16px}
+
+/* Fix invisible chapter navigation buttons on the green header */
+.namaz-chapter-actions button{background:#fff!important;color:#174d39!important;border:1px solid #d7e5da!important;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.namaz-chapter-actions button:hover:not(:disabled){background:#f0f7f1!important;color:#103d2c!important}
+.namaz-chapter-actions button:disabled{background:#e7eee9!important;color:#789083!important;opacity:1}
+.namaz-detail-content{padding:14px clamp(12px,3vw,22px)}
+.namaz-pdf-pages{margin:8px 0 14px;gap:12px}
+.namaz-source-page-wrap{padding:6px}
+.namaz-source-page-wrap figcaption{font-size:12px;padding:5px 2px}
