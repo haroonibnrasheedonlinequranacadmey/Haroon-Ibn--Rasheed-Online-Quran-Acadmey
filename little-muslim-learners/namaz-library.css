@@ -65,3 +65,22 @@
 .namaz-core-row>b{color:#765d2d;font-size:14px}
 .namaz-core-row p{margin:7px 0}
 .namaz-core-row .namaz-arabic{font-size:clamp(22px,4vw,30px);line-height:2.1;color:#173f31;text-align:center}
+
+.namaz-start-panel,.namaz-rakat-panel{margin:18px 0;padding:18px;border:1px solid #dce8dc;border-radius:16px;background:#fbfcf7}
+.namaz-start-panel h3,.namaz-rakat-panel h3{margin:0 0 5px;color:#24533f;font-size:19px}
+.namaz-start-panel>p,.namaz-rakat-panel>p{margin:0 0 13px;color:#637665;font-size:13px}
+.namaz-start-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.namaz-start-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:13px;border:1px solid #dfe8dc;border-radius:12px;background:#fff;color:#28553f;text-align:right;cursor:pointer;font-size:20px}
+.namaz-start-grid button b{font-size:14px}
+.namaz-start-grid button small{font-size:11px;line-height:1.7;color:#708172}
+.namaz-progress{margin-top:17px;padding-top:13px;border-top:1px solid #e5eadf}
+.namaz-progress>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#365e47}
+.namaz-progress-track{height:9px;margin-top:9px;border-radius:99px;background:#e5ebdf;overflow:hidden}
+.namaz-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:#4f9874;transition:width .25s}
+.namaz-rakat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.namaz-rakat-grid>div{display:flex;flex-direction:column;align-items:center;padding:11px 5px;border-radius:11px;background:#fff;border:1px solid #e8e7d8}
+.namaz-rakat-grid b{font-size:13px;color:#47674f}
+.namaz-rakat-grid strong{font-size:27px;color:#956f34;line-height:1.4}
+.namaz-rakat-grid small{font-size:11px;color:#748070}
+.namaz-disclaimer{display:block;margin-top:10px;color:#8b7446;font-size:11px;line-height:1.8}
+@media(max-width:600px){.namaz-start-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.namaz-rakat-grid{gap:5px}.namaz-rakat-grid>div{padding:9px 2px}.namaz-rakat-grid b{font-size:11px}.namaz-rakat-grid strong{font-size:23px}}
