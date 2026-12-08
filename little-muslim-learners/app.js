@@ -151,32 +151,32 @@ const duas=[
 {title:'Before learning',ar:'رَبِّ زِدْنِي عِلْمًا',en:'My Lord, increase me in knowledge. (Quran 20:114)',ur:'اے میرے رب! میرے علم میں اضافہ فرما۔ (قرآن 20:114)'}
 ];
 const NAMAZ_TOPICS=[
-{t:'نماز کی فرضیت، فضیلت اور اہمیت',c:'نماز کی بنیاد',p:48,i:'🕌',d:'اس باب میں نماز کی فرضیت، فضیلت اور دینی اہمیت کے موضوعات شامل ہیں۔ اصل کتاب میں درج دلائل اور احادیث کے مطالعے کے لیے متعلقہ صفحات دیکھیں۔'},
-{t:'اولاد کو نماز کی تعلیم کا حکم',c:'نماز کی بنیاد',p:48,i:'👨‍👩‍👧',d:'بچوں کو نماز کی تعلیم دینے اور گھر میں نماز کی تربیت کے موضوع کا مطالعہ۔'},
-{t:'نماز کا اعلان اور اذان',c:'اذان و اقامت',p:48,i:'📢',d:'نماز کے اعلان اور اذان سے متعلق کتاب کے مباحث۔ اذان کے الفاظ اور مسائل کے لیے اصل حوالہ ملاحظہ کریں۔'},
-{t:'احکامِ طہارت',c:'طہارت و پاکیزگی',p:59,i:'💧',d:'نماز سے پہلے پاکیزگی، پانی اور نجاست سے متعلق بنیادی مباحث کا تعارف۔'},
-{t:'پانی کے احکام',c:'طہارت و پاکیزگی',p:59,i:'🚰',d:'پانی کے استعمال اور طہارت سے متعلق مسائل کا مطالعہ۔'},
-{t:'رفع حاجت کے آداب و مسائل',c:'طہارت و پاکیزگی',p:61,i:'🚻',d:'قضائے حاجت کے آداب، متعلقہ دعائیں اور پاکیزگی کے مسائل۔'},
-{t:'نجاستوں کی تطہیر',c:'طہارت و پاکیزگی',p:66,i:'🫧',d:'نجاست لگنے، کپڑے اور دیگر اشیاء کو پاک کرنے سے متعلق کتاب کے مباحث۔'},
-{t:'جنابت، حیض اور نفاس کے احکام',c:'غسل و طہارت',p:70,i:'📖',d:'جنابت، حیض اور نفاس سے متعلق احکام کے موضوعات۔ ذاتی صورتِ حال کے شرعی حکم کے لیے مستند عالم سے رجوع کریں۔'},
-{t:'غسل کا بیان',c:'غسل و طہارت',p:82,i:'🚿',d:'غسلِ جنابت اور دیگر غسلوں کے متعلق کتاب میں درج مباحث۔'},
-{t:'غسلِ جنابت کا طریقہ',c:'غسل و طہارت',p:82,i:'💧',d:'غسلِ جنابت کے طریقے سے متعلق اصل کتاب کا باب۔'},
-{t:'مسواک کا بیان',c:'وضو و مسواک',p:86,i:'🪥',d:'مسواک کے استعمال اور اس سے متعلق سنت و مسائل کا مطالعہ۔'},
-{t:'وضو کا بیان',c:'وضو و مسواک',p:87,i:'🫗',d:'وضو کے مسائل، مسنون طریقہ اور وضو کے بعد کے اذکار سے متعلق ابواب۔'},
-{t:'مسنون وضو کا طریقہ',c:'وضو و مسواک',p:88,i:'🤲',d:'کتاب میں بیان کردہ مسنون وضو کے طریقے کا مطالعہ۔ ہر عمل کی تفصیل اصل ماخذ سے دیکھیں۔'},
-{t:'وضو کے بعد مسنون دعائیں',c:'وضو و مسواک',p:92,i:'📿',d:'وضو مکمل کرنے کے بعد پڑھی جانے والی دعاؤں کا باب۔'},
-{t:'وضو کے دیگر مسائل',c:'وضو و مسواک',p:93,i:'📚',d:'وضو کے متعلق مزید مسائل اور ان کے دلائل کا مطالعہ۔'},
-{t:'موزوں اور جرابوں پر مسح',c:'وضو و مسواک',p:98,i:'🧦',d:'موزوں اور جرابوں پر مسح سے متعلق احکام و مسائل۔'},
-{t:'نواقضِ وضو',c:'وضو و مسواک',p:101,i:'⚖️',d:'وضو ٹوٹنے کے اسباب اور متعلقہ مسائل کا مطالعہ۔'},
-{t:'تیمم کا بیان اور طریقہ',c:'وضو و مسواک',p:105,i:'🌿',d:'تیمم کے اسباب، جنابت کی حالت میں تیمم اور طریقۂ تیمم سے متعلق ابواب۔'},
-{t:'نماز کا لباس',c:'نماز کی تیاری',p:109,i:'👕',d:'نماز کے لباس اور ستر سے متعلق کتاب کے مباحث۔'},
-{t:'مساجد کے احکام و فضائل',c:'مسجد و جماعت',p:114,i:'🕌',d:'مسجد کی فضیلت، مسجد کے آداب، تحیۃ المسجد اور مسجد سے متعلق مسائل۔'},
-{t:'مسجد میں داخلے اور نکلنے کی دعائیں',c:'مسجد و جماعت',p:122,i:'🚪',d:'مسجد میں داخل ہوتے اور نکلتے وقت کی دعاؤں کا باب۔'},
-{t:'اوقاتِ نماز',c:'اوقات و جماعت',p:124,i:'🕰️',d:'نمازوں کے اوقات اور فجر، عصر، مغرب، عشاء اور جمعہ کے وقت سے متعلق مباحث۔'},
-{t:'نمازِ جمعہ کا وقت',c:'اوقات و جماعت',p:127,i:'🌤️',d:'نمازِ جمعہ کے وقت سے متعلق کتاب کا مخصوص باب۔'},
-{t:'نمازِ عصر اور مغرب کا وقت',c:'اوقات و جماعت',p:128,i:'🌇',d:'عصر اور مغرب کے اوقات سے متعلق اصل کتاب کا مطالعہ۔'},
-{t:'نمازِ عشاء کا وقت',c:'اوقات و جماعت',p:129,i:'🌙',d:'عشاء کے وقت سے متعلق کتاب میں درج دلائل اور مسائل۔'},
-{t:'نماز کا مسنون طریقہ',c:'نماز کا طریقہ',p:130,i:'🤲',d:'نماز کے عملی طریقے کے متعلق کتاب کے ابواب کو مرحلہ وار پڑھیں۔ اس مطالعے میں اصل کتاب کے الفاظ اور حوالہ کو بنیادی ماخذ رکھا جائے گا۔'},
+{t:'نماز کی فرضیت، فضیلت اور اہمیت',c:'نماز کی بنیاد',p:48,i:'🕌'},
+{t:'اولاد کو نماز کی تعلیم کا حکم',c:'نماز کی بنیاد',p:48,i:'👨‍👩‍👧'},
+{t:'نماز کا اعلان اور اذان',c:'اذان و اقامت',p:48,i:'📢'},
+{t:'احکامِ طہارت',c:'طہارت و پاکیزگی',p:59,i:'💧'},
+{t:'پانی کے احکام',c:'طہارت و پاکیزگی',p:59,i:'🚰'},
+{t:'رفع حاجت کے آداب و مسائل',c:'طہارت و پاکیزگی',p:61,i:'🚻'},
+{t:'نجاستوں کی تطہیر',c:'طہارت و پاکیزگی',p:66,i:'🫧'},
+{t:'جنابت، حیض اور نفاس کے احکام',c:'غسل و طہارت',p:70,i:'📖'},
+{t:'غسل کا بیان',c:'غسل و طہارت',p:82,i:'🚿'},
+{t:'غسلِ جنابت کا طریقہ',c:'غسل و طہارت',p:82,i:'💧'},
+{t:'مسواک کا بیان',c:'وضو و مسواک',p:86,i:'🪥'},
+{t:'وضو کا بیان',c:'وضو و مسواک',p:87,i:'🫗'},
+{t:'مسنون وضو کا طریقہ',c:'وضو و مسواک',p:88,i:'🤲'},
+{t:'وضو کے بعد مسنون دعائیں',c:'وضو و مسواک',p:92,i:'📿'},
+{t:'وضو کے دیگر مسائل',c:'وضو و مسواک',p:93,i:'📚'},
+{t:'موزوں اور جرابوں پر مسح',c:'وضو و مسواک',p:98,i:'🧦'},
+{t:'نواقضِ وضو',c:'وضو و مسواک',p:101,i:'⚖️'},
+{t:'تیمم کا بیان اور طریقہ',c:'وضو و مسواک',p:105,i:'🌿'},
+{t:'نماز کا لباس',c:'نماز کی تیاری',p:109,i:'👕'},
+{t:'مساجد کے احکام و فضائل',c:'مسجد و جماعت',p:114,i:'🕌'},
+{t:'مسجد میں داخلے اور نکلنے کی دعائیں',c:'مسجد و جماعت',p:122,i:'🚪'},
+{t:'اوقاتِ نماز',c:'اوقات و جماعت',p:124,i:'🕰️'},
+{t:'نمازِ جمعہ کا وقت',c:'اوقات و جماعت',p:127,i:'🌤️'},
+{t:'نمازِ عصر اور مغرب کا وقت',c:'اوقات و جماعت',p:128,i:'🌇'},
+{t:'نمازِ عشاء کا وقت',c:'اوقات و جماعت',p:129,i:'🌙'},
+{t:'نماز کا مسنون طریقہ',c:'نماز کا طریقہ',p:130,i:'🤲'},
 {t:"فوت شدہ نمازوں کا حکم",c:"اوقات و نماز",p:132,i:"🕋",d:"فرض نمازوں کے حکم سے متعلق کتاب کے فہرستِ مضامین میں درج باب۔"},
 {t:"سفر میں اذان اور نماز پڑھنا",c:"اوقات و نماز",p:133,i:"🧳",d:"سفر کے دوران اذان اور نماز کے متعلق اصل کتاب کا موضوع۔"},
 {t:"نماز میں موجود فوت شدہ نماز",c:"اوقات و نماز",p:134,i:"⏳",d:"فوت شدہ نماز کے متعلق کتاب میں درج سوال و بحث۔"},
@@ -364,7 +364,7 @@ function prayerHTML(){return `<section class="namaz-section">
  <article id="namazTopicDetail" class="namaz-topic-detail" hidden></article>
  </section>`}
 function namazTopicImage(x){const c=x.c||'';let k='prayer';if(/طہارت|وضو|غسل|مسواک|تیمم/.test(c))k='wudu';else if(/مسجد|امامت|باجماعت|صف بندی/.test(c))k='mosque';else if(/قراءت|قرآن/.test(c))k='quran';else if(/دعا|اذکار|وتر|قنوت/.test(c))k='dua';else if(/سفر/.test(c))k='travel';else if(/عید/.test(c))k='eid';else if(/جنازہ|وفات|قبر/.test(c))k='funeral';return 'assets/namaz/'+k+'.svg'}
-function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-card" data-topic="${n}"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="${namazTopicImage(x)}" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">${x.i||'📖'}</span></span><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · کتاب: صفحہ ${x.p}</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>`}
+function namazTopicCard(x,n){return `<button type="button" class="namaz-topic-card" data-topic="${n}"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="${namazTopicImage(x)}" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">${x.i||'📖'}</span></span><span class="namaz-topic-copy"><b>${x.t}</b><small>${x.c} · کتاب: صفحہ ${x.p}</small></span><span class="namaz-topic-open">اصل صفحات کھولیں ←</span></button>`}
 
 let namazPdfDocumentPromise=null;
 async function renderNamazPdfPages(first,last,printedFirst,printedLast){
@@ -420,7 +420,7 @@ function bindNamazLibrary(){
  const grid=document.getElementById('namazTopicGrid'),search=document.getElementById('namazSearch'),detail=document.getElementById('namazTopicDetail'),cats=document.getElementById('namazCategories');
  if(!grid||!search||!detail||!cats)return;
  const chapters=NAMAZ_TOPICS.map((x,n)=>({...x,n})).sort((a,b)=>(Number(a.p)||1)-(Number(b.p)||1)||a.n-b.n);
- chapters.forEach((x,i)=>{const next=chapters.slice(i+1).find(y=>Number(y.p)>Number(x.p));x.end=(next?Number(next.p)-1:379);});
+ chapters.forEach((x,i)=>{const next=chapters.slice(i+1).find(y=>Number(y.p)>Number(x.p));x.end=Math.min(379,Math.max(Number(x.p)||1,next?Number(next.p)-1:379));});
  let active='all';
  function updateProgress(){
   const count=chapters.filter(x=>localStorage.getItem('mishkat-namaz-chapter-done-'+x.n)==='1').length;
@@ -432,7 +432,7 @@ function bindNamazLibrary(){
   const q=search.value.trim().toLocaleLowerCase();
   const list=chapters.filter(x=>(active==='all'||x.c===active)&&(!q||(x.t+' '+x.c).toLocaleLowerCase().includes(q)));
   grid.innerHTML=list.map(x=>'<button type="button" class="namaz-topic-card" data-chapter="'+x.n+'"><span class="namaz-topic-art-wrap"><img class="namaz-topic-art" src="'+namazTopicImage(x)+'" alt="" loading="lazy"><span class="namaz-topic-symbol" aria-hidden="true">'+(x.i||'📖')+'</span></span><span class="namaz-topic-copy"><b>'+x.t+'</b><small>'+x.c+' · اصل کتاب: صفحہ '+x.p+'</small></span><span class="namaz-topic-open">باب کھولیں ←</span></button>').join('');
-  const result=document.getElementById('namazResultCount');if(result)result.textContent=list.length+' ابواب';
+  const result=document.getElementById('namazResultCount');if(result)result.textContent=list.length+' عنوان';
   grid.querySelectorAll('[data-chapter]').forEach(b=>b.addEventListener('click',()=>open(+b.dataset.chapter)));
  }
  function open(n){
@@ -440,15 +440,15 @@ function bindNamazLibrary(){
   history.replaceState(null,'',location.pathname+location.search+'#namaz-chapter-'+n);
   detail.hidden=false;
   const firstPdf=Math.max(1,Number(x.p)-1),lastPdf=Math.max(firstPdf,Number(x.end)-1);
-  detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← تمام ابواب پر واپس</button>'+
-   '<div class="namaz-detail-hero"><span>'+x.c+'</span><h2>'+x.t+'</h2><p>اصل کتاب کے صفحات '+x.p+' تا '+x.end+' · باب '+(n+1)+' / '+NAMAZ_TOPICS.length+'</p>'+
+  detail.innerHTML='<button type="button" class="namaz-back" id="namazBack">← فہرستِ مضامین پر واپس</button>'+
+   '<div class="namaz-detail-hero"><span>'+x.c+'</span><h2>'+x.t+'</h2><p>اصل کتاب کے صفحات '+x.p+' تا '+x.end+' · عنوان '+(n+1)+' / '+NAMAZ_TOPICS.length+'</p>'+
    '<div class="namaz-chapter-actions"><button type="button" data-namaz-share>باب کا لنک شیئر کریں</button>'+
    '<button type="button" data-namaz-prev '+(n===0?'disabled':'')+'>پچھلا باب</button>'+
    '<button type="button" data-namaz-next '+(n===chapters.length-1?'disabled':'')+'>اگلا باب</button></div></div>'+
    '<section class="namaz-detail-content">'+
    '<div id="namazPdfPages" class="namaz-pdf-pages" aria-live="polite"><p>صفحات لوڈ ہو رہے ہیں…</p></div>'+
    '<label class="namaz-complete-label"><input type="checkbox" data-namaz-done="'+n+'"> میں نے یہ باب پڑھ لیا ہے</label>'+
-   '<button type="button" class="namaz-back" id="namazBackBottom">← تمام ابواب پر واپس</button></section>';
+   '<button type="button" class="namaz-back" id="namazBackBottom">← فہرستِ مضامین پر واپس</button></section>';
   renderNamazPdfPages(firstPdf,lastPdf,x.p,x.end);
   detail.querySelector('[data-namaz-prev]')?.addEventListener('click',()=>{if(n>0)open(n-1)});
   detail.querySelector('[data-namaz-next]')?.addEventListener('click',()=>{if(n<chapters.length-1)open(n+1)});
