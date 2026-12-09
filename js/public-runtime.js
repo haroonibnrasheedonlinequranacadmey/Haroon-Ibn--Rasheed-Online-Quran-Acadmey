@@ -28,7 +28,7 @@ function closeAdmissionForm(){
     if(card){
       card.style.cssText="position:relative;width:min(100%,650px);max-height:calc(100vh - 28px);overflow-y:auto;margin:auto;background:#fff;border-radius:24px;padding:28px 26px 24px;box-shadow:0 24px 80px rgba(0,0,0,.28);box-sizing:border-box";
       card.innerHTML='<button type="button" class="admission-popup-close" aria-label="Close admission form">×</button>'+
-        '<div class="admission-brand"><div class="admission-mark">☪</div><div><strong>Haroon Ibn Rasheed</strong><span>ONLINE QURAN ACADEMY</span></div></div>'+
+        '<div class="admission-brand"><img class="admission-logo" src="https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/assets/hr-logo-round.png" alt="Haroon Ibn Rasheed Online Quran Academy logo"><div><strong>Haroon Ibn Rasheed</strong><span>ONLINE QURAN ACADEMY</span></div></div>'+
         '<div class="admission-intro"><span class="admission-kicker">START YOUR QURAN JOURNEY</span><h2>Free Trial & Admission</h2><p>Share a few details and our team will contact you on WhatsApp.</p></div>'+
         '<div class="admission-progress"><div class="admission-progress-track"><span id="admissionProgressFill"></span></div><div class="admission-progress-meta"><span id="admissionStepLabel">Step 1 of 4</span><span id="admissionStepName">Student details</span></div></div>'+
         '<form id="admissionForm" novalidate>'+
@@ -65,7 +65,7 @@ function closeAdmissionForm(){
       #admissionBox{background:rgba(7,27,48,.78)!important;backdrop-filter:blur(7px)}
       #admissionBox .admission-popup-close{position:absolute;right:16px;top:14px;border:0;background:#edf4fb;color:#173653;border-radius:50%;width:38px;height:38px;font-size:27px;line-height:1;cursor:pointer}
       #admissionBox .admission-brand{display:flex;align-items:center;gap:11px;color:#123451;margin:0 48px 22px 0}
-      #admissionBox .admission-mark{width:42px;height:42px;border-radius:13px;background:#e4f3ff;color:#1687c9;display:grid;place-items:center;font-size:25px}
+      #admissionBox .admission-logo{width:52px;height:52px;object-fit:contain;border-radius:13px;background:#fff;box-shadow:0 2px 10px rgba(14,64,99,.12)}
       #admissionBox .admission-brand strong{display:block;font-size:15px}#admissionBox .admission-brand span{display:block;font-size:9px;letter-spacing:2px;color:#3987b8;margin-top:3px}
       #admissionBox .admission-intro h2{font-size:27px;line-height:1.2;color:#102f4d;margin:7px 0}#admissionBox .admission-intro p,#admissionBox .admission-help{color:#64788c;font-size:13px;margin:0 0 18px}
       #admissionBox .admission-kicker{font-size:10px;letter-spacing:1.8px;color:#1687c9;font-weight:800}
@@ -119,6 +119,7 @@ function closeAdmissionForm(){
     form.querySelector("#admissionBack").addEventListener("click",function(){showStep(current-1);});
     form.addEventListener("input",function(){if(current===3)updateReview();});
     card.querySelector(".admission-popup-close").addEventListener("click",closeAdmissionForm);
+    box.addEventListener("click",function(e){if(e.target===box) closeAdmissionForm();});
     showStep(0);
     window.admissionPopupTimer=window.setTimeout(openForm,15000);
   }
