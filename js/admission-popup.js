@@ -1,76 +1,93 @@
 (function () {
   "use strict";
-  var timer = null;
-  var sent = false;
-  var step = 0;
-  var box, card, form, steps;
+  var box = null, card = null, form = null, steps = [];
+  var timer = null, step = 0, sent = false, built = false;
+  var previousBodyOverflow = "";
 
   function show() {
-    if (!box) return;
+    if (!built) build();
+    if (!box) {
+      console.error("Admission popup: #admissionBox was not found.");
+      return false;
+    }
+    window.clearTimeout(timer);
     box.style.display = "flex";
     document.body.style.overflow = "hidden";
+    return true;
   }
+
+  function schedule() {
+    window.clearTimeout(timer);
+    if (!sent) timer = window.setTimeout(show, 15000);
+  }
+
   function hide() {
     if (!box) return;
     box.style.display = "none";
-    document.body.style.overflow = "";
-    if (!sent) {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(show, 15000);
-    }
+    document.body.style.overflow = previousBodyOverflow;
+    schedule();
   }
-  function value(name) {
-    var el = form.elements.namedItem(name);
-    return el ? el.value.trim() : "";
+
+  function field(name) {
+    var item = form && form.elements.namedItem(name);
+    return item ? String(item.value || "").trim() : "";
   }
-  function review() {
-    var names = ["Student Name", "Country", "Phone Number", "Course", "Preferred Tutor", "Preferred Days", "Preferred Time"];
+
+  function makeReview() {
     var target = form.querySelector("#admissionReview");
     target.textContent = "";
-    var heading = document.createElement("strong");
-    heading.textContent = "Review your details";
-    target.appendChild(heading);
-    names.forEach(function (name) {
-      var val = value(name);
+    var title = document.createElement("strong");
+    title.textContent = "Review your details";
+    target.appendChild(title);
+    ["Student Name","Country","Phone Number","Course","Preferred Tutor","Preferred Days","Preferred Time"].forEach(function (name) {
+      var val = field(name);
       if (!val) return;
-      var row = document.createElement("p");
-      row.textContent = name + ": " + val;
-      target.appendChild(row);
+      var p = document.createElement("p");
+      p.textContent = name + ": " + val;
+      target.appendChild(p);
     });
     var note = document.createElement("small");
-    note.textContent = "Your details will be prepared in WhatsApp. Press Send there to submit.";
+    note.textContent = "Your details will open in WhatsApp. Press Send there to submit.";
     target.appendChild(note);
   }
+
   function renderStep(next) {
     step = Math.max(0, Math.min(3, next));
-    steps.forEach(function (section, index) {
-      section.hidden = index !== step;
-    });
+    steps.forEach(function (section, index) { section.hidden = index !== step; });
     form.querySelector("#admissionBack").hidden = step === 0;
     form.querySelector("#admissionNext").hidden = step === 3;
     form.querySelector("#admissionSubmit").hidden = step !== 3;
     form.querySelector("#admissionStepLabel").textContent = "Step " + (step + 1) + " of 4";
-    form.querySelector("#admissionStepName").textContent = ["Student details", "Contact details", "Course selection", "Schedule & review"][step];
+    form.querySelector("#admissionStepName").textContent = ["Student details","Contact details","Course selection","Schedule & review"][step];
     form.querySelector("#admissionProgressFill").style.width = ((step + 1) * 25) + "%";
-    if (step === 3) review();
+    if (step === 3) makeReview();
     card.scrollTop = 0;
   }
-  function validCurrentStep() {
-    var fields = steps[step].querySelectorAll("input,select,textarea");
-    for (var i = 0; i < fields.length; i++) {
-      if (!fields[i].checkValidity()) {
-        fields[i].reportValidity();
+
+  function validateStep() {
+    var controls = steps[step].querySelectorAll("input,select,textarea");
+    for (var i = 0; i < controls.length; i++) {
+      if (!controls[i].checkValidity()) {
+        controls[i].reportValidity();
         return false;
       }
     }
     return true;
   }
+
   function build() {
+    if (built) return true;
     box = document.getElementById("admissionBox");
-    if (!box || box.dataset.admissionReady === "1") return;
+    if (!box) {
+      console.error("Admission popup: page is missing #admissionBox.");
+      return false;
+    }
     card = box.querySelector(".form-card");
-    if (!card) return;
-    box.dataset.admissionReady = "1";
+    if (!card) {
+      console.error("Admission popup: .form-card is missing.");
+      return false;
+    }
+
     box.style.cssText = "display:none;position:fixed;inset:0;z-index:2147483000;align-items:center;justify-content:center;overflow-y:auto;padding:12px;box-sizing:border-box;background:rgba(5,24,43,.62);backdrop-filter:blur(5px)";
     card.style.cssText = "position:relative;width:100%;max-width:620px;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 20px 70px rgba(0,0,0,.3);box-sizing:border-box;text-align:left;color:#183650";
     card.innerHTML =
@@ -85,33 +102,59 @@
       '<section class="admission-step" hidden><h3>Class schedule</h3><div class="admission-grid"><label>Preferred days<select name="Preferred Days"><option>Flexible / Any day</option><option>Monday to Friday</option><option>Saturday and Sunday</option><option>Monday, Wednesday and Friday</option><option>Tuesday, Thursday and Saturday</option></select></label><label>Classes per week<select name="Classes Per Week"><option>2 classes</option><option>3 classes</option><option>4 classes</option><option>5 classes</option><option>6 classes</option><option>Daily</option></select></label><label class="wide">Preferred class time and time zone<input name="Preferred Time" required placeholder="e.g. 6:00 PM UK time / GMT"></label><label class="wide">Additional message (optional)<textarea name="Message" rows="3" placeholder="Learning goals or questions"></textarea></label></div><label style="display:flex;gap:9px;align-items:flex-start;margin:15px 0;font-size:12px"><input type="checkbox" name="Consent" required style="width:auto;margin-top:2px">I agree that the academy may contact me about this enquiry.</label><div id="admissionReview" style="padding:12px;background:#eff8fe;border-radius:10px;font-size:12px"></div></section>' +
       '<div id="formStatus" aria-live="polite" style="font-size:12px;color:#a33;margin-top:10px"></div><div style="display:flex;gap:10px;align-items:center;margin-top:18px"><button id="admissionBack" type="button" hidden style="padding:12px 17px;border:0;border-radius:9px;background:#eaf1f7;color:#23445f">Back</button><span style="flex:1"></span><button id="admissionNext" type="button" style="padding:12px 18px;border:0;border-radius:9px;background:#137fbd;color:#fff;font-weight:700">Continue →</button><button id="admissionSubmit" type="submit" hidden style="padding:12px 18px;border:0;border-radius:9px;background:#137fbd;color:#fff;font-weight:700">Continue to WhatsApp ↗</button></div></form>' +
       '<p style="text-align:center;color:#8293a2;font-size:10px;margin:16px 0 0">Your details are used only to respond to your academy enquiry.</p>';
+
     var style = document.createElement("style");
     style.textContent = "#admissionBox .admission-step h3{margin:0 0 12px;color:#173b5b;font-size:18px}#admissionBox .admission-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}#admissionBox .admission-grid label{display:block;font-size:12px;font-weight:700;color:#29445d}#admissionBox .admission-grid input,#admissionBox .admission-grid select,#admissionBox .admission-grid textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;padding:10px;border:1px solid #d5e1eb;border-radius:9px;background:#fbfdff;color:#18334d;font:inherit;font-size:14px}#admissionBox .admission-grid .wide{grid-column:1/-1}@media(max-width:520px){#admissionBox .form-card{padding:20px 15px!important}#admissionBox .admission-grid{grid-template-columns:1fr}#admissionBox .admission-grid .wide{grid-column:auto}}";
     document.head.appendChild(style);
+
     form = card.querySelector("#admissionForm");
     steps = Array.prototype.slice.call(form.querySelectorAll(".admission-step"));
     form.querySelector("#admissionClose").addEventListener("click", hide);
     box.addEventListener("click", function (event) { if (event.target === box) hide(); });
-    form.querySelector("#admissionNext").addEventListener("click", function () { if (validCurrentStep()) renderStep(step + 1); });
+    form.querySelector("#admissionNext").addEventListener("click", function () { if (validateStep()) renderStep(step + 1); });
     form.querySelector("#admissionBack").addEventListener("click", function () { renderStep(step - 1); });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      if (!validCurrentStep()) return;
+      if (!validateStep()) return;
       var fd = new FormData(form);
-      if (!fd.get("Consent")) { form.querySelector("#formStatus").textContent = "Please tick the consent box."; return; }
-      var labels = ["Student Name","Father Name","Age","Gender","Country","City","Phone Number","Email","Course","Quran Level","Preferred Tutor","Teaching Language","Preferred Days","Classes Per Week","Preferred Time","Message"];
-      var msg = "Assalamu Alaikum! I want to enquire about admission at Haroon Ibn Rasheed Online Quran Academy.\n\n";
-      labels.forEach(function (key) { var v = fd.get(key); if (v && String(v).trim()) msg += key + ": " + String(v).trim() + "\n"; });
+      if (!fd.get("Consent")) {
+        form.querySelector("#formStatus").textContent = "Please tick the consent box.";
+        return;
+      }
+      var keys = ["Student Name","Father Name","Age","Gender","Country","City","Phone Number","Email","Course","Quran Level","Preferred Tutor","Teaching Language","Preferred Days","Classes Per Week","Preferred Time","Message"];
+      var message = "Assalamu Alaikum! I want to enquire about admission at Haroon Ibn Rasheed Online Quran Academy.\n\n";
+      keys.forEach(function (key) {
+        var val = fd.get(key);
+        if (val && String(val).trim()) message += key + ": " + String(val).trim() + "\n";
+      });
       sent = true;
-      window.admissionWhatsAppSent = true;
       window.clearTimeout(timer);
-      window.location.href = "https://wa.me/923189842581?text=" + encodeURIComponent(msg);
+      window.location.href = "https://wa.me/923189842581?text=" + encodeURIComponent(message);
     });
+
+    previousBodyOverflow = document.body.style.overflow;
     renderStep(0);
-    timer = window.setTimeout(show, 15000);
+    built = true;
+    schedule();
+    console.info("Admission popup initialized successfully.");
+    return true;
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
-  else build();
-  window.openForm = function () { if (box) show(); else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); };
+
+  window.openForm = function () {
+    if (!built && document.readyState !== "loading") build();
+    if (built) show();
+    else document.addEventListener("DOMContentLoaded", function () { if (build()) show(); }, { once: true });
+  };
   window.closeAdmissionForm = hide;
+
+  document.addEventListener("click", function (event) {
+    var trigger = event.target && event.target.closest ? event.target.closest('[onclick*="openForm"],[data-open-admission]') : null;
+    if (!trigger) return;
+    event.preventDefault();
+    show();
+  }, true);
+
+  function start() { build(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
 })();
