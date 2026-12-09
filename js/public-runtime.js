@@ -601,18 +601,38 @@ item.classList.toggle("open");
   var originalTitle = document.title;
 
   /* Local academy photography only: no third-party image hosts or hotlink failures. Four slides per public page. */
-  var REAL_HEADER_PHOTOS = {
-    home: ['images/home/home-1.jpg','images/home/home-2.jpg','images/home/home-3.jpg','images/home/home-4.jpg'],
-    about: ['images/about/about-1.jpg','images/about/about-2.jpg','images/about/about-3.jpg','images/about/about-4.jpg'],
-    courses: ['images/courses/courses-1.jpg','images/courses/courses-2.jpg','images/courses/courses-3.jpg','images/courses/courses-4.jpg'],
-    teachers: ['images/teachers/teachers-1.jpg','images/teachers/teachers-2.jpg','images/teachers/teachers-3.jpg','images/teachers/teachers-4.jpg'],
-    fees: ['images/fees/fees-1.jpg','images/fees/fees-2.jpg','images/fees/fees-3.jpg','images/fees/fees-4.jpg'],
-    contact: ['images/contact/contact-1.jpg','images/contact/contact-2.jpg','images/contact/contact-3.jpg','images/contact/contact-4.jpg'],
-    faq: ['images/faq/faq-1.jpg','images/faq/faq-2.jpg','images/faq/faq-3.jpg','images/faq/faq-4.jpg'],
-    blog: ['images/blog/blog-1.jpg','images/blog/blog-2.jpg','images/blog/blog-3.jpg','images/blog/blog-4.jpg'],
-    reviews: ['images/reviews/reviews-1.jpg','images/reviews/reviews-2.jpg','images/reviews/reviews-3.jpg','images/reviews/reviews-4.jpg']
-
-  };
+  /* Four original, code-generated vector hero artworks per page.
+     These are embedded SVG data URLs: no legacy JPGs, remote images or extra assets. */
+  function makeHeroArt(page, variant) {
+    var palettes = [
+      ['#082b49','#087e91','#f2c66d'],
+      ['#102b50','#356c9b','#e8bd68'],
+      ['#092f3b','#168b83','#f0cf82'],
+      ['#172b4d','#526d9b','#f4c978']
+    ];
+    var p = palettes[variant % palettes.length];
+    var scenes = {
+      home: '<path d="M950 470V330l120-105 120 105v140z" fill="#f4e8ce"/><path d="M1030 470V350q40-70 80 0v120" fill="#0b5365"/><path d="M920 330q150-210 300 0" fill="none" stroke="#f4e8ce" stroke-width="18"/><rect x="1190" y="330" width="260" height="155" rx="18" fill="#102a43" stroke="#f4d38a" stroke-width="10"/><rect x="1210" y="350" width="220" height="112" rx="8" fill="#b9e5e5"/><path d="M1160 490h320l-35 22h-250z" fill="#e8c77e"/><path d="M1270 380q45-35 90 0v55h-90z" fill="#fff5df"/>',
+      about: '<circle cx="1190" cy="305" r="145" fill="none" stroke="#f1d28b" stroke-width="15"/><path d="M1045 305h290M1190 160q-100 145 0 290M1190 160q100 145 0 290" fill="none" stroke="#d7ece9" stroke-width="9"/><path d="M1080 470q110-120 220 0" fill="none" stroke="#f1d28b" stroke-width="22"/><path d="M1370 270l45 45 90-110" fill="none" stroke="#f6e5bd" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>',
+      courses: '<path d="M950 245q125-65 250 0v230q-125-65-250 0z" fill="#f8edda"/><path d="M1200 245q125-65 250 0v230q-125-65-250 0z" fill="#fff8e9"/><path d="M1200 245v230M1000 300h150M1000 340h150M1250 300h150M1250 340h150" stroke="#c79c55" stroke-width="10" stroke-linecap="round"/><path d="M1080 200q120-70 240 0" fill="none" stroke="#f1d28b" stroke-width="15"/>',
+      teachers: '<circle cx="1080" cy="230" r="68" fill="#d9a77e"/><path d="M1000 230q0-115 80-115t80 115l-30 50h-100z" fill="#f0dfc5"/><path d="M970 470q5-155 110-155t110 155z" fill="#d9e9e7"/><circle cx="1320" cy="230" r="68" fill="#c78d68"/><path d="M1250 220q0-100 70-100t70 100" fill="#f1d28b"/><path d="M1210 470q5-155 110-155t110 155z" fill="#f1d28b"/>',
+      'female-teachers': '<circle cx="1110" cy="235" r="75" fill="#d9a77e"/><path d="M1015 250q-20-150 95-150t95 150l-45 75h-100z" fill="#f2e7d6"/><path d="M980 485q0-165 130-165t130 165z" fill="#d4e8e5"/><circle cx="1370" cy="245" r="65" fill="#c88d68"/><path d="M1280 245q-5-125 90-125t90 125l-35 60h-110z" fill="#d9e9e7"/><path d="M1250 485q0-155 120-155t120 155z" fill="#e9c98a"/>',
+      'male-teachers': '<circle cx="1110" cy="235" r="72" fill="#c98f6b"/><path d="M1035 170q75-65 150 0l-12-55h-126z" fill="#f3e5c9"/><path d="M980 485q0-165 130-165t130 165z" fill="#d7e8e6"/><circle cx="1370" cy="235" r="72" fill="#d8a27b"/><path d="M1295 170q75-65 150 0l-12-55h-126z" fill="#f1d18a"/><path d="M1240 485q0-165 130-165t130 165z" fill="#f0e4d0"/>',
+      fees: '<circle cx="1130" cy="320" r="120" fill="#e9c477"/><circle cx="1130" cy="320" r="90" fill="none" stroke="#fff1c9" stroke-width="10"/><path d="M1130 245v150M1085 275q45-55 90 0t-90 85" fill="none" stroke="#fff4d9" stroke-width="18" stroke-linecap="round"/><circle cx="1320" cy="390" r="75" fill="#d9ad60"/><circle cx="1320" cy="390" r="52" fill="none" stroke="#fff1c9" stroke-width="8"/>',
+      contact: '<path d="M1030 330a145 145 0 0 1 290 0" fill="none" stroke="#f1d28b" stroke-width="28"/><rect x="1000" y="310" width="65" height="140" rx="28" fill="#f4e8d2"/><rect x="1285" y="310" width="65" height="140" rx="28" fill="#f4e8d2"/><path d="M1320 420q-20 100-150 80" fill="none" stroke="#f1d28b" stroke-width="16" stroke-linecap="round"/><path d="M1150 470h45" stroke="#fff4d9" stroke-width="18" stroke-linecap="round"/>',
+      faq: '<path d="M970 190h390q45 0 45 45v175q0 45-45 45h-190l-90 75v-75h-110q-45 0-45-45V235q0-45 45-45z" fill="#f5ead7"/><circle cx="1080" cy="325" r="14" fill="#0b5365"/><circle cx="1180" cy="325" r="14" fill="#0b5365"/><circle cx="1280" cy="325" r="14" fill="#0b5365"/><path d="M1380 180h120q35 0 35 35v80q0 35-35 35h-25l-45 40v-40h-50q-35 0-35-35v-80q0-35 35-35z" fill="#e8c77e"/>',
+      blog: '<path d="M960 190q120-55 240 0v290q-120-55-240 0z" fill="#f7ecd8"/><path d="M1200 190q120-55 240 0v290q-120-55-240 0z" fill="#fff8eb"/><path d="M1200 190v290M1000 255h150M1000 300h150M1000 345h150M1250 255h150M1250 300h150M1250 345h150" stroke="#c59b59" stroke-width="9" stroke-linecap="round"/>',
+      reviews: '<path d="M1100 165l45 90 100 15-72 70 17 100-90-48-90 48 17-100-72-70 100-15z" fill="#f1d28b"/><path d="M1330 230l30 60 67 10-48 47 11 66-60-31-60 31 11-66-48-47 67-10z" fill="#f8ebd5"/><path d="M950 470q15-120 105-120t105 120M1250 470q15-120 105-120t105 120" fill="none" stroke="#d9e9e7" stroke-width="30" stroke-linecap="round"/>'
+    };
+    var scene = scenes[page] || scenes.home;
+    var offset = variant * 22;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><radialGradient id="glow"><stop stop-color="'+p[2]+'" stop-opacity=".38"/><stop offset="1" stop-color="'+p[2]+'" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="620" fill="url(#bg)"/><circle cx="'+(1180+offset)+'" cy="280" r="390" fill="url(#glow)"/><path d="M0 500Q360 420 700 520T1600 480V620H0z" fill="#061f35" opacity=".45"/><path d="M820 0L700 620M1510 0l-210 620" stroke="#fff" stroke-opacity=".07" stroke-width="3"/><circle cx="1460" cy="105" r="42" fill="'+p[2]+'" opacity=".72"/>'+scene+'<g fill="#fff" opacity=".35"><circle cx="900" cy="110" r="4"/><circle cx="1450" cy="510" r="5"/><circle cx="820" cy="390" r="3"/><circle cx="1370" cy="90" r="3"/></g><path d="M0 0h1600v620H0z" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="3"/></svg>';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+  var REAL_HEADER_PHOTOS = {};
+  ['home','about','courses','teachers','female-teachers','male-teachers','fees','contact','faq','blog','reviews'].forEach(function(page){
+    REAL_HEADER_PHOTOS[page] = [0,1,2,3].map(function(variant){ return makeHeroArt(page,variant); });
+  });
 
   var PAGE_TITLES = {
     about:['ABOUT OUR ACADEMY','About Our Academy','Guiding Families With Quran Education'],
