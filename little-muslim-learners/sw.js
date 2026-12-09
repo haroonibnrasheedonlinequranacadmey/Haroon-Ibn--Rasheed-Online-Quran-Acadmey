@@ -1,4 +1,4 @@
-const CACHE = 'albayan-static-v43';
+const CACHE = 'albayan-static-v44';
 const CORE_FILES = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const CORE_FILES = [
   './quran-validation.js',
   './quran-library.js',
   './duas-library.js',
+  './duas-library.css',
+  './namaz-library.css',
   './duas-library.css',
   './hifz-quran.js',
   './manifest.webmanifest',
