@@ -285,22 +285,49 @@
     });
 
     let i = 0;
-    bg.style.backgroundImage = 'url("' + slides[page][0] + '")';
+    const pagePhotos = slides[page];
     bg.style.backgroundSize = 'cover';
-    bg.style.backgroundPosition = 'center';
+    bg.style.backgroundPosition = 'center center';
     bg.style.backgroundRepeat = 'no-repeat';
     bg.style.opacity = '1';
-    preload(slides[page]);
-    setInterval(function() {
-      i = (i + 1) % slides[page].length;
-      bg.style.opacity = '0';
-      setTimeout(function() {
-        bg.style.backgroundImage = 'url("' + slides[page][i] + '")';
+
+    /* Wait for the opening photo to load. If it fails, try the next photo
+       immediately so the hero never stays as a plain blue background. */
+    function showLoadedPhoto(index, tried) {
+      const photo = new Image();
+      photo.onload = function() {
+        i = index;
+        bg.style.backgroundImage = 'url("' + pagePhotos[index] + '")';
         bg.style.opacity = '1';
         dots.querySelectorAll('span').forEach(function(dot, n) {
-          dot.classList.toggle('active', n === i);
+          dot.classList.toggle('active', n === index);
         });
-      }, 900);
+      };
+      photo.onerror = function() {
+        if (tried < pagePhotos.length - 1) {
+          showLoadedPhoto((index + 1) % pagePhotos.length, tried + 1);
+        }
+      };
+      photo.src = pagePhotos[index];
+    }
+    showLoadedPhoto(0, 0);
+    preload(pagePhotos);
+
+    setInterval(function() {
+      const next = (i + 1) % pagePhotos.length;
+      const photo = new Image();
+      photo.onload = function() {
+        bg.style.opacity = '0';
+        setTimeout(function() {
+          i = next;
+          bg.style.backgroundImage = 'url("' + pagePhotos[i] + '")';
+          bg.style.opacity = '1';
+          dots.querySelectorAll('span').forEach(function(dot, n) {
+            dot.classList.toggle('active', n === i);
+          });
+        }, 350);
+      };
+      photo.src = pagePhotos[next];
     }, 5500);
   }
 
