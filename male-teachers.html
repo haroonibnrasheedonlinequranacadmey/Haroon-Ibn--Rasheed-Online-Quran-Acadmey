@@ -164,41 +164,8 @@ GLOBAL MESSAGE / SMS BUTTON
 <div id="chatStatus"></div>
 </form>
 </div>
-<!-- Admission Form Added -->
-<div id="admissionBox" style="display:none; padding:40px 0; background:#008000;">
-<div class="form-card">
-<a class="top-whatsapp-button" href="https://wa.me/923189842581" rel="noreferrer noopener" target="_blank">
-WhatsApp Contact
-</a>
-<a class="whatsapp" href="https://wa.me/923189842581" rel="noreferrer noopener" target="_blank">
-Contact on WhatsApp
-</a>
-<div aria-label="Haroon Ibn Rasheed Online Quran Academy logo" class="form-logo"></div>
-<h2>
-Haroon Ibn Rasheed<br/>
-Online Quran Academy
-</h2>
-<p>Student Admission Form</p>
-<form id="admissionForm" method="POST">
-<input aria-label="Student name" name="Student Name" placeholder="Student Name" required="" type="text"/>
-<input aria-label="Father name" name="Father Name" placeholder="Father Name" required="" type="text"/>
-<input aria-label="Age" name="Age" placeholder="Age" required="" type="number"/>
-<input aria-label="Whatsapp number" name="Phone Number" placeholder="WhatsApp Number" required="" type="tel"/>
-<input aria-label="Email address" name="Email" placeholder="Email Address" type="email"/>
-<select aria-label="Course" name="Course">
-<option>Quran Nazra</option>
-<option>Hifz Quran</option>
-<option>Tajweed</option>
-<option>Islamic Studies</option>
-<option>40 Hadith</option>
-<option>Qirat Course</option>
-</select>
-<textarea aria-label="Your message" name="Message" placeholder="Your Message"></textarea>
-<div id="formStatus" style="margin:10px 0;font-weight:bold;"></div>
-<button type="submit">Submit Admission</button>
-</form>
-</div>
-</div>
+<!-- New admission popup shell. The complete professional form is built by js/public-runtime.js. -->
+<div id="admissionBox" style="display:none"><div class="form-card"></div></div>
 <script defer="True" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer="True" src="js/config.js"></script>
 <script defer="True" src="js/public-headers.js"></script>
