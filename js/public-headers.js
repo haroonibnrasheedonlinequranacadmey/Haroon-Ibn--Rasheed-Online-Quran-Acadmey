@@ -2,71 +2,65 @@
   'use strict';
 
   const slides = {
-    home: [
-      'images/home/home-1.jpg',
-      'images/home/home-2.jpg',
-      'images/home/home-3.jpg',
-      'images/home/home-4.jpg'
+    "about": [
+      'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1564769625905-50e8e7e11b8a?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=2000&q=85'
     ],
-    about: [
-      'images/about/about-1.jpg',
-      'images/about/about-2.jpg',
-      'images/about/about-3.jpg',
-      'images/about/about-4.jpg'
+    "courses": [
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=85'
     ],
-    courses: [
-      'images/courses/courses-1.jpg',
-      'images/courses/courses-2.jpg',
-      'images/courses/courses-3.jpg',
-      'images/courses/courses-4.jpg'
+    "teachers": [
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
     ],
-    teachers: [
-      'images/teachers/teachers-1.jpg',
-      'images/teachers/teachers-2.jpg',
-      'images/teachers/teachers-3.jpg',
-      'images/teachers/teachers-4.jpg'
+    "female-teachers": [
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
     ],
-    'female-teachers': [
-      'images/teachers/teachers-1.jpg',
-      'images/teachers/teachers-2.jpg',
-      'images/teachers/teachers-3.jpg',
-      'images/teachers/teachers-4.jpg'
+    "male-teachers": [
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
     ],
-    'male-teachers': [
-      'images/teachers/teachers-1.jpg',
-      'images/teachers/teachers-2.jpg',
-      'images/teachers/teachers-3.jpg',
-      'images/teachers/teachers-4.jpg'
+    "fees": [
+      'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=2000&q=85'
     ],
-    fees: [
-      'images/fees/fees-1.jpg',
-      'images/fees/fees-2.jpg',
-      'images/fees/fees-3.jpg',
-      'images/fees/fees-4.jpg'
+    "contact": [
+      'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85'
     ],
-    contact: [
-      'images/contact/contact-1.jpg',
-      'images/contact/contact-2.jpg',
-      'images/contact/contact-3.jpg',
-      'images/contact/contact-4.jpg'
+    "faq": [
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85'
     ],
-    faq: [
-      'images/faq/faq-1.jpg',
-      'images/faq/faq-2.jpg',
-      'images/faq/faq-3.jpg',
-      'images/faq/faq-4.jpg'
+    "blog": [
+      'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=2000&q=85'
     ],
-    blog: [
-      'images/blog/blog-1.jpg',
-      'images/blog/blog-2.jpg',
-      'images/blog/blog-3.jpg',
-      'images/blog/blog-4.jpg'
-    ],
-    reviews: [
-      'images/reviews/reviews-1.jpg',
-      'images/reviews/reviews-2.jpg',
-      'images/reviews/reviews-3.jpg',
-      'images/reviews/reviews-4.jpg'
+    "reviews": [
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
     ]
   };
   const pageInfo = {
@@ -110,7 +104,7 @@
       .hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,34,58,.78),rgba(5,64,88,.50),rgba(7,57,74,.38));z-index:1;pointer-events:none;}
       .hero > *{position:relative;z-index:2;}
       .page-public-header{position:relative;min-height:330px;display:flex;align-items:center;overflow:hidden;color:#fff;background:#071a34;margin:0!important;}
-      .page-public-header .ph-slides{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .65s ease;}
+      .page-public-header .ph-slides{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity 1.4s ease-in-out;}
       .page-public-header:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,34,58,.78),rgba(5,64,88,.50),rgba(7,57,74,.38));}
       .page-public-header .ph-inner{position:relative;z-index:2;width:min(1180px,92%);margin:auto;padding:70px 0 62px;}
       .page-public-header .ph-kicker{font-size:13px;letter-spacing:2px;font-weight:800;color:#f5c84b;margin-bottom:10px;}
@@ -306,8 +300,8 @@
         dots.querySelectorAll('span').forEach(function(dot, n) {
           dot.classList.toggle('active', n === i);
         });
-      }, 700);
-    }, 3000);
+      }, 900);
+    }, 5500);
   }
 
   function ensureAboutPage() {
