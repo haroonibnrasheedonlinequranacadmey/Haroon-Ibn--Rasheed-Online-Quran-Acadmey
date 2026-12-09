@@ -22,8 +22,7 @@ function closeAdmissionForm(){
     var box=document.getElementById("admissionBox");
     if(!box || box.dataset.popupReady==="1") return;
     box.dataset.popupReady="1";
-    var form=box.querySelector("#admissionForm");
-    if(!form) return;
+    var form=null;
     var card=box.querySelector(".form-card");
     if(card){
       card.style.cssText="position:relative;width:min(100%,650px);max-height:calc(100vh - 28px);overflow-y:auto;margin:auto;background:#fff;border-radius:24px;padding:28px 26px 24px;box-shadow:0 24px 80px rgba(0,0,0,.28);box-sizing:border-box";
