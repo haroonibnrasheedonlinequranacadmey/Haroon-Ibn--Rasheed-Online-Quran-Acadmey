@@ -636,5 +636,46 @@ Online Quran Academy
      branding, Supabase and navigation unchanged.
 ===================================================== -->
 <script defer="True" src="js/public-runtime.js"></script><script>function toggleMenu(){const menu=document.querySelector('.public-header .menu');const button=document.querySelector('.public-header .mobile');if(!menu)return;menu.classList.toggle('is-open');document.querySelector('.public-header')?.classList.toggle('menu-open',menu.classList.contains('is-open'));if(button)button.setAttribute('aria-expanded',menu.classList.contains('is-open')?'true':'false');}</script>
+
+<!-- HOME REAL-PHOTO SLIDESHOW: external photographic images; no generated or uploaded artwork -->
+<script>
+(function(){
+  function startAcademyHomePhotos(){
+    var hero=document.querySelector('#main-content .hero.page-hero');
+    if(!hero || hero.dataset.realPhotosReady==='1') return;
+    hero.dataset.realPhotosReady='1';
+    var layer=hero.querySelector('.public-home-slideshow');
+    if(!layer){
+      layer=document.createElement('div');
+      layer.className='public-home-slideshow';
+      hero.insertBefore(layer,hero.firstChild);
+    }
+    var photos=[
+      'https://images.unsplash.com/photo-1564769625905-50e8e7e11b8a?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=2000&q=85'
+    ];
+    photos.forEach(function(src){var img=new Image();img.src=src;});
+    var current=0;
+    layer.style.backgroundImage='url("'+photos[0]+'")';
+    layer.style.backgroundSize='cover';
+    layer.style.backgroundPosition='center';
+    layer.style.backgroundRepeat='no-repeat';
+    layer.style.opacity='1';
+    window.setInterval(function(){
+      current=(current+1)%photos.length;
+      layer.style.opacity='0';
+      window.setTimeout(function(){
+        layer.style.backgroundImage='url("'+photos[current]+'")';
+        layer.style.opacity='1';
+      },450);
+    },5000);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',startAcademyHomePhotos);
+  else startAcademyHomePhotos();
+})();
+</script>
+
 </body>
 </html>
