@@ -22,6 +22,28 @@ function closeAdmissionForm(){
     var box=document.getElementById("admissionBox");
     if(!box || box.dataset.popupReady==="1") return;
     box.dataset.popupReady="1";
+    var form=box.querySelector("#admissionForm");
+    if(form && !form.querySelector('[name="Preferred Tutor"]')){
+      var status=form.querySelector("#formStatus");
+      function addSelect(name,label,options){
+        var field=document.createElement("select");
+        field.name=name; field.setAttribute("aria-label",label); field.required=true;
+        options.forEach(function(value,index){
+          var option=document.createElement("option");
+          option.value=value; option.textContent=index===0?label+": "+value:value;
+          if(index===0) option.disabled=true;
+          option.selected=index===0;
+          field.appendChild(option);
+        });
+        form.insertBefore(field,status||null);
+      }
+      addSelect("Preferred Tutor","Preferred Teacher",["No preference","Male Teacher","Female Teacher"]);
+      addSelect("Preferred Days","Preferred Class Days",["Flexible / Any day","Monday to Friday","Saturday and Sunday","Monday, Wednesday and Friday","Tuesday, Thursday and Saturday"]);
+      var time=document.createElement("input");
+      time.type="text"; time.name="Preferred Time"; time.placeholder="Preferred Class Time (include your country/time zone)";
+      time.setAttribute("aria-label","Preferred class time and time zone");
+      form.insertBefore(time,status||null);
+    }
     var card=box.querySelector(".form-card");
     if(card){
       card.style.position="relative"; card.style.width="min(100%,520px)";
