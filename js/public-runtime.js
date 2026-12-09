@@ -639,10 +639,75 @@ item.classList.toggle("open");
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient><radialGradient id="glow"><stop stop-color="'+p[2]+'" stop-opacity=".38"/><stop offset="1" stop-color="'+p[2]+'" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="620" fill="url(#bg)"/><circle cx="'+(1180+offset)+'" cy="280" r="390" fill="url(#glow)"/><path d="M0 500Q360 420 700 520T1600 480V620H0z" fill="#061f35" opacity=".45"/><path d="M820 0L700 620M1510 0l-210 620" stroke="#fff" stroke-opacity=".07" stroke-width="3"/><circle cx="1460" cy="105" r="42" fill="'+p[2]+'" opacity=".72"/>'+scene+'<g fill="#fff" opacity=".35"><circle cx="900" cy="110" r="4"/><circle cx="1450" cy="510" r="5"/><circle cx="820" cy="390" r="3"/><circle cx="1370" cy="90" r="3"/></g><path d="M0 0h1600v620H0z" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="3"/></svg>';
     return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
   }
-  var REAL_HEADER_PHOTOS = {};
-  ['home','about','courses','teachers','female-teachers','male-teachers','fees','contact','faq','blog','reviews'].forEach(function(page){
-    REAL_HEADER_PHOTOS[page] = [0,1,2,3].map(function(variant){ return makeHeroArt(page,variant); });
-  });
+  /* Real photographic hero backgrounds from Unsplash. No generated SVG artwork. */
+  var REAL_HEADER_PHOTOS = {
+    home: [
+      'https://images.unsplash.com/photo-1564769625905-50e8e7e11b8a?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=2000&q=85'
+    ],
+    about: [
+      'https://images.unsplash.com/photo-1564769625905-50e8e7e11b8a?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=2000&q=85'
+    ],
+    courses: [
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=85'
+    ],
+    teachers: [
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
+    ],
+    'female-teachers': [
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
+    ],
+    'male-teachers': [
+      'https://images.unsplash.com/photo-1584697964358-3e14ca57658b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
+    ],
+    fees: [
+      'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=2000&q=85'
+    ],
+    contact: [
+      'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85'
+    ],
+    faq: [
+      'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85'
+    ],
+    blog: [
+      'https://images.unsplash.com/photo-1507842217343-583bb7272b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=2000&q=85'
+    ],
+    reviews: [
+      'https://images.unsplash.com/photo-1529390079861-591de354faf5?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=2000&q=85'
+    ]
+  };
 
   var PAGE_TITLES = {
     about:['ABOUT OUR ACADEMY','About Our Academy','Guiding Families With Quran Education'],
