@@ -716,6 +716,9 @@ item.classList.toggle("open");
     /* Each standalone HTML page has exactly one hero. Use its own data-hero value. */
     var hero = main.querySelector(':scope > .page-hero');
     var page = hero ? hero.getAttribute('data-hero') : '';
+    var currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase().replace(/\.html?$/, '');
+    /* Separate tutor pages need their own female/male illustration sets, even if their HTML hero tag says "teachers". */
+    if (currentFile === 'female-teachers' || currentFile === 'male-teachers') page = currentFile;
 
     /* The About page is the only public page whose hero markup is missing. */
     if(!page){
