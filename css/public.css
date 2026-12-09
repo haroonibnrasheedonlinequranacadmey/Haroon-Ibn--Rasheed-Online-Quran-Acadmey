@@ -1021,64 +1021,7 @@ header .menu .trial{font-size:10.5px!important;padding:8px 9px!important;}
 
 
 
-#admissionBox .form-card{
-width:90%;
-max-width:520px;
-margin:auto;
-background:white;
-padding:30px;
-border-radius:15px;
-box-shadow:0 0 15px #444;
-text-align:center;
-}
-
-#admissionBox .form-logo{
-width:90px;
-height:90px;
-background:green;
-color:white;
-border-radius:50%;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:38px;
-font-weight:bold;
-margin:auto;
-}
-
-#admissionBox input,
-#admissionBox select,
-#admissionBox textarea{
-width:100%;
-padding:12px;
-margin:8px 0;
-border:1px solid #ccc;
-border-radius:8px;
-box-sizing:border-box;
-}
-
-#admissionBox textarea{
-height:100px;
-}
-
-#admissionBox button{
-width:100%;
-padding:13px;
-background:green;
-color:white;
-border:none;
-border-radius:8px;
-font-size:18px;
-}
-
-#admissionBox .whatsapp{
-display:block;
-margin-bottom:15px;
-}
-
-
-
-  .page-hero-slides{position:absolute!important;inset:0!important;z-index:0!important;overflow:hidden!important}
+.page-hero-slides{position:absolute!important;inset:0!important;z-index:0!important;overflow:hidden!important}
   .page-hero-slide{position:absolute!important;inset:0!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;opacity:0!important;transform:scale(1.03)!important;transition:opacity .9s ease,transform 5s ease!important}
   .page-hero-slide.active{opacity:1!important;transform:scale(1)!important}
   .real-photo-about-hero{margin:0!important}
