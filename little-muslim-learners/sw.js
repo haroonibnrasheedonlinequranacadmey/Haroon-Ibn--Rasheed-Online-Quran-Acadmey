@@ -17,7 +17,6 @@ const CORE_FILES = [
   './hifz-quran.js',
   './manifest.webmanifest',
   './assets/namaz-e-nabavi.pdf',
-  './assets/fonts/KFGQPC-KSA-Regular.ttf',
 ];
 
 self.addEventListener('install', event => {
