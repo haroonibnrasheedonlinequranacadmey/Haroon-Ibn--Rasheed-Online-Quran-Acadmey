@@ -696,7 +696,7 @@ item.classList.toggle("open");
       'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85'
     ],
     blog: [
-      'https://images.unsplash.com/photo-1507842217343-583bb7272b?auto=format&fit=crop&w=2000&q=85',
+      'https://images.unsplash.com/photo-1507842217343-583bb7272b66?auto=format&fit=crop&w=2000&q=85',
       'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=2000&q=85',
       'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=2000&q=85',
       'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=2000&q=85'
