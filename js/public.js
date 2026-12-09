@@ -1,9 +1,9 @@
 (function () {
-  const form = document.getElementById('admissionForm');
-  const status = document.getElementById('formStatus');
-  if (!form) return;
-  form.addEventListener('submit', function (e) {
+  document.addEventListener('submit', function (e) {
+    if (!e.target || e.target.id !== 'admissionForm') return;
     e.preventDefault();
+    const form = e.target;
+    const status = form.querySelector('#formStatus');
     const fd = new FormData(form);
     if (!fd.get('Consent')) { if (status) status.textContent = 'Please confirm the contact consent before continuing.'; return; }
     const fields = [
