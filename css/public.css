@@ -1821,3 +1821,21 @@ header .logo img {
 .page-hero-slides{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;isolation:isolate!important}
 .page-hero-slides::before{content:"";position:absolute;inset:-18px;background-image:inherit;background-size:cover;background-position:center;background-repeat:no-repeat;filter:blur(16px);opacity:.78;z-index:0;transform:scale(1.04)}
 .page-hero-slide{background-size:contain!important;background-position:center center!important;background-repeat:no-repeat!important;z-index:1!important}
+
+
+/* Responsive code-generated hero artwork: show the complete illustration on every screen. */
+.page-hero{min-height:clamp(340px,40vw,500px)!important;background:#082b49!important}
+.page-hero-slides{position:absolute!important;inset:0!important;overflow:hidden!important}
+.page-hero-slide{background-size:100% 100%!important;background-position:center center!important;background-repeat:no-repeat!important;transform:none!important}
+.page-hero-slide.active{transform:none!important}
+.page-hero::after{background:linear-gradient(90deg,rgba(4,20,39,.84) 0%,rgba(4,20,39,.52) 52%,rgba(4,20,39,.16) 100%)!important}
+@media(max-width:680px){
+  .page-hero{min-height:360px!important}
+  .page-hero-content{width:90%!important;padding:52px 0!important}
+  .page-hero h1{font-size:clamp(30px,8vw,42px)!important}
+  .page-hero p{font-size:15px!important;max-width:100%!important}
+  .page-hero-slide{background-size:100% 100%!important;background-position:center center!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .page-hero-slide{transition:none!important}
+}
