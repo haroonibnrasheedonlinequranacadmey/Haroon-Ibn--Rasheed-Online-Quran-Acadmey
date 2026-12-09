@@ -1,33 +1,29 @@
 (function () {
-  const cfg = window.SUPABASE_CONFIG || {};
-  if (!window.supabase || !cfg.url || cfg.url.includes('YOUR-PROJECT') || !cfg.anonKey || cfg.anonKey.includes('YOUR_')) return;
-  const client = window.supabase.createClient(cfg.url, cfg.anonKey);
-  window.academySupabase = client;
-
   const form = document.getElementById('admissionForm');
   const status = document.getElementById('formStatus');
   if (!form) return;
-  form.addEventListener('submit', async function (e) {
+  form.addEventListener('submit', function (e) {
     e.preventDefault();
     const fd = new FormData(form);
-    const payload = {
-      student_name: fd.get('Student Name'),
-      father_name: fd.get('Father Name'),
-      age: Number(fd.get('Age')) || null,
-      phone: fd.get('Phone Number'),
-      email: fd.get('Email') || null,
-      course: fd.get('Course'),
-      message: fd.get('Message') || null,
-      status: 'new'
-    };
-    status.textContent = 'Submitting...';
-    const { error } = await client.from('admissions').insert(payload);
-    if (error) {
-      status.textContent = 'Submission failed. Please try again or contact us on WhatsApp.';
-      console.error(error);
-      return;
-    }
-    status.textContent = 'Your admission request has been received. We will contact you soon.';
+    const fields = [
+      ['Student Name', fd.get('Student Name')], ['Father Name', fd.get('Father Name')],
+      ['Age', fd.get('Age')], ['WhatsApp Number', fd.get('Phone Number')],
+      ['Email', fd.get('Email')], ['Course', fd.get('Course')], ['Message', fd.get('Message')]
+    ];
+    const message = [
+      'Assalamu Alaikum! I want to enquire about admission at Haroon Ibn Rasheed Online Quran Academy.',
+      '',
+      ...fields.filter(function (item) { return item[1] !== null && String(item[1]).trim() !== ''; })
+        .map(function (item) { return item[0] + ': ' + String(item[1]).trim(); })
+    ].join('\n');
+    const whatsappUrl = 'https://wa.me/923189842581?text=' + encodeURIComponent(message);
+    if (status) status.textContent = 'Opening WhatsApp with your completed admission details...';
+    window.admissionWhatsAppSent = true;
+    window.clearTimeout(window.admissionPopupTimer);
+    const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) window.location.href = whatsappUrl;
+    if (status) status.textContent = 'WhatsApp opened. Please press Send to deliver your admission form.';
     form.reset();
+    if (typeof closeAdmissionForm === 'function') window.setTimeout(closeAdmissionForm, 1200);
   });
 })();
