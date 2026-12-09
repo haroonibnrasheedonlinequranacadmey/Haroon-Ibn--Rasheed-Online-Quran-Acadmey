@@ -23,37 +23,102 @@ function closeAdmissionForm(){
     if(!box || box.dataset.popupReady==="1") return;
     box.dataset.popupReady="1";
     var form=box.querySelector("#admissionForm");
-    if(form && !form.querySelector('[name="Preferred Tutor"]')){
-      var status=form.querySelector("#formStatus");
-      function addSelect(name,label,options){
-        var field=document.createElement("select");
-        field.name=name; field.setAttribute("aria-label",label); field.required=true;
-        options.forEach(function(value,index){
-          var option=document.createElement("option");
-          option.value=value; option.textContent=index===0?label+": "+value:value;
-          if(index===0) option.disabled=true;
-          option.selected=index===0;
-          field.appendChild(option);
-        });
-        form.insertBefore(field,status||null);
-      }
-      addSelect("Preferred Tutor","Preferred Teacher",["No preference","Male Teacher","Female Teacher"]);
-      addSelect("Preferred Days","Preferred Class Days",["Flexible / Any day","Monday to Friday","Saturday and Sunday","Monday, Wednesday and Friday","Tuesday, Thursday and Saturday"]);
-      var time=document.createElement("input");
-      time.type="text"; time.name="Preferred Time"; time.placeholder="Preferred Class Time (include your country/time zone)";
-      time.setAttribute("aria-label","Preferred class time and time zone");
-      form.insertBefore(time,status||null);
-    }
+    if(!form) return;
     var card=box.querySelector(".form-card");
     if(card){
-      card.style.position="relative"; card.style.width="min(100%,520px)";
-      card.style.maxHeight="calc(100vh - 36px)"; card.style.overflowY="auto"; card.style.margin="auto";
-      var close=document.createElement("button");
-      close.type="button"; close.className="admission-popup-close";
-      close.setAttribute("aria-label","Close admission form"); close.textContent="×";
-      close.style.cssText="position:sticky;top:0;float:right;z-index:2;border:0;border-radius:50%;width:38px;height:38px;font-size:28px;line-height:1;background:#102c49;color:#fff;cursor:pointer";
-      close.addEventListener("click",closeAdmissionForm); card.insertBefore(close,card.firstChild);
+      card.style.cssText="position:relative;width:min(100%,650px);max-height:calc(100vh - 28px);overflow-y:auto;margin:auto;background:#fff;border-radius:24px;padding:28px 26px 24px;box-shadow:0 24px 80px rgba(0,0,0,.28);box-sizing:border-box";
+      card.innerHTML='<button type="button" class="admission-popup-close" aria-label="Close admission form">×</button>'+
+        '<div class="admission-brand"><div class="admission-mark">☪</div><div><strong>Haroon Ibn Rasheed</strong><span>ONLINE QURAN ACADEMY</span></div></div>'+
+        '<div class="admission-intro"><span class="admission-kicker">START YOUR QURAN JOURNEY</span><h2>Free Trial & Admission</h2><p>Share a few details and our team will contact you on WhatsApp.</p></div>'+
+        '<div class="admission-progress"><div class="admission-progress-track"><span id="admissionProgressFill"></span></div><div class="admission-progress-meta"><span id="admissionStepLabel">Step 1 of 4</span><span id="admissionStepName">Student details</span></div></div>'+
+        '<form id="admissionForm" novalidate>'+
+          '<section class="admission-step active" data-step="0"><h3>Student information</h3><p class="admission-help">Tell us who will be learning Quran.</p>'+
+            '<div class="admission-grid"><label>Student full name<input name="Student Name" placeholder="Enter full name" autocomplete="name" required></label>'+
+            '<label>Father / Guardian name<input name="Father Name" placeholder="Parent or guardian name" required></label>'+
+            '<label>Age<input name="Age" type="number" min="3" max="99" placeholder="Age" required></label>'+
+            '<label>Gender<select name="Gender" required><option value="">Select gender</option><option>Male</option><option>Female</option></select></label>'+
+            '<label>Country<input name="Country" placeholder="Country" autocomplete="country-name" required></label>'+
+            '<label>City<input name="City" placeholder="City" autocomplete="address-level2"></label></div></section>'+
+          '<section class="admission-step" data-step="1"><h3>Contact information</h3><p class="admission-help">Use a WhatsApp number where we can reach you.</p>'+
+            '<div class="admission-grid"><label class="admission-wide">WhatsApp number (with country code)<input name="Phone Number" type="tel" placeholder="+44 7xxx xxxxxx" autocomplete="tel" required></label>'+
+            '<label class="admission-wide">Email address <span class="admission-optional">Optional</span><input name="Email" type="email" placeholder="you@example.com" autocomplete="email"></label></div></section>'+
+          '<section class="admission-step" data-step="2"><h3>Choose your Quran course</h3><p class="admission-help">We will recommend a suitable learning plan.</p>'+
+            '<div class="admission-grid"><label class="admission-wide">Course<select name="Course" required><option value="">Choose a course</option><option>Basic Qaida for Kids</option><option>Quran Nazra</option><option>Quran with Tajweed</option><option>Hifz Quran</option><option>Qirat Course</option><option>Quran Translation</option><option>Tafseer</option><option>Islamic Studies</option><option>40 Hadith</option></select></label>'+
+            '<label>Current Quran level<select name="Quran Level"><option>Beginner</option><option>Can read a little</option><option>Can read Quran</option><option>Want to improve Tajweed</option><option>Not sure</option></select></label>'+
+            '<label>Preferred teacher<select name="Preferred Tutor"><option>No preference</option><option>Male Teacher</option><option>Female Teacher</option></select></label>'+
+            '<label class="admission-wide">Preferred teaching language<input name="Teaching Language" placeholder="e.g. English, Urdu, Arabic"></label></div></section>'+
+          '<section class="admission-step" data-step="3"><h3>Class schedule</h3><p class="admission-help">Tell us what timing works best in your country.</p>'+
+            '<div class="admission-grid"><label>Preferred days<select name="Preferred Days"><option>Flexible / Any day</option><option>Monday to Friday</option><option>Saturday and Sunday</option><option>Monday, Wednesday and Friday</option><option>Tuesday, Thursday and Saturday</option></select></label>'+
+            '<label>Classes per week<select name="Classes Per Week"><option>2 classes</option><option>3 classes</option><option>4 classes</option><option>5 classes</option><option>6 classes</option><option>Daily</option></select></label>'+
+            '<label class="admission-wide">Preferred class time & time zone<input name="Preferred Time" placeholder="e.g. 6:00 PM UK time / GMT" required></label>'+
+            '<label class="admission-wide">Anything else we should know? <span class="admission-optional">Optional</span><textarea name="Message" rows="3" placeholder="Learning goals, special requirements, or questions"></textarea></label></div>'+
+            '<label class="admission-consent"><input type="checkbox" name="Consent" required><span>I agree that the academy may contact me about this admission enquiry.</span></label>'+
+            '<div class="admission-review" id="admissionReview"><strong>Review your details</strong><p>Your information will be prepared in a WhatsApp message. You will need to press Send in WhatsApp to submit it.</p></div></section>'+
+          '<div id="formStatus" class="admission-status" aria-live="polite"></div>'+
+          '<div class="admission-actions"><button type="button" id="admissionBack" class="admission-back" hidden>Back</button><span class="admission-spacer"></span><button type="button" id="admissionNext" class="admission-next">Continue <span>→</span></button><button type="submit" id="admissionSubmit" class="admission-submit" hidden>Continue to WhatsApp <span>↗</span></button></div>'+
+        '</form>'+
+        '<div class="admission-secure-note">Your details are used only to respond to your academy enquiry.</div>';
     }
+    var style=document.createElement("style");
+    style.id="admissionWizardStyles";
+    style.textContent=`
+      #admissionBox{background:rgba(7,27,48,.78)!important;backdrop-filter:blur(7px)}
+      #admissionBox .admission-popup-close{position:absolute;right:16px;top:14px;border:0;background:#edf4fb;color:#173653;border-radius:50%;width:38px;height:38px;font-size:27px;line-height:1;cursor:pointer}
+      #admissionBox .admission-brand{display:flex;align-items:center;gap:11px;color:#123451;margin:0 48px 22px 0}
+      #admissionBox .admission-mark{width:42px;height:42px;border-radius:13px;background:#e4f3ff;color:#1687c9;display:grid;place-items:center;font-size:25px}
+      #admissionBox .admission-brand strong{display:block;font-size:15px}#admissionBox .admission-brand span{display:block;font-size:9px;letter-spacing:2px;color:#3987b8;margin-top:3px}
+      #admissionBox .admission-intro h2{font-size:27px;line-height:1.2;color:#102f4d;margin:7px 0}#admissionBox .admission-intro p,#admissionBox .admission-help{color:#64788c;font-size:13px;margin:0 0 18px}
+      #admissionBox .admission-kicker{font-size:10px;letter-spacing:1.8px;color:#1687c9;font-weight:800}
+      #admissionBox .admission-progress{margin:20px 0 25px}#admissionBox .admission-progress-track{height:6px;background:#e9f0f6;border-radius:9px;overflow:hidden}#admissionBox .admission-progress-track span{display:block;width:25%;height:100%;background:linear-gradient(90deg,#168bd0,#55b8e9);border-radius:9px;transition:width .2s}
+      #admissionBox .admission-progress-meta{display:flex;justify-content:space-between;color:#61788e;font-size:11px;margin-top:8px}
+      #admissionBox .admission-step{display:none}#admissionBox .admission-step.active{display:block}#admissionBox .admission-step h3{color:#173b5b;font-size:18px;margin:0 0 5px}
+      #admissionBox .admission-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+      #admissionBox .admission-grid label{display:block;color:#29445d;font-size:12px;font-weight:700}
+      #admissionBox .admission-grid input,#admissionBox .admission-grid select,#admissionBox .admission-grid textarea{display:block;width:100%;box-sizing:border-box;margin-top:6px;min-height:45px;padding:11px 12px;border:1px solid #d8e3ed;border-radius:10px;background:#fbfdff;color:#18334d;font:inherit;font-size:14px;outline:none}
+      #admissionBox .admission-grid input:focus,#admissionBox .admission-grid select:focus,#admissionBox .admission-grid textarea:focus{border-color:#259bd8;box-shadow:0 0 0 3px #dff2ff}
+      #admissionBox .admission-wide{grid-column:1/-1}#admissionBox .admission-optional{font-weight:400;color:#8a9aaa}
+      #admissionBox .admission-consent{display:flex;gap:9px;align-items:flex-start;color:#536a80;font-size:12px;margin:17px 0}
+      #admissionBox .admission-consent input{margin-top:2px;accent-color:#168bd0}
+      #admissionBox .admission-review{padding:13px;background:#f0f8fe;border:1px solid #d9edfb;border-radius:12px;color:#35536e;font-size:12px}
+      #admissionBox .admission-review p{margin:5px 0 0;line-height:1.5}
+      #admissionBox .admission-actions{display:flex;align-items:center;gap:10px;margin-top:20px}
+      #admissionBox .admission-spacer{flex:1}#admissionBox .admission-actions button{border:0;border-radius:10px;padding:12px 18px;font-weight:700;font-size:13px;cursor:pointer}
+      #admissionBox .admission-back{background:#edf3f8;color:#24435e}#admissionBox .admission-next,#admissionBox .admission-submit{background:#137fbd;color:white}
+      #admissionBox .admission-status{font-size:12px;color:#b23c3c;margin-top:10px;min-height:16px}
+      #admissionBox .admission-secure-note{text-align:center;color:#91a0ad;font-size:10px;margin-top:18px}
+      @media(max-width:560px){#admissionBox .form-card{padding:24px 17px 20px!important;border-radius:18px!important}#admissionBox .admission-grid{grid-template-columns:1fr}#admissionBox .admission-intro h2{font-size:23px}}
+    `;
+    if(!document.getElementById("admissionWizardStyles")) document.head.appendChild(style);
+    var current=0, steps=Array.from(form.querySelectorAll(".admission-step"));
+    var labels=["Student details","Contact details","Course selection","Schedule & review"];
+    function showStep(n){
+      current=Math.max(0,Math.min(3,n));
+      steps.forEach(function(s,i){s.classList.toggle("active",i===current);});
+      form.querySelector("#admissionBack").hidden=current===0;
+      form.querySelector("#admissionNext").hidden=current===3;
+      form.querySelector("#admissionSubmit").hidden=current!==3;
+      form.querySelector("#admissionStepLabel").textContent="Step "+(current+1)+" of 4";
+      form.querySelector("#admissionStepName").textContent=labels[current];
+      form.querySelector("#admissionProgressFill").style.width=((current+1)*25)+"%";
+      if(current===3) updateReview();
+      card.scrollTop=0;
+    }
+    function updateReview(){
+      var fd=new FormData(form);
+      var names=["Student Name","Country","Phone Number","Course","Preferred Tutor","Preferred Days","Preferred Time"];
+      var html=names.map(function(k){var v=fd.get(k);return v?("<div><b>"+k+":</b> "+String(v).replace(/[&<>"]/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch];})+"</div>"):"";}).join("");
+      form.querySelector("#admissionReview").innerHTML="<strong>Review your details</strong><div style='display:grid;gap:5px;margin-top:8px'>"+html+"</div><p>Your information will be prepared in a WhatsApp message. Press Send in WhatsApp to submit it.</p>";
+    }
+    function validStep(){
+      var section=steps[current], fields=Array.from(section.querySelectorAll("input,select,textarea"));
+      for(var i=0;i<fields.length;i++){if(!fields[i].checkValidity()){fields[i].reportValidity();return false;}}
+      return true;
+    }
+    form.querySelector("#admissionNext").addEventListener("click",function(){if(validStep())showStep(current+1);});
+    form.querySelector("#admissionBack").addEventListener("click",function(){showStep(current-1);});
+    form.addEventListener("input",function(){if(current===3)updateReview();});
+    card.querySelector(".admission-popup-close").addEventListener("click",closeAdmissionForm);
+    showStep(0);
     window.admissionPopupTimer=window.setTimeout(openForm,15000);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setupAdmissionPopup);
