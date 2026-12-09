@@ -89,6 +89,7 @@ function closeAdmissionForm(){
       @media(max-width:560px){#admissionBox .form-card{padding:24px 17px 20px!important;border-radius:18px!important}#admissionBox .admission-grid{grid-template-columns:1fr}#admissionBox .admission-intro h2{font-size:23px}}
     `;
     if(!document.getElementById("admissionWizardStyles")) document.head.appendChild(style);
+    form=card.querySelector("#admissionForm");
     var current=0, steps=Array.from(form.querySelectorAll(".admission-step"));
     var labels=["Student details","Contact details","Course selection","Schedule & review"];
     function showStep(n){
