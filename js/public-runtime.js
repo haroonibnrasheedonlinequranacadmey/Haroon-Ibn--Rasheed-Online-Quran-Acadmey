@@ -1,8 +1,42 @@
 
 
 function openForm(){
-document.getElementById("admissionBox").style.display="block"; window.scrollTo(0,document.body.scrollHeight);
+  var box=document.getElementById("admissionBox");
+  if(!box) return;
+  box.style.display="flex"; box.style.position="fixed"; box.style.inset="0";
+  box.style.zIndex="99999"; box.style.alignItems="center"; box.style.justifyContent="center";
+  box.style.overflowY="auto"; box.style.padding="18px"; box.style.boxSizing="border-box";
+  box.style.background="rgba(4,20,38,.78)"; document.body.style.overflow="hidden";
 }
+function closeAdmissionForm(){
+  var box=document.getElementById("admissionBox");
+  if(box) box.style.display="none";
+  document.body.style.overflow="";
+  if(!window.admissionWhatsAppSent){
+    window.clearTimeout(window.admissionPopupTimer);
+    window.admissionPopupTimer=window.setTimeout(openForm,15000);
+  }
+}
+(function(){
+  function setupAdmissionPopup(){
+    var box=document.getElementById("admissionBox");
+    if(!box || box.dataset.popupReady==="1") return;
+    box.dataset.popupReady="1";
+    var card=box.querySelector(".form-card");
+    if(card){
+      card.style.position="relative"; card.style.width="min(100%,520px)";
+      card.style.maxHeight="calc(100vh - 36px)"; card.style.overflowY="auto"; card.style.margin="auto";
+      var close=document.createElement("button");
+      close.type="button"; close.className="admission-popup-close";
+      close.setAttribute("aria-label","Close admission form"); close.textContent="×";
+      close.style.cssText="position:sticky;top:0;float:right;z-index:2;border:0;border-radius:50%;width:38px;height:38px;font-size:28px;line-height:1;background:#102c49;color:#fff;cursor:pointer";
+      close.addEventListener("click",closeAdmissionForm); card.insertBefore(close,card.firstChild);
+    }
+    window.admissionPopupTimer=window.setTimeout(openForm,15000);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",setupAdmissionPopup);
+  else setupAdmissionPopup();
+})();
 
 
 function filterCourses(){const q=(document.getElementById("courseSearch")?.value||"").toLowerCase();document.querySelectorAll("#courseGrid .course-card").forEach(c=>{c.style.display=c.innerText.toLowerCase().includes(q)?"":"none"})}
