@@ -1,0 +1,61 @@
+name: Mishkat Al-Bayan Audit
+
+on:
+  push:
+    paths:
+      - 'little-muslim-learners/**'
+      - '.github/workflows/mishkat-audit.yml'
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check every JavaScript file
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+          done < <(find little-muslim-learners -type f -name '*.js' -print0)
+      - name: Validate app manifest
+        run: python3 -m json.tool little-muslim-learners/manifest.webmanifest >/dev/null
+      - name: Check local HTML assets
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          root = Path("little-muslim-learners")
+          html = root / "index.html"
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  for key in ("src", "href"):
+                      value = a.get(key, "")
+                      if value and not value.startswith(("#", "data:", "javascript:")):
+                          self.refs.append(value)
+          parser = Assets()
+          parser.feed(html.read_text(encoding="utf-8"))
+          missing = []
+          for ref in parser.refs:
+              u = urlsplit(ref)
+              if u.scheme or u.netloc:
+                  continue
+              target = (root / u.path).resolve()
+              if u.path and not target.is_file():
+                  missing.append(ref)
+          if missing:
+              raise SystemExit("Missing local assets referenced by index.html: " + ", ".join(missing))
+          print(f"Checked {len(parser.refs)} local/external HTML references; no missing local assets.")
+          PY
