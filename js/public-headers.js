@@ -330,7 +330,7 @@
     ensureAboutNav();
     const file=(location.pathname.split('/').pop()||'index.html').toLowerCase().replace('.html','');
     const page=file==='index'?'home':(file==='faq'?'faq':file);
-    /* Hero image slideshows are managed centrally by public-runtime.js to avoid two scripts removing each other's slides. */
+    makePageHero(page); // Start the four-photo slideshow on this public page.
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
