@@ -5,12 +5,14 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     const fd = new FormData(form);
+    if (!fd.get('Consent')) { if (status) status.textContent = 'Please confirm the contact consent before continuing.'; return; }
     const fields = [
-      ['Student Name', fd.get('Student Name')], ['Father Name', fd.get('Father Name')],
-      ['Age', fd.get('Age')], ['WhatsApp Number', fd.get('Phone Number')],
-      ['Email', fd.get('Email')], ['Course', fd.get('Course')],
-      ['Preferred Teacher', fd.get('Preferred Tutor')], ['Preferred Class Days', fd.get('Preferred Days')],
-      ['Preferred Class Time / Time Zone', fd.get('Preferred Time')], ['Message', fd.get('Message')]
+      ['Student Name', fd.get('Student Name')], ['Father / Guardian', fd.get('Father Name')],
+      ['Age', fd.get('Age')], ['Gender', fd.get('Gender')], ['Country', fd.get('Country')], ['City', fd.get('City')],
+      ['WhatsApp Number', fd.get('Phone Number')], ['Email', fd.get('Email')], ['Course', fd.get('Course')],
+      ['Current Quran Level', fd.get('Quran Level')], ['Preferred Teacher', fd.get('Preferred Tutor')],
+      ['Teaching Language', fd.get('Teaching Language')], ['Preferred Class Days', fd.get('Preferred Days')],
+      ['Classes Per Week', fd.get('Classes Per Week')], ['Preferred Class Time / Time Zone', fd.get('Preferred Time')], ['Message', fd.get('Message')]
     ];
     const message = [
       'Assalamu Alaikum! I want to enquire about admission at Haroon Ibn Rasheed Online Quran Academy.',
