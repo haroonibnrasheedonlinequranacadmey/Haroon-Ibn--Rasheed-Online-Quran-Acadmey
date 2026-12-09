@@ -8,7 +8,9 @@
     const fields = [
       ['Student Name', fd.get('Student Name')], ['Father Name', fd.get('Father Name')],
       ['Age', fd.get('Age')], ['WhatsApp Number', fd.get('Phone Number')],
-      ['Email', fd.get('Email')], ['Course', fd.get('Course')], ['Message', fd.get('Message')]
+      ['Email', fd.get('Email')], ['Course', fd.get('Course')],
+      ['Preferred Teacher', fd.get('Preferred Tutor')], ['Preferred Class Days', fd.get('Preferred Days')],
+      ['Preferred Class Time / Time Zone', fd.get('Preferred Time')], ['Message', fd.get('Message')]
     ];
     const message = [
       'Assalamu Alaikum! I want to enquire about admission at Haroon Ibn Rasheed Online Quran Academy.',
