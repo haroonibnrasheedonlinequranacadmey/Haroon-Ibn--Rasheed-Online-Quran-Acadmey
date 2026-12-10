@@ -693,3 +693,29 @@ html[data-quran-theme="dark"] .ayah-card.playing .translation{color:#fff1d2!impo
  .page-settings-dialog .settings-head h3{font-size:20px!important;line-height:1.25!important}
  .page-settings-dialog #closePagePrefs{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;font-size:25px!important}
 }
+
+/* Hajj & Umrah learning hub */
+.pilgrimage-section{max-width:1120px;margin:0 auto;padding:12px 0 34px;color:var(--ab-ink)}
+.pilgrimage-hero{position:relative;overflow:hidden;text-align:center;padding:clamp(24px,5vw,48px) 20px;border-radius:24px;background:linear-gradient(135deg,#102b46,#155568);border:1px solid #c5a15a;color:#fff;box-shadow:0 14px 32px #102b4618}
+.pilgrimage-kicker{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#ead39e}
+.pilgrimage-emblem{display:grid;place-items:center;width:76px;height:76px;margin:15px auto 8px;border-radius:24px;background:#ffffff16;border:1px solid #e8d39c66;font-size:40px}
+.pilgrimage-hero h2{font-size:clamp(30px,5vw,46px);margin:8px 0;color:#fff}
+.pilgrimage-urdu{font-size:24px;color:#f1dca8;margin:0 0 10px}
+.pilgrimage-hero>p:last-child{max-width:690px;margin:0 auto;color:#e5edf1;line-height:1.8}
+.pilgrimage-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}
+.pilgrimage-card{padding:clamp(18px,3vw,26px);border:1px solid var(--ab-line);border-radius:20px;background:var(--ab-paper);box-shadow:0 7px 22px #102b4609}
+.pilgrimage-card-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#f1ead9;font-size:28px}
+.pilgrimage-label{display:block;margin-top:17px;color:var(--ab-teal);font-size:10px;letter-spacing:1.3px;font-weight:900}
+.pilgrimage-card h3{font-size:25px;color:var(--ab-navy);margin:6px 0}
+.pilgrimage-card p,.pilgrimage-card li,.pilgrimage-note p,.pilgrimage-next p{color:var(--ab-muted);line-height:1.75}
+.pilgrimage-card h4{margin:17px 0 6px;color:var(--ab-navy)}
+.pilgrimage-card ul{padding-left:20px;margin:8px 0 18px}
+.pilgrimage-status{display:inline-block;padding:8px 12px;border-radius:999px;background:#f4f0e5;color:#795c22;font-size:12px;font-weight:850}
+.pilgrimage-note{padding:18px 20px;border:1px solid #e5dfd0;border-radius:16px;background:#fbfaf6}
+.pilgrimage-note>b{color:var(--ab-navy)}
+.pilgrimage-note p{margin:6px 0 0}
+.pilgrimage-next{display:flex;align-items:flex-start;gap:14px;margin-top:14px;padding:18px 20px;border:1px solid #d8e8e3;border-radius:16px;background:#f1f7f4}
+.pilgrimage-next>span{font-size:28px}
+.pilgrimage-next b{color:var(--ab-navy)}
+.pilgrimage-next p{margin:4px 0 0}
+@media(max-width:680px){.pilgrimage-cards{grid-template-columns:1fr}.pilgrimage-hero{border-radius:18px}.pilgrimage-card{padding:18px}}
