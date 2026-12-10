@@ -4,15 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b46"><meta name="description" content="A dedicated worldwide Ramadan companion with local prayer times, Suhoor, Iftar, worship plans and reminders.">
 <title>Mishkat Al-Bayan – Ramadan</title>
-<link rel="icon" href="./ramadan-icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="./ramadan-icon.svg">
 <link rel="stylesheet" href="./ramadan-world.css"><link rel="stylesheet" href="./app.css"><link rel="stylesheet" href="./redesign.css"><link rel="stylesheet" href="./year-round.css">
 <style>#raUpdateNotice{display:none;max-width:1100px;margin:10px auto;padding:12px 16px;border:1px solid #e5c56a;border-radius:12px;background:#fff8df;color:#49380c;align-items:center;justify-content:space-between;gap:12px;font:600 14px system-ui}#raUpdateNotice button{border:0;border-radius:8px;background:#102b46;color:white;padding:9px 14px;font-weight:700;white-space:nowrap}@media(max-width:520px){#raUpdateNotice{margin:8px 10px;align-items:flex-start;flex-direction:column}}</style></head><body>
-<header class="ra-header"><a href="../little-muslim-learners/index.html" class="ra-brand">🌙 <span>Mishkat Al-Bayan · Ramadan<small>Ramadan Companion · Worldwide Ramadan</small></span></a></header>
+<header class="ra-header"><a href="../index.html" class="ra-brand">🌙 <span>Mishkat Al-Bayan · Ramadan<small>Ramadan Companion · Worldwide Ramadan</small></span></a></header>
 <main id="ramadanRoot"><div class="ra-loading">Loading Ramadan Companion…</div></main>
 <footer class="ra-footer">Ramadan Companion · Prayer times should be confirmed with your local mosque.</footer>
 <script>window.RAMADAN_STORAGE_PREFIX="ramadan-companion:";</script>
-<script src="./supabase-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./ramadan-world.js"></script><script src="./ramadan-world-plus.js"></script><script src="./reminders.js"></script><script src="./quran-tools.js"></script><script src="./account.js"></script><script src="./redesign.js"></script><script src="./year-round.js"></script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{}));}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",async()=>{try{const regs=await navigator.serviceWorker.getRegistrations();const scope=new URL("./",location.href).href;for(const reg of regs){if(reg.scope===scope)await reg.unregister();}}catch(e){console.warn("Could not unregister old Ramadan app worker",e);}});}</script>
 </body></html>
