@@ -109,7 +109,7 @@
 
     form = card.querySelector("#admissionForm");
     steps = Array.prototype.slice.call(form.querySelectorAll(".admission-step"));
-    form.querySelector("#admissionClose").addEventListener("click", hide);
+    card.querySelector("#admissionClose").addEventListener("click", hide);
     box.addEventListener("click", function (event) { if (event.target === box) hide(); });
     form.querySelector("#admissionNext").addEventListener("click", function () { if (validateStep()) renderStep(step + 1); });
     form.querySelector("#admissionBack").addEventListener("click", function () { renderStep(step - 1); });
