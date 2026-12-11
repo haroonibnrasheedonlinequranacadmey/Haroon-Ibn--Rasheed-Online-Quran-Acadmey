@@ -158,3 +158,10 @@
 .pil-module-trilingual article p{margin:6px 0 0;line-height:1.7}
 .pil-plus-import{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#18334b;font-weight:700;cursor:pointer}
 .pil-plus-import input{max-width:170px;font-size:12px}
+
+.pil-fiqh-table-wrap{max-width:100%;overflow-x:auto;margin:12px 0 18px;border:1px solid #dce4ec;border-radius:12px;background:#fff}
+.pil-fiqh-table{width:100%;min-width:520px;border-collapse:collapse;font-size:.92rem;line-height:1.6}
+.pil-fiqh-table th,.pil-fiqh-table td{padding:11px 12px;border-bottom:1px solid #e6ebf0;text-align:start;vertical-align:top}
+.pil-fiqh-table thead th{background:#f1f5f9;color:#18334b}
+.pil-fiqh-table tbody th{width:105px;color:#8b672d;background:#fbfcfd}
+.pil-fiqh-table tr:last-child th,.pil-fiqh-table tr:last-child td{border-bottom:0}
