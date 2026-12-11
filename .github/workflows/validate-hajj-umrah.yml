@@ -42,7 +42,7 @@ jobs:
           if (!content.includes('lessonCount:21')) throw new Error('Expected 21 trilingual lesson summaries');
           if (!content.includes('const expanded=')) throw new Error('Expanded trilingual lesson content is missing');
           const expanded = content.slice(content.indexOf('const expanded='), content.indexOf('const esc='));
-          const expandedCount = (expanded.match(/\\{ar:/g) || []).length;
+          const expandedCount = (expanded.match(/[{]ar:/g) || []).length;
           if (expandedCount !== 21) throw new Error('Expected 21 expanded trilingual lessons; got ' + expandedCount);
           if (!plus.includes('Qur’anic Duas for the Pilgrim') || !plus.includes('Qur’an 2:128')) throw new Error('Sourced Qur’anic dua library is missing');
           if (!content.includes('pil-expanded-lesson')) throw new Error('Expanded lesson renderer is missing');
