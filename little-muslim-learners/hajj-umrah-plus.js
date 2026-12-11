@@ -21,6 +21,15 @@ const modules=[
 const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(KEY+':'+k)||'null')??f}catch{return f}};
 const write=(k,v)=>{try{localStorage.setItem(KEY+':'+k,JSON.stringify(v));return true}catch{return false}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function decorateLessons(){
+ const root=document.querySelector('#view .pilgrimage-section');if(!root)return;
+ root.querySelectorAll('.pilgrimage-step').forEach(step=>{
+  const body=step.querySelector('.pilgrimage-step-content'),title=step.querySelector('summary')?.textContent?.trim();if(!body||!title||body.querySelector('.pil-plus-lesson-actions'))return;
+  const key=(document.querySelector('[data-pilgrimage-course].active')?.dataset.pilgrimageCourse||'course')+':'+title;
+  const done=read('lessonDone',[]).includes(key),saved=read('lessonBookmarks',[]).includes(key);
+  const actions=document.createElement('div');actions.className='pil-plus-lesson-actions';actions.innerHTML='<button type="button" data-pil-lesson-done="'+esc(key)+'">'+(done?'✓ Completed':'Mark lesson complete')+'</button><button type="button" data-pil-lesson-book="'+esc(key)+'">'+(saved?'★ Bookmarked':'☆ Bookmark lesson')+'</button>';body.appendChild(actions);
+ });
+}
 function mount(){
  const root=document.querySelector('#view .pilgrimage-section');
  if(!root||root.dataset.plusReady)return;
@@ -35,7 +44,7 @@ function mount(){
  const open=(id)=>{
   nav.querySelectorAll('[data-pil-module]').forEach(b=>{if(b.dataset.pilModule===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   const mod=modules.find(m=>m[0]===id)||modules[0];
-  const done=read('done',[]),book=read('bookmarks',[]);
+  const done=read('done',[]),book=read('bookmarks',[]),lessonDone=read('lessonDone',[]),lessonBooks=read('lessonBookmarks',[]);
   const checklist=read('checklist',[]);
   if(id==='dashboard'||id==='overview'){
    panel.innerHTML='<h3>Welcome to Hajj & Umrah learning</h3><p>Start with the Hajj or Umrah course. Your completed checklist items and bookmarks are saved locally in this browser.</p><div class="pil-plus-stats"><article><b>'+done.length+'</b><small>Completed learning areas</small></article><article><b>'+book.length+'</b><small>Bookmarks</small></article><article><b>'+checklist.filter(Boolean).length+'/8</b><small>Preparation tasks</small></article></div><div class="pil-plus-actions"><button data-pil-go="hajj">Continue Hajj course</button><button data-pil-go="umrah">Start Umrah course</button><button data-pil-go="prepare">Open checklist</button></div><p class="pil-plus-note">Educational guidance only. For personal rulings, ask a qualified scholar and follow your authorised Hajj operator.</p>';
@@ -47,7 +56,7 @@ function mount(){
    const items=['Passport, visa, tickets and official travel documents','Hotel, transport and group contact details','Ihram clothing and modest clothing','Comfortable footwear and small personal bag','Prescribed medicines and health essentials','Phone, charger, power bank and local connectivity','Emergency contact details and meeting point','Follow current official health and travel requirements'];
    panel.innerHTML='<h3>Travel preparation checklist</h3><p>Tick items as you prepare. Saved only on this device.</p><div class="pil-plus-checks">'+items.map((x,i)=>'<label><input type="checkbox" data-pil-check="'+i+'" '+(checklist[i]?'checked':'')+'><span>'+x+'</span></label>').join('')+'</div><p id="pilPlusCheckStatus">'+checklist.filter(Boolean).length+' of 8 completed</p>';
   }else if(id==='progress'){
-   panel.innerHTML='<h3>Bookmarks & progress</h3><p>These records are stored in this browser only.</p><h4>Bookmarks</h4>'+(book.length?book.map(x=>'<p>☆ '+esc(x)+'</p>').join(''):'<p>No bookmarks saved yet.</p>')+'<h4>Completed learning areas</h4>'+(done.length?done.map(x=>'<p>✓ '+esc(x)+'</p>').join(''):'<p>No areas marked complete yet.</p>')+'<button data-pil-reset>Reset this section’s progress</button>';
+   panel.innerHTML='<h3>Bookmarks & progress</h3><p>These records are stored in this browser only.</p><h4>Bookmarks</h4>'+(book.length?book.map(x=>'<p>☆ '+esc(x)+'</p>').join(''):'<p>No bookmarks saved yet.</p>')+'<h4>Completed learning areas</h4>'+(done.length?done.map(x=>'<p>✓ '+esc(x)+'</p>').join(''):'<p>No areas marked complete yet.</p>')+'<h4>Completed lessons</h4>'+(lessonDone.length?lessonDone.map(x=>'<p>✓ '+esc(x)+'</p>').join(''):'<p>No lessons marked complete yet.</p>')+'<h4>Bookmarked lessons</h4>'+(lessonBooks.length?lessonBooks.map(x=>'<p>☆ '+esc(x)+'</p>').join(''):'<p>No lessons bookmarked yet.</p>')+'<button data-pil-reset>Reset this section’s progress</button>';
   }else if(id==='quiz'){
    const qs=[['What is the central pillar of Hajj?',['Standing at Arafat','Shopping in Makkah','Visiting Madinah'],0,'Wuquf at Arafat is a pillar of Hajj.'],['How many circuits are in Tawaf?',['Five','Seven','Nine'],1,'Tawaf consists of seven circuits.'],['Where does Sa‘i begin?',['Marwah','Mina','Safa'],2,'Sa‘i begins at Safa and ends at Marwah after seven lengths.']];
    panel.innerHTML='<h3>Quick knowledge check</h3><form id="pilPlusQuiz">'+qs.map((q,i)=>'<fieldset><legend>'+(i+1)+'. '+q[0]+'</legend>'+q[1].map((a,j)=>'<label><input type="radio" name="pq'+i+'" value="'+j+'" required>'+a+'</label>').join('')+'</fieldset>').join('')+'<button>Check answers</button></form><p id="pilPlusQuizResult" role="status"></p><small>This short quiz is not proof of religious competence.</small>';
@@ -58,6 +67,12 @@ function mount(){
    panel.innerHTML='<h3>Holy places guide</h3><p>The existing visual guide provides an educational schematic, not live navigation or verified travel directions. Select a place below for its explanation.</p><div class="pil-plus-actions">'+[['haram','Masjid al-Haram'],['mina','Mina'],['arafat','Arafat'],['muzdalifah','Muzdalifah'],['jamarat','Jamarat']].map(x=>'<button data-pil-place="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><button data-pil-scroll="pilgrimageVisualGuide">Open visual guide</button>';
   }else if(id==='media'){
    panel.innerHTML='<h3>Audio & video</h3><p>Audio narration uses your device browser’s speech engine; pronunciation and available voices vary by device. The existing guide links to an official Hajj video. No streaming media is promised offline.</p><button data-pil-scroll="pilgrimageVisualGuide">Open media and visual resources</button>';
+  }else if(id==='women'){
+   panel.innerHTML='<h3>Women’s Hajj & Umrah guide · خواتین کی رہنمائی</h3><div class="pil-plus-note">یہ عمومی تعلیمی معلومات ہیں، ذاتی فتویٰ نہیں۔ Personal circumstances and school-specific rulings should be discussed with a qualified scholar.</div><h4>Ihram and clothing · احرام اور لباس</h4><p>Women do not have a special two-piece Ihram uniform. They wear ordinary modest clothing. Rules concerning face covering and gloves during Ihram have school-specific detail; confirm the practical ruling with your scholar.</p><h4>Menstruation and postnatal bleeding · حیض و نفاس</h4><p>A woman in menstruation may enter Ihram, make Talbiyah and perform Hajj rites other than Tawaf until she is ritually pure. Aishah’s report in Sahih al-Bukhari, Kitab al-Hajj, explains this guidance. If departure or Tawaf timing is affected, contact the group scholar immediately.</p><h4>Tawaf, Sa‘i and hair</h4><p>Ritual purity for Tawaf has recognised juristic discussion. Sa‘i is treated differently in many legal discussions. At the end of Umrah, women trim a small amount from the ends of their hair; they do not shave their heads. Ask a scholar about specific school rulings.</p><h4>Travel, health and safety</h4><p>Mahram and travel rulings differ among scholars and schools; Saudi entry and permit rules are separate, time-sensitive legal matters. Verify current requirements with official Saudi channels and your licensed operator. Pregnancy, illness, unexpected bleeding or a missed rite needs individual scholarly and medical advice.</p>';
+  }else if(id==='madinah'){
+   panel.innerHTML='<h3>Madinah visit guide · مدینہ منورہ</h3><h4>Masjid an-Nabawi · المسجد النبوي</h4><p>Enter calmly and respectfully, keep voices low, follow staff instructions and avoid obstructing worshippers. Send Salawat upon the Prophet ﷺ wherever you are (Quran 33:56).</p><h4>Visiting and greetings</h4><p>Follow current official visitor arrangements and signs. Do not push, crowd or claim that a particular wording is obligatory. Make dua to Allah alone.</p><h4>Quba Mosque and other visits</h4><p>Visiting Quba Mosque is a recommended voluntary visit, not a pillar or condition of Hajj or Umrah. Other historical-site visits are optional and are not Hajj rites. The virtue of visiting Quba is reported in Sahih al-Bukhari and Sahih Muslim.</p><p><b>Current arrangements:</b> Verify permits, visiting hours and access instructions through official Nusuk and Saudi Ministry of Hajj and Umrah channels before travel.</p>';
+  }else if(id==='children'){
+   panel.innerHTML='<h3>Little Pilgrims · بچوں کے لیے آسان رہنمائی</h3><p>بچو! حج اور عمرہ اللہ تعالیٰ کی عبادت ہیں۔ اپنے والدین اور گروپ کے ساتھ رہیں اور بڑوں کی ہدایات سنیں۔</p><div class="pil-plus-types"><article><b>1. Ihram · احرام</b><p>احرام عبادت کی خاص حالت ہے۔ بڑوں سے اس کے آداب سیکھیں۔</p></article><article><b>2. Tawaf · طواف</b><p>کعبہ کے گرد سات چکر لگائے جاتے ہیں۔ ہجوم میں والدین کا ہاتھ نہ چھوڑیں۔</p></article><article><b>3. Sa‘i · سعی</b><p>صفا اور مروہ کے درمیان سات چکر مکمل کیے جاتے ہیں۔</p></article></div><h4>My safety promise · میری حفاظت</h4><p>اپنا نام اور گروپ کا نام یاد رکھیں، کسی اجنبی کے ساتھ نہ جائیں، اور اگر بچھڑ جائیں تو مقررہ مددگار یا یونیفارم والے اہلکار سے مدد لیں۔</p><p>عبادات کی عملی ذمہ داری اور بچوں کی صحت کے مطابق رہنمائی والدین اور مستند عالم سے لیں۔</p>';
   }else if(id==='fiqh'){
    panel.innerHTML='<h3>Fiqh & common questions</h3><p>The course currently uses a general Sunni overview and highlights some recognised differences. It does not yet provide a complete four-school ruling matrix. Missed rites, menstruation, illness, compensation and invalidation require case-specific scholarly advice.</p><p>Hanafi default path and school-by-school comparison are planned for a later verified content pass.</p>';
   }else if(id==='offline'){
@@ -76,7 +91,7 @@ function mount(){
   if(b.dataset.pilBook){const a=read('bookmarks',[]);if(!a.includes(b.dataset.pilBook))a.push(b.dataset.pilBook);write('bookmarks',a);b.textContent='★ Bookmarked on this device';return}
   if(b.dataset.pilScroll){document.getElementById(b.dataset.pilScroll)?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.pilPlace){root.querySelector('[data-hajj-place="'+b.dataset.pilPlace+'"]')?.click();return}
-  if(b.dataset.pilReset&&confirm('Reset Hajj & Umrah bookmarks and progress on this device?')){['done','bookmarks','checklist'].forEach(k=>localStorage.removeItem(KEY+':'+k));open('progress')}
+  if(b.dataset.pilReset&&confirm('Reset Hajj & Umrah bookmarks and progress on this device?')){['done','bookmarks','checklist','lessonDone','lessonBookmarks'].forEach(k=>localStorage.removeItem(KEY+':'+k));open('progress')}
  });
  nav.addEventListener('change',e=>{if(e.target.matches('[data-pil-check]')){const a=read('checklist',[]);a[Number(e.target.dataset.pilCheck)]=e.target.checked;write('checklist',a);const t=panel.querySelector('#pilPlusCheckStatus');if(t)t.textContent=a.filter(Boolean).length+' of 8 completed'}});
  const search=nav.querySelector('#pilPlusSearch');
@@ -85,7 +100,7 @@ function mount(){
  if(oldPicker){oldPicker.classList.add('pil-plus-legacy-courses');}
  open('dashboard');
 }
-const observer=new MutationObserver(()=>mount());
+const observer=new MutationObserver(()=>{mount();decorateLessons()});
 document.addEventListener('DOMContentLoaded',()=>{mount();observer.observe(document.getElementById('view')||document.body,{childList:true,subtree:true})});
 setTimeout(mount,300);
 })();
