@@ -1,9 +1,11 @@
-const CACHE = 'albayan-static-v46';
+const CACHE = 'albayan-static-v47';
 const CORE_FILES = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './hajj-umrah.css',
+  './hajj-umrah-plus.js',
   './ramadan-world.js',
   './ramadan-world-plus.js',
   './ramadan-world.css',
