@@ -174,3 +174,4 @@ const observer=new MutationObserver(()=>{mount();decorateLessons()});
 document.addEventListener('DOMContentLoaded',()=>{mount();observer.observe(document.getElementById('view')||document.body,{childList:true,subtree:true})});
 setTimeout(mount,300);
 })();
+// Regression check: official multilingual resources and local emergency contact support.
