@@ -40,6 +40,13 @@ jobs:
           const required = ['dashboard','hajj','umrah','types','map','duas','women','madinah','children','prepare','media','fiqh','quiz','offline','emergency','progress'];
           for (const id of required) if (!plus.includes("['" + id + "'")) throw new Error('Missing module: ' + id);
           if (!content.includes('lessonCount:21')) throw new Error('Expected 21 trilingual lesson summaries');
+          if (!content.includes('const expanded=')) throw new Error('Expanded trilingual lesson content is missing');
+          const expanded = content.slice(content.indexOf('const expanded='), content.indexOf('const esc='));
+          const expandedCount = (expanded.match(/\\{ar:/g) || []).length;
+          if (expandedCount !== 21) throw new Error('Expected 21 expanded trilingual lessons; got ' + expandedCount);
+          if (!plus.includes('Qur’anic Duas for the Pilgrim') || !plus.includes('Qur’an 2:128')) throw new Error('Sourced Qur’anic dua library is missing');
+          if (!content.includes('pil-expanded-lesson')) throw new Error('Expanded lesson renderer is missing');
+          if (!html.includes('hajj-umrah-content.js?v=3') || !html.includes('hajj-umrah-plus.js?v=12')) throw new Error('Hajj and Umrah assets were not versioned');
           const hajj = app.match(/hajj:\{title:[\s\S]*?steps:\[([\s\S]*?)\],notes:/);
           const umrah = app.match(/umrah:\{title:[\s\S]*?steps:\[([\s\S]*?)\],notes:/);
           const hajjCount = hajj ? (hajj[1].match(/^\['/gm) || []).length : 0;
