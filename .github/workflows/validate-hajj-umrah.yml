@@ -73,6 +73,6 @@ jobs:
             if (!plus.includes(phrase)) throw new Error('Missing official multilingual pilgrim support: ' + phrase);
           }
           if (plus.includes('This dedicated content module is not yet complete')) throw new Error('Stale incomplete-module placeholder remains');
-if (!plus.includes('Ifrad · الإفراد · حجِ افراد') || !plus.includes('Core fiqh cautions · فقہی اصول')) throw new Error('Trilingual Hajj types or fiqh expansion is missing');
+          if (!plus.includes('Ifrad · الإفراد · حجِ افراد') || !plus.includes('Core fiqh cautions · فقہی اصول')) throw new Error('Trilingual Hajj types or fiqh expansion is missing');
 console.log('Hajj & Umrah integration checks passed.');
           NODE
