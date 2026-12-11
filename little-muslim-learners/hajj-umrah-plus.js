@@ -37,9 +37,25 @@ function mount(){
  const oldPicker=root.querySelector('.pilgrimage-course-picker');
  const hero=root.querySelector('.pilgrimage-hero');
  const nav=document.createElement('section');nav.className='pil-plus-shell';
- nav.innerHTML='<div class="pil-plus-top"><div><span class="pil-plus-kicker">MISHKAT AL-BAYAN · LEARNING CENTRE</span><h3>Hajj & Umrah Dashboard</h3><p>Choose a learning area, search topics, and keep progress on this device.</p></div><label class="pil-plus-search"><span>Search this section</span><input id="pilPlusSearch" type="search" placeholder="Search Hajj, Umrah, duas, Mina…"></label></div><div class="pil-plus-layout"><nav class="pil-plus-nav" aria-label="Hajj and Umrah sections">'+modules.map((m,i)=>'<button type="button" data-pil-module="'+m[0]+'" '+(i===0?'aria-current="page"':'')+'><span>'+String(i+1).padStart(2,'0')+'</span>'+m[1]+'</button>').join('')+'</nav><div class="pil-plus-main"><div id="pilPlusPanel" class="pil-plus-panel" aria-live="polite"></div></div></div>';
+ nav.innerHTML='<div class="pil-plus-top"><div><span class="pil-plus-kicker">MISHKAT AL-BAYAN · LEARNING CENTRE</span><h3>Hajj & Umrah Dashboard</h3><p>Choose a learning area, search topics, and keep progress on this device.</p></div><div class="pil-plus-tools"><label class="pil-plus-language"><span>Navigation language</span><select id="pilPlusLanguage" aria-label="Choose navigation language"><option value="en">English</option><option value="ur">اردو</option><option value="ar">العربية</option></select></label><label class="pil-plus-search"><span>Search this section</span><input id="pilPlusSearch" type="search" placeholder="Search Hajj, Umrah, duas, Mina…"></label></div></div><div class="pil-plus-layout"><nav class="pil-plus-nav" aria-label="Hajj and Umrah sections">'+modules.map((m,i)=>'<button type="button" data-pil-module="'+m[0]+'" '+(i===0?'aria-current="page"':'')+'><span>'+String(i+1).padStart(2,'0')+'</span>'+m[1]+'</button>').join('')+'</nav><div class="pil-plus-main"><div id="pilPlusPanel" class="pil-plus-panel" aria-live="polite"></div></div></div>';
  hero.after(nav);
  const panel=nav.querySelector('#pilPlusPanel');
+ const labels={
+  en:['Dashboard','Hajj Course','Umrah Course','Hajj Types','Holy Places Map','Duas Library','Women’s Guide','Madinah Visit Guide','Children’s Guide','Travel Preparation','Audio & Video','Fiqh & Common Questions','Quiz & Assessment','Offline Learning','Emergency Guide','Bookmarks & Progress'],
+  ur:['ڈیش بورڈ','حج کورس','عمرہ کورس','حج کی اقسام','مقدس مقامات کا نقشہ','دعاؤں کی لائبریری','خواتین کی رہنمائی','مدینہ منورہ گائیڈ','بچوں کی رہنمائی','سفر کی تیاری','آڈیو اور ویڈیو','فقہ اور عام سوالات','کوئز اور جائزہ','آف لائن تعلیم','ہنگامی رہنمائی','بک مارکس اور پیش رفت'],
+  ar:['لوحة التحكم','دورة الحج','دورة العمرة','أنواع الحج','خريطة الأماكن المقدسة','مكتبة الأدعية','دليل النساء','دليل زيارة المدينة','دليل الأطفال','الاستعداد للسفر','الصوت والفيديو','الفقه والأسئلة الشائعة','اختبار وتقييم','التعلم دون اتصال','دليل الطوارئ','المحفوظات والتقدم']
+ };
+ const languageSelect=nav.querySelector('#pilPlusLanguage');
+ const applyLanguage=lang=>{
+  const chosen=labels[lang]?lang:'en';write('language',chosen);languageSelect.value=chosen;
+  nav.querySelectorAll('[data-pil-module]').forEach((b,i)=>{const span=b.querySelector('span');b.textContent='';if(span)b.appendChild(span);b.appendChild(document.createTextNode(labels[chosen][i]));});
+  nav.querySelector('.pil-plus-nav').dir=chosen==='en'?'ltr':'rtl';
+  nav.querySelector('.pil-plus-nav').lang=chosen;
+  nav.querySelector('.pil-plus-search span').textContent=chosen==='ur'?'اس حصے میں تلاش کریں':chosen==='ar'?'ابحث في هذا القسم':'Search this section';
+  nav.querySelector('#pilPlusSearch').placeholder=chosen==='ur'?'حج، عمرہ، دعائیں، منیٰ تلاش کریں':chosen==='ar'?'ابحث عن الحج والعمرة والأدعية':'Search Hajj, Umrah, duas, Mina…';
+ };
+ languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
+ applyLanguage(read('language','en'));
  const course=key=>{root.querySelector('[data-pilgrimage-course="'+key+'"]')?.click();root.querySelector('#pilgrimageLessonArea')?.scrollIntoView({behavior:'smooth',block:'start'});};
  const open=(id)=>{
   nav.querySelectorAll('[data-pil-module]').forEach(b=>{if(b.dataset.pilModule===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
