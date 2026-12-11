@@ -71,7 +71,8 @@ function mount(){
  nav.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pilModule){open(b.dataset.pilModule);return}
-  if(b.dataset.pilGo){const id=b.dataset.pilGo;open(id);course(id);write('done',Array.from(new Set([...read('done',[]),id])));return}
+  if(b.dataset.pilGo){const id=b.dataset.pilGo;open(id);course(id);return}
+  if(b.dataset.pilComplete){const a=read('done',[]);if(!a.includes(b.dataset.pilComplete))a.push(b.dataset.pilComplete);write('done',a);open('progress');return}
   if(b.dataset.pilBook){const a=read('bookmarks',[]);if(!a.includes(b.dataset.pilBook))a.push(b.dataset.pilBook);write('bookmarks',a);b.textContent='★ Bookmarked on this device';return}
   if(b.dataset.pilScroll){document.getElementById(b.dataset.pilScroll)?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.pilPlace){root.querySelector('[data-hajj-place="'+b.dataset.pilPlace+'"]')?.click();return}
