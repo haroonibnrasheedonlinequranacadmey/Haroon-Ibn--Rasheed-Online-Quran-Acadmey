@@ -52,7 +52,7 @@ async function renderBukhariPdfPage(pageNo){
  try{
   if(!window.pdfjsLib)throw new Error('PDF.js دستیاب نہیں');
   window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  if(!bukhariPdfPromise)bukhariPdfPromise=window.pdfjsLib.getDocument({url:new URL('assets/hadith/sahih-bukhari-juz-1.pdf',document.baseURI).href}).promise;
+  if(!bukhariPdfPromise)bukhariPdfPromise=window.pdfjsLib.getDocument({url:'https://d1.islamhouse.com/data/ur/ih_books/chain/Sahih_Al-Bukhari/ur_bukhari_01.pdf'}).promise;
   const pdf=await bukhariPdfPromise;
   const n=Math.max(1,Math.min(pdf.numPages,Number(pageNo)||1)),page=await pdf.getPage(n);
   host.innerHTML='';
@@ -64,7 +64,7 @@ async function renderBukhariPdfPage(pageNo){
   const viewport=page.getViewport({scale:Math.min(1.35,Math.max(.7,maxWidth/base.width))}),dpr=Math.min(1.5,window.devicePixelRatio||1);
   canvas.width=Math.ceil(viewport.width*dpr);canvas.height=Math.ceil(viewport.height*dpr);canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
   await page.render({canvasContext:canvas.getContext('2d'),viewport:page.getViewport({scale:viewport.scale*dpr})}).promise;
- }catch(e){host.innerHTML='<div class="namaz-source-note"><b>اصل PDF ابھی دستیاب نہیں۔</b><p>ایپ میں صحیح بخاری جلد اول کی PDF اس مقام پر درکار ہے: <code>little-muslim-learners/assets/hadith/sahih-bukhari-juz-1.pdf</code></p><p>فائل شامل ہوتے ہی یہی اندرونی صفحہ ریڈر اصل اسکین دکھائے گا۔</p></div>';console.error('Bukhari PDF render:',e);}
+ }catch(e){const fallback='https://d1.islamhouse.com/data/ur/ih_books/chain/Sahih_Al-Bukhari/ur_bukhari_01.pdf#page='+Math.max(1,Number(pageNo)||1);host.innerHTML='<div class="namaz-source-note"><b>اصل کتاب آن لائن ماخذ سے کھولی جا رہی ہے۔</b><p>اگر صفحہ اس فریم میں ظاہر نہ ہو تو نیچے والے بٹن سے اسی کتاب کو براؤزر میں کھولیں۔</p><iframe title="صحیح بخاری جلد اول" src="'+fallback+'" style="width:100%;height:min(78vh,850px);min-height:560px;border:0;border-radius:12px;background:#fff" loading="lazy"></iframe><p><a href="'+fallback+'" target="_blank" rel="noopener">صحیح بخاری جلد اول کھولیں</a></p></div>';console.error('Bukhari PDF.js fallback:',e);}
 }
 function bindHadith(){
  document.querySelectorAll('[data-hadith-book]').forEach(b=>b.addEventListener('click',()=>{const u=new URL(location.href);u.searchParams.set('hadithBook',b.dataset.hadithBook);history.pushState({},'',u);showTab('hadith')}));
