@@ -210,3 +210,12 @@
 .pil-module-trilingual article[lang=ur],.pil-module-trilingual article[lang=ar]{text-align:start}
 @media(max-width:640px){.pil-plus-shell{padding-inline:0}.pil-plus-layout{grid-template-columns:minmax(0,1fr)}.pil-plus-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pil-plus-nav button{min-width:0;white-space:normal;text-align:start;line-height:1.35;padding:10px 8px}.pil-plus-nav button span{margin-inline-end:5px}.pil-plus-tools{grid-template-columns:minmax(0,1fr)}.pil-plus-types{grid-template-columns:minmax(0,1fr)}.pil-plus-panel{padding:13px}.pil-fiqh-table{font-size:.82rem}.pil-fiqh-table th,.pil-fiqh-table td{padding:8px}}
 @media(max-width:360px){.pil-plus-nav{grid-template-columns:minmax(0,1fr)}.pil-plus-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Local voice controls and offline QA checklist */
+.pil-plus-read-aloud{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:10px;border:1px solid #dce4ee;border-radius:12px;background:#f8fafc}
+.pil-plus-read-aloud label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.pil-plus-read-aloud select{min-height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:6px;background:white}
+.pil-plus-read-aloud [role=status]{flex-basis:100%;font-size:12px;color:#475569;overflow-wrap:anywhere}
+.pil-plus-checks input[data-pil-qa]{margin-inline-end:7px}
+@media(max-width:640px){.pil-plus-read-aloud{align-items:stretch;flex-direction:column}.pil-plus-read-aloud label{justify-content:space-between}}
