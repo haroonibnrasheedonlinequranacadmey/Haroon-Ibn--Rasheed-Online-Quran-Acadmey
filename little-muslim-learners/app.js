@@ -88,6 +88,9 @@ function bindPilgrimage(){
  ['Mina tents','https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Haji_pilgrimage_mina_tent_city.jpg/1280px-Haji_pilgrimage_mina_tent_city.jpg','https://commons.wikimedia.org/wiki/File:Haji_pilgrimage_mina_tent_city.jpg'],
  ['Tawaf','https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Tawaf_of_the_Kaaba.jpg/1280px-Tawaf_of_the_Kaaba.jpg','https://commons.wikimedia.org/wiki/File:Tawaf_of_the_Kaaba.jpg'],
  ['Jamarat','https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Jamarat_Day_in_Mina_-_Flickr_-_Al_Jazeera_English.jpg/1280px-Jamarat_Day_in_Mina_-_Flickr_-_Al_Jazeera_English.jpg','https://commons.wikimedia.org/wiki/File:Jamarat_Day_in_Mina_-_Flickr_-_Al_Jazeera_English.jpg']
+ ,['Mina tents','https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Haji_pilgrimage_mina_tent_city.jpg/1280px-Haji_pilgrimage_mina_tent_city.jpg','https://commons.wikimedia.org/wiki/File:Haji_pilgrimage_mina_tent_city.jpg'],
+ ['Jamarat','https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Jamarat_Day_in_Mina_-_Flickr_-_Al_Jazeera_English.jpg/1280px-Jamarat_Day_in_Mina_-_Flickr_-_Al_Jazeera_English.jpg','https://commons.wikimedia.org/wiki/File:Jamarat_Day_in_Mina_-_Flickr_-_Al_Jazeera_English.jpg'],
+ ['Tawaf','https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Tawaf_of_the_Kaaba.jpg/1280px-Tawaf_of_the_Kaaba.jpg','https://commons.wikimedia.org/wiki/File:Tawaf_of_the_Kaaba.jpg'] 
  ],
  umrah:[
  ['Ihram','https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Peace-Pakistan-Man-in-Ihram-Mecca.jpg/1280px-Peace-Pakistan-Man-in-Ihram-Mecca.jpg','https://commons.wikimedia.org/wiki/File:Peace-Pakistan-Man-in-Ihram-Mecca.jpg'],
@@ -97,6 +100,9 @@ function bindPilgrimage(){
  ['Ka‘bah','https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/The_Kaaba_in_Mecca%2C_Saudi_Arabia.jpg/960px-The_Kaaba_in_Mecca%2C_Saudi_Arabia.jpg','https://commons.wikimedia.org/wiki/File:The_Kaaba_in_Mecca,_Saudi_Arabia.jpg'],
  ['Sa‘i','https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Sa%27yee.jpg/1280px-Sa%27yee.jpg','https://commons.wikimedia.org/wiki/File:Sa%27yee.jpg'],
  ['Sa‘i','https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Sa%27yee.jpg/1280px-Sa%27yee.jpg','https://commons.wikimedia.org/wiki/File:Sa%27yee.jpg']
+ ,['Ihram restrictions','https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Peace-Pakistan-Man-in-Ihram-Mecca.jpg/1280px-Peace-Pakistan-Man-in-Ihram-Mecca.jpg','https://commons.wikimedia.org/wiki/File:Peace-Pakistan-Man-in-Ihram-Mecca.jpg'],
+ ['Sa‘i accessibility','https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Sa%27yee.jpg/1280px-Sa%27yee.jpg','https://commons.wikimedia.org/wiki/File:Sa%27yee.jpg'],
+ ['Masjid al-Haram','https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/The_Kaaba_in_Mecca%2C_Saudi_Arabia.jpg/960px-The_Kaaba_in_Mecca,_Saudi_Arabia.jpg','https://commons.wikimedia.org/wiki/File:The_Kaaba_in_Mecca,_Saudi_Arabia.jpg']
  ]};
  const placeInfo={
   haram:['Makkah · مکہ مکرمہ','یہاں مسجد الحرام، خانہ کعبہ، طواف اور صفا مروہ کی سعی ہیں۔ Here are the Sacred Mosque, Ka‘bah, Tawaf and Sa‘i. Ihram/miqat rules depend on the pilgrim’s route and Hajj type.'],
