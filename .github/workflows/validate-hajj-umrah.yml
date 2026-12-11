@@ -38,7 +38,7 @@ jobs:
           const sw = fs.readFileSync('little-muslim-learners/sw.js', 'utf8');
           const required = ['dashboard','hajj','umrah','types','map','duas','women','madinah','children','prepare','media','fiqh','quiz','offline','emergency','progress'];
           for (const id of required) if (!plus.includes("['" + id + "'")) throw new Error('Missing module: ' + id);
-          if (!content.includes('lessonCount:15')) throw new Error('Expected 15 trilingual lesson summaries');
+          if (!content.includes('lessonCount:21')) throw new Error('Expected 21 trilingual lesson summaries');
           if (!html.includes('hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not loaded');
           if (!sw.includes('./hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not in the app cache');
           if (!plus.includes('data-pil-export') || !plus.includes('data-pil-import')) throw new Error('Progress backup controls are missing');
