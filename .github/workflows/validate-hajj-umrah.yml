@@ -42,6 +42,6 @@ jobs:
           if (!html.includes('hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not loaded');
           if (!sw.includes('./hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not in the app cache');
           if (!plus.includes('data-pil-export') || !plus.includes('data-pil-import')) throw new Error('Progress backup controls are missing');
-if (!plus.includes('Purity (Wudu) for Tawaf') || !plus.includes('Sa‘i before Tawaf')) throw new Error('Four-school fiqh comparison content is missing');
+          if (!plus.includes('Purity (Wudu) for Tawaf') || !plus.includes('Sa‘i before Tawaf')) throw new Error('Four-school fiqh comparison content is missing');
           console.log('Hajj & Umrah integration checks passed.');
           NODE
