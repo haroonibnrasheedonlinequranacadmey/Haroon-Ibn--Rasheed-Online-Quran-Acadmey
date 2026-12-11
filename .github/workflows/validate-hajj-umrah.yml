@@ -49,5 +49,8 @@ jobs:
           if (!sw.includes('./hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not in the app cache');
           if (!plus.includes('data-pil-export') || !plus.includes('data-pil-import')) throw new Error('Progress backup controls are missing');
           if (!plus.includes('Purity (Wudu) for Tawaf') || !plus.includes('Sa‘i before Tawaf')) throw new Error('Four-school fiqh comparison content is missing');
+          for (const phrase of ['Official Hajj rituals video','Open named locations in Google Maps','Check service-worker status','1966 within Saudi Arabia','airplane mode']) {
+            if (!plus.includes(phrase)) throw new Error('Missing enhanced learning feature: ' + phrase);
+          }
           console.log('Hajj & Umrah integration checks passed.');
           NODE
