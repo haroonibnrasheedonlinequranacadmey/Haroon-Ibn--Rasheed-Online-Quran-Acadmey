@@ -196,3 +196,17 @@
 /* On-device emergency contact form */
 #pilPlusPanel #pilEmergencyLeader,#pilPlusPanel #pilEmergencyLeaderPhone,#pilPlusPanel #pilEmergencyHotel,#pilPlusPanel #pilEmergencyHotelPhone,#pilPlusPanel #pilEmergencyMeeting,#pilPlusPanel #pilEmergencyMission{display:block;width:100%;max-width:560px;margin:6px 0 12px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#18334b;font:inherit}
 #pilPlusPanel #pilEmergencyStatus{min-height:1.5em;color:#176044;font-weight:700}
+
+
+/* Final mobile, keyboard and multilingual reading refinements */
+.pil-plus-shell{max-width:100%;overflow:hidden}
+.pil-plus-layout{min-width:0}
+.pil-plus-main,.pil-plus-panel{min-width:0;overflow-wrap:anywhere}
+.pil-plus-panel a{overflow-wrap:anywhere}
+.pil-plus-panel input,.pil-plus-panel select,.pil-plus-panel textarea{max-width:100%;font:inherit}
+.pil-plus-panel button,.pil-plus-panel a{touch-action:manipulation}
+.pil-plus-panel button:focus-visible,.pil-plus-panel input:focus-visible,.pil-plus-panel select:focus-visible,.pil-plus-panel a:focus-visible{outline:3px solid #c6a15b;outline-offset:2px}
+.pil-plus-types article p[lang=ur],.pil-plus-types article p[lang=ar]{font-size:1.03em;line-height:1.9}
+.pil-module-trilingual article[lang=ur],.pil-module-trilingual article[lang=ar]{text-align:start}
+@media(max-width:640px){.pil-plus-shell{padding-inline:0}.pil-plus-layout{grid-template-columns:minmax(0,1fr)}.pil-plus-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pil-plus-nav button{min-width:0;white-space:normal;text-align:start;line-height:1.35;padding:10px 8px}.pil-plus-nav button span{margin-inline-end:5px}.pil-plus-tools{grid-template-columns:minmax(0,1fr)}.pil-plus-types{grid-template-columns:minmax(0,1fr)}.pil-plus-panel{padding:13px}.pil-fiqh-table{font-size:.82rem}.pil-fiqh-table th,.pil-fiqh-table td{padding:8px}}
+@media(max-width:360px){.pil-plus-nav{grid-template-columns:minmax(0,1fr)}.pil-plus-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
