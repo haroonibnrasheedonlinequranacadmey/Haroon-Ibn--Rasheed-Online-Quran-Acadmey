@@ -1,0 +1,46 @@
+name: Validate Hajj and Umrah learning section
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "little-muslim-learners/app.js"
+      - "little-muslim-learners/hajj-umrah-*.js"
+      - "little-muslim-learners/hajj-umrah.css"
+      - "little-muslim-learners/index.html"
+      - "little-muslim-learners/sw.js"
+      - ".github/workflows/validate-hajj-umrah.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check little-muslim-learners/app.js
+          node --check little-muslim-learners/hajj-umrah-plus.js
+          node --check little-muslim-learners/hajj-umrah-content.js
+          node --check little-muslim-learners/sw.js
+      - name: Check Hajj and Umrah integration
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const plus = fs.readFileSync('little-muslim-learners/hajj-umrah-plus.js', 'utf8');
+          const content = fs.readFileSync('little-muslim-learners/hajj-umrah-content.js', 'utf8');
+          const html = fs.readFileSync('little-muslim-learners/index.html', 'utf8');
+          const sw = fs.readFileSync('little-muslim-learners/sw.js', 'utf8');
+          const required = ['dashboard','hajj','umrah','types','map','duas','women','madinah','children','prepare','media','fiqh','quiz','offline','emergency','progress'];
+          for (const id of required) if (!plus.includes("['" + id + "'")) throw new Error('Missing module: ' + id);
+          if (!content.includes('lessonCount:15')) throw new Error('Expected 15 trilingual lesson summaries');
+          if (!html.includes('hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not loaded');
+          if (!sw.includes('./hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not in the app cache');
+          if (!plus.includes('data-pil-export') || !plus.includes('data-pil-import')) throw new Error('Progress backup controls are missing');
+          console.log('Hajj & Umrah integration checks passed.');
+          NODE
