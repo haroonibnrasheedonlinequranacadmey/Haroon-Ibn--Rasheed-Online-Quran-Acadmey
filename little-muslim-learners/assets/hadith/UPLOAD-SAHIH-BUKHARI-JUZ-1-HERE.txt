@@ -1,0 +1,6 @@
+Upload the scanned Sahih al-Bukhari Volume 1 PDF into this same folder and name it exactly:
+
+sahih-bukhari-juz-1.pdf
+
+Expected full path:
+little-muslim-learners/assets/hadith/sahih-bukhari-juz-1.pdf
