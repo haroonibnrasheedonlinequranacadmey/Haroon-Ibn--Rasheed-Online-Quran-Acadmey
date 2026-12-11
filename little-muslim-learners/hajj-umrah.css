@@ -192,3 +192,7 @@
 #pilPlusPanel fieldset input{margin-inline-end:8px}
 
 /* Final integration validation trigger: Hajj and Umrah learning modules. */
+
+/* On-device emergency contact form */
+#pilPlusPanel #pilEmergencyLeader,#pilPlusPanel #pilEmergencyLeaderPhone,#pilPlusPanel #pilEmergencyHotel,#pilPlusPanel #pilEmergencyHotelPhone,#pilPlusPanel #pilEmergencyMeeting,#pilPlusPanel #pilEmergencyMission{display:block;width:100%;max-width:560px;margin:6px 0 12px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#18334b;font:inherit}
+#pilPlusPanel #pilEmergencyStatus{min-height:1.5em;color:#176044;font-weight:700}
