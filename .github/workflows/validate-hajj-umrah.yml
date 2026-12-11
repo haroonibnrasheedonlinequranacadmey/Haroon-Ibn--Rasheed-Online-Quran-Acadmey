@@ -32,6 +32,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
+          const app = fs.readFileSync('little-muslim-learners/app.js', 'utf8');
           const plus = fs.readFileSync('little-muslim-learners/hajj-umrah-plus.js', 'utf8');
           const content = fs.readFileSync('little-muslim-learners/hajj-umrah-content.js', 'utf8');
           const html = fs.readFileSync('little-muslim-learners/index.html', 'utf8');
@@ -39,6 +40,11 @@ jobs:
           const required = ['dashboard','hajj','umrah','types','map','duas','women','madinah','children','prepare','media','fiqh','quiz','offline','emergency','progress'];
           for (const id of required) if (!plus.includes("['" + id + "'")) throw new Error('Missing module: ' + id);
           if (!content.includes('lessonCount:21')) throw new Error('Expected 21 trilingual lesson summaries');
+          const hajj = app.match(/hajj:\\{title:[\\s\\S]*?steps:\\[([\\s\\S]*?)\\],notes:/);
+          const umrah = app.match(/umrah:\\{title:[\\s\\S]*?steps:\\[([\\s\\S]*?)\\],notes:/);
+          const hajjCount = hajj ? (hajj[1].match(/^\\['/gm) || []).length : 0;
+          const umrahCount = umrah ? (umrah[1].match(/^\\['/gm) || []).length : 0;
+          if (hajjCount !== 11 || umrahCount !== 10) throw new Error('Expected 11 Hajj and 10 Umrah course steps; got ' + hajjCount + ' and ' + umrahCount);
           if (!html.includes('hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not loaded');
           if (!sw.includes('./hajj-umrah-content.js')) throw new Error('Trilingual lesson script is not in the app cache');
           if (!plus.includes('data-pil-export') || !plus.includes('data-pil-import')) throw new Error('Progress backup controls are missing');
