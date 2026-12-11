@@ -62,7 +62,7 @@ jobs:
           for (const phrase of ['Official Hajj rituals video','Open named locations in Google Maps','Check service-worker status','haj.gov.sa/en/Contact-us','airplane mode']) {
             if (!plus.includes(phrase)) throw new Error('Missing enhanced learning feature: ' + phrase);
           }
-          for (const phrase of ['Digital Mutawwif','more than 170 written and audio supplications','Three-language study note','Hanafis generally prefer Qiran','How to choose · انتخاب کیسے کریں؟','licensed, verified offline audio files']) {
+          for (const phrase of ['Digital Mutawwif','more than 170 written and audio supplications','Three-language study note','Hanafis generally prefer Qiran','How to choose · انتخاب کیسے کریں؟','licensed offline audio files']) {
             if (!plus.includes(phrase)) throw new Error('Missing final enhancement: ' + phrase);
           }
           if (!sw.includes('albayan-static-v67')) throw new Error('Offline cache version was not refreshed');
