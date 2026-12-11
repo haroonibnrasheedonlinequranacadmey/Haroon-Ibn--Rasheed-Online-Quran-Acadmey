@@ -1,4 +1,4 @@
-const CACHE = 'albayan-static-v60';
+const CACHE = 'albayan-static-v61';
 const CORE_FILES = [
   './',
   './index.html',
@@ -16,7 +16,6 @@ const CORE_FILES = [
   './duas-library.js',
   './duas-library.css',
   './namaz-library.css',
-  './duas-library.css',
   './hifz-quran.js',
   './manifest.webmanifest',
   './assets/namaz-e-nabavi.pdf',
