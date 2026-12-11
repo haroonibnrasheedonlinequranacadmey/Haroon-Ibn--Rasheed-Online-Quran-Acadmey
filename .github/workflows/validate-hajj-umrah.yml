@@ -49,7 +49,7 @@ jobs:
           for (const phrase of ['pil-place-grid','openstreetmap.org/export/embed','Menstruation and postnatal bleeding','pilChildQuiz','www.moh.gov.sa','Qur’an 2:128']) {
             if (!plus.includes(phrase)) throw new Error('Missing completed learning feature: ' + phrase);
           }
-          if (!html.includes('hajj-umrah-content.js?v=3') || !html.includes('hajj-umrah-plus.js?v=13')) throw new Error('Hajj and Umrah assets were not versioned');
+          if (!html.includes('hajj-umrah-content.js?v=3') || !html.includes('hajj-umrah-plus.js?v=14')) throw new Error('Hajj and Umrah assets were not versioned');
           const hajj = app.match(/hajj:\{title:[\s\S]*?steps:\[([\s\S]*?)\],notes:/);
           const umrah = app.match(/umrah:\{title:[\s\S]*?steps:\[([\s\S]*?)\],notes:/);
           const hajjCount = hajj ? (hajj[1].match(/^\['/gm) || []).length : 0;
@@ -62,5 +62,9 @@ jobs:
           for (const phrase of ['Official Hajj rituals video','Open named locations in Google Maps','Check service-worker status','1966 within Saudi Arabia','airplane mode']) {
             if (!plus.includes(phrase)) throw new Error('Missing enhanced learning feature: ' + phrase);
           }
+          for (const phrase of ['Digital Mutawwif','more than 170 written and audio supplications','Three-language study note','Hanafis generally prefer Qiran']) {
+            if (!plus.includes(phrase)) throw new Error('Missing final enhancement: ' + phrase);
+          }
+          if (!sw.includes('albayan-static-v61')) throw new Error('Offline cache version was not refreshed');
           console.log('Hajj & Umrah integration checks passed.');
           NODE
