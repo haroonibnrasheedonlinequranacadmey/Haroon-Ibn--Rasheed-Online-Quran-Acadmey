@@ -1,10 +1,1 @@
-User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /student/
-Disallow: /teacher/
-Disallow: /portal-login.html
-Disallow: /register.html
-Disallow: /system-check.html
-
-Sitemap: https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/sitemap.xml
+User-agent: *\nAllow: /\nDisallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/student/\nDisallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/teacher/\nDisallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/system-check.html\n\nSitemap: https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/sitemap.xml\n
