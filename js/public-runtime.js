@@ -719,7 +719,7 @@ item.classList.toggle("open");
     var s=document.createElement('section');
     s.className='page-hero real-photo-about-hero';
     s.setAttribute('data-hero','about');
-    s.innerHTML='<div class="page-hero-slides"></div><div class="page-hero-content"><div class="eyebrow">ABOUT OUR ACADEMY</div><h1>About Our Academy</h1><p>Guiding Families With Quran Education</p><div class="page-hero-dots"></div></div>';
+    s.innerHTML='<div class="page-hero-slides"></div><div class="page-hero-content"><div class="eyebrow">ABOUT OUR ACADEMY</div><div class="hero-title">About Our Academy</div><p>Guiding Families With Quran Education</p><div class="page-hero-dots"></div></div>';
     main.insertBefore(s,main.firstElementChild);
   }
 
