@@ -75,7 +75,7 @@
   ]
 }
 </script>
-<script src="js/academy-settings.js"></script>
+
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1f3a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -402,6 +402,7 @@ GLOBAL MESSAGE / SMS BUTTON
 <div id="admissionBox" style="display:none"><div class="form-card"></div></div>
 <script defer="True" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer="True" src="js/config.js"></script>
+<script defer src="js/academy-settings.js"></script>
 <script defer="True" src="js/public-headers.js"></script>
 <script defer="True" src="js/public.js"></script>
 <script defer="True" src="js/chat.js"></script>
@@ -415,6 +416,6 @@ GLOBAL MESSAGE / SMS BUTTON
      Header-only override: keeps all existing page content,
      branding, Supabase and navigation unchanged.
 ===================================================== -->
-<script defer="True" src="js/public-runtime.js"></script><script src="js/admission-popup.js?v=20261210-4"></script><script>function toggleMenu(){const menu=document.querySelector('.public-header .menu');const button=document.querySelector('.public-header .mobile');if(!menu)return;menu.classList.toggle('is-open');document.querySelector('.public-header')?.classList.toggle('menu-open',menu.classList.contains('is-open'));if(button)button.setAttribute('aria-expanded',menu.classList.contains('is-open')?'true':'false');}</script>
+<script defer="True" src="js/public-runtime.js"></script><script defer src="js/admission-popup.js?v=20261210-4"></script><script>function toggleMenu(){const menu=document.querySelector('.public-header .menu');const button=document.querySelector('.public-header .mobile');if(!menu)return;menu.classList.toggle('is-open');document.querySelector('.public-header')?.classList.toggle('menu-open',menu.classList.contains('is-open'));if(button)button.setAttribute('aria-expanded',menu.classList.contains('is-open')?'true':'false');}</script>
 </body>
 </html>
