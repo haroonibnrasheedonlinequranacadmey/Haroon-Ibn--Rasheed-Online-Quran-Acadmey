@@ -17,7 +17,7 @@
 
     const fab=document.createElement('button');
     fab.className='hr-message-fab'; fab.type='button'; fab.title='Messages'; fab.setAttribute('aria-label','Open messages');
-    fab.innerHTML='<img alt="Academy message assistant" src="'+assetUrl+'"><span class="hr-message-badge">0</span><span class="hr-message-dot"></span>';
+    fab.innerHTML='<img alt="Academy message assistant" width="66" height="66" loading="lazy" decoding="async" fetchpriority="low" src="'+assetUrl+'"><span class="hr-message-badge">0</span><span class="hr-message-dot"></span>';
 
     const modal=document.createElement('section'); modal.className='hr-message-modal';
     modal.innerHTML='<div class="hr-message-head"><div><strong>Academy Messages</strong><small>Admin / Teacher notifications</small></div><button class="hr-message-close" type="button" aria-label="Close">×</button></div><div class="hr-message-list"><div class="hr-message-empty">Loading messages…</div></div><div class="hr-message-foot">Click the floating assistant anytime to view your messages.</div>';
