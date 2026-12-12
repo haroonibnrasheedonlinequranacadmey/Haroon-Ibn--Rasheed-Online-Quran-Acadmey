@@ -16,7 +16,7 @@
     try{ db=window.supabase.createClient(window.SUPABASE_CONFIG.url,window.SUPABASE_CONFIG.anonKey); }catch(e){ return; }
 
     const fab=document.createElement('button');
-    fab.className='hr-message-fab'; fab.type='button'; fab.title='Messages'; fab.setAttribute('aria-label','Open messages');
+    fab.className='hr-message-fab'; fab.type='button'; fab.title='Messages'; fab.setAttribute('aria-label','Open messages'); fab.style.display='none';
     fab.innerHTML='<img alt="Academy message assistant" width="66" height="66" loading="lazy" decoding="async" fetchpriority="low"><span class="hr-message-badge">0</span><span class="hr-message-dot"></span>';
 
     const modal=document.createElement('section'); modal.className='hr-message-modal';
