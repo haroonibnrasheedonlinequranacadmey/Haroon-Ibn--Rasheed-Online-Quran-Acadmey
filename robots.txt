@@ -1,1 +1,7 @@
-User-agent: *\nAllow: /\nDisallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/student/\nDisallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/teacher/\nDisallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/system-check.html\n\nSitemap: https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/sitemap.xml\n
+User-agent: *
+Allow: /
+Disallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/student/
+Disallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/teacher/
+Disallow: /Haroon-Ibn--Rasheed-Online-Quran-Acadmey/system-check.html
+
+Sitemap: https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/sitemap.xml
