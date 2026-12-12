@@ -167,7 +167,7 @@
     let apple = document.querySelector('link[rel="apple-touch-icon"]');
     if (!apple) { apple=document.createElement('link'); apple.rel='apple-touch-icon'; document.head.appendChild(apple); }
     apple.href=logoUrl();
-    document.title = 'Haroon Ibn Rasheed Online Quran Academy';
+    /* Preserve each page's own title tag for search engines. */
   }
 
   function preload(list) { list.forEach(function(url){ const img=new Image(); img.src=url; }); }
