@@ -1,16 +1,19 @@
 {
-  "name": "Mishkat Al-Bayan – Quran & Islamic Learning",
-  "short_name": "Mishkat Al-Bayan",
+  "id": "./index.html",
+  "name": "Haroon Ibn Rasheed Online Quran Academy",
+  "short_name": "Haroon Quran",
+  "description": "Online Quran classes for children and adults with one-to-one Quran, Tajweed and Islamic learning.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f7f4ec",
-  "theme_color": "#102b46",
+  "background_color": "#ffffff",
+  "theme_color": "#0b1f3a",
   "icons": [
     {
-      "src": "../assets/hr-logo-round.png",
+      "src": "./assets/hr-logo-round.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
