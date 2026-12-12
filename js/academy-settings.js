@@ -17,12 +17,7 @@
     document.querySelectorAll('[data-academy-name]').forEach(e=>e.textContent=name);
     document.querySelectorAll('[data-academy-email]').forEach(e=>e.textContent=s.email||'');
     document.querySelectorAll('[data-academy-phone]').forEach(e=>e.textContent=s.phone||s.whatsapp_number||'');
-    const academyBase='/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/';
-    const isAcademyHome=location.pathname===academyBase||location.pathname===academyBase+'index.html';
-    if(isAcademyHome){
-      if(s.website_title) document.title=s.website_title;
-      document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(m=>{if(s.website_description)m.setAttribute('content',s.website_description)});
-    }
+    /* Page titles and descriptions stay page-specific in the HTML; do not overwrite them with one global setting. */
     if(s.logo_url){document.querySelectorAll('img[src*="hr-logo"],img[data-academy-logo]').forEach(i=>i.src=urlFor(s.logo_url));document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(i=>i.href=urlFor(s.favicon_url||s.logo_url));}
     const phone=String(s.whatsapp_number||'').replace(/\D/g,'');
     const waEnabled = location.pathname.includes('/student/')?bool(s.student_whatsapp_enabled):location.pathname.includes('/teacher/')?bool(s.teacher_whatsapp_enabled):bool(s.whatsapp_enabled);
