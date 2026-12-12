@@ -17,7 +17,7 @@
 
     const fab=document.createElement('button');
     fab.className='hr-message-fab'; fab.type='button'; fab.title='Messages'; fab.setAttribute('aria-label','Open messages');
-    fab.innerHTML='<img alt="Academy message assistant" width="66" height="66" loading="lazy" decoding="async" fetchpriority="low" src="'+assetUrl+'"><span class="hr-message-badge">0</span><span class="hr-message-dot"></span>';
+    fab.innerHTML='<img alt="Academy message assistant" width="66" height="66" loading="lazy" decoding="async" fetchpriority="low"><span class="hr-message-badge">0</span><span class="hr-message-dot"></span>';
 
     const modal=document.createElement('section'); modal.className='hr-message-modal';
     modal.innerHTML='<div class="hr-message-head"><div><strong>Academy Messages</strong><small>Admin / Teacher notifications</small></div><button class="hr-message-close" type="button" aria-label="Close">×</button></div><div class="hr-message-list"><div class="hr-message-empty">Loading messages…</div></div><div class="hr-message-foot">Click the floating assistant anytime to view your messages.</div>';
@@ -38,6 +38,8 @@
     async function load(open){
       const s=await session(); if(!s){fab.style.display='none';modal.classList.remove('open');return}
       uid=s.user.id; fab.style.display='block';
+      const icon=fab.querySelector('img');
+      if(icon && !icon.hasAttribute('src')) icon.src=assetUrl;
       const r=await db.from('notifications').select('id,title,body,read_at,created_at').eq('user_id',uid).order('created_at',{ascending:false}).limit(50);
       if(r.error){list.innerHTML='<div class="hr-message-empty">Messages are unavailable right now.</div>';return}
       const rows=r.data||[], unread=rows.filter(x=>!x.read_at).length;
