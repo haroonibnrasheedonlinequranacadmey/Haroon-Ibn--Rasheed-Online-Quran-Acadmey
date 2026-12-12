@@ -159,14 +159,34 @@
     if (event.key === "Escape" && box && box.style.display !== "none") hide();
   });
 
-  document.addEventListener("click", function (event) {
-    var trigger = event.target && event.target.closest ? event.target.closest('[onclick*="openForm"],[data-open-admission]') : null;
+  function handleAdmissionTrigger(event) {
+    var target = event.target;
+    if (target && target.nodeType !== 1) target = target.parentElement;
+    var trigger = target && target.closest ? target.closest('[onclick*="openForm"],[data-open-admission],.trial-action') : null;
     if (!trigger) return;
     event.preventDefault();
-    show();
-  }, true);
+    event.stopPropagation();
+    if (!window.openForm || window.openForm() === false) {
+      if (build()) show();
+    }
+  }
 
-  function start() { build(); }
+  function start() {
+    build();
+    // Bind directly as well as delegating, so links and buttons work even if
+    // another page script changes their inline click handlers.
+    document.querySelectorAll('[onclick*="openForm"],[data-open-admission],.trial-action').forEach(function (element) {
+      if (element.getAttribute("data-admission-bound") === "1") return;
+      element.setAttribute("data-admission-bound", "1");
+      element.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        show();
+      });
+    });
+  }
+
+  document.addEventListener("click", handleAdmissionTrigger, true);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
 })();
