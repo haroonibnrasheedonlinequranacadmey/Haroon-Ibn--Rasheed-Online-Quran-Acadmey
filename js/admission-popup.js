@@ -59,9 +59,9 @@
     form.querySelector("#admissionBack").hidden = step === 0;
     form.querySelector("#admissionNext").hidden = step === 3;
     form.querySelector("#admissionSubmit").hidden = step !== 3;
-    form.querySelector("#admissionStepLabel").textContent = "Step " + (step + 1) + " of 4";
-    form.querySelector("#admissionStepName").textContent = ["Student details","Contact details","Course selection","Schedule & review"][step];
-    form.querySelector("#admissionProgressFill").style.width = ((step + 1) * 25) + "%";
+    card.querySelector("#admissionStepLabel").textContent = "Step " + (step + 1) + " of 4";
+    card.querySelector("#admissionStepName").textContent = ["Student details","Contact details","Course selection","Schedule & review"][step];
+    card.querySelector("#admissionProgressFill").style.width = ((step + 1) * 25) + "%";
     if (step === 3) makeReview();
     card.scrollTop = 0;
   }
