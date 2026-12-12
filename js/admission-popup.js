@@ -5,13 +5,14 @@
   var previousBodyOverflow = "";
 
   function show() {
-    if (!built) build();
-    if (!box) {
+    if (!built && !build()) return false;
+    if (!box || !card || !form) {
       console.error("Admission popup: #admissionBox was not found.");
       return false;
     }
     window.clearTimeout(timer);
-    box.style.display = "flex";
+    box.style.setProperty("display", "flex", "important");
+    box.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
     return true;
   }
@@ -23,7 +24,8 @@
 
   function hide() {
     if (!box) return;
-    box.style.display = "none";
+    box.style.setProperty("display", "none", "important");
+    box.setAttribute("aria-hidden", "true");
     document.body.style.overflow = previousBodyOverflow;
     schedule();
   }
@@ -79,8 +81,11 @@
     if (built) return true;
     box = document.getElementById("admissionBox");
     if (!box) {
-      console.error("Admission popup: page is missing #admissionBox.");
-      return false;
+      box = document.createElement("div");
+      box.id = "admissionBox";
+      box.setAttribute("aria-hidden", "true");
+      box.innerHTML = '<div class="form-card"></div>';
+      document.body.appendChild(box);
     }
     card = box.querySelector(".form-card");
     if (!card) {
@@ -89,6 +94,7 @@
     }
 
     box.style.cssText = "display:none;position:fixed;inset:0;z-index:2147483000;align-items:center;justify-content:center;overflow-y:auto;padding:12px;box-sizing:border-box;background:rgba(5,24,43,.62);backdrop-filter:blur(5px)";
+    box.setAttribute("aria-hidden", "true");
     card.style.cssText = "position:relative;width:100%;max-width:620px;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto;background:#fff;border-radius:20px;padding:24px 20px;box-shadow:0 20px 70px rgba(0,0,0,.3);box-sizing:border-box;text-align:left;color:#183650";
     card.innerHTML =
       '<button type="button" id="admissionClose" aria-label="Close" style="position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#eaf3fa;color:#163b58;font-size:25px">×</button>' +
@@ -141,11 +147,17 @@
   }
 
   window.openForm = function () {
-    if (!built && document.readyState !== "loading") build();
-    if (built) show();
-    else document.addEventListener("DOMContentLoaded", function () { if (build()) show(); }, { once: true });
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () { if (build()) show(); }, { once: true });
+      return true;
+    }
+    if (!built && !build()) return false;
+    return show();
   };
   window.closeAdmissionForm = hide;
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && box && box.style.display !== "none") hide();
+  });
 
   document.addEventListener("click", function (event) {
     var trigger = event.target && event.target.closest ? event.target.closest('[onclick*="openForm"],[data-open-admission]') : null;
