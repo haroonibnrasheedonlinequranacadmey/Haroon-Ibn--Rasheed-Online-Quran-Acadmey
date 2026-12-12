@@ -140,6 +140,7 @@
     if (!img) {
       img = document.createElement('img');
       img.alt = 'Haroon Ibn Rasheed Online Quran Academy';
+      img.width = 58; img.height = 58; img.decoding = 'async'; img.fetchPriority = 'low';
       img.src = logoUrl();
       el.replaceChildren(img);
     } else {
