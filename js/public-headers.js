@@ -108,7 +108,7 @@
       .page-public-header:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,34,58,.78),rgba(5,64,88,.50),rgba(7,57,74,.38));}
       .page-public-header .ph-inner{position:relative;z-index:2;width:min(1180px,92%);margin:auto;padding:70px 0 62px;}
       .page-public-header .ph-kicker{font-size:13px;letter-spacing:2px;font-weight:800;color:#f5c84b;margin-bottom:10px;}
-      .page-public-header h1{margin:0 0 12px;font-size:clamp(34px,5vw,58px);line-height:1.08;color:#fff;}
+      .page-public-header h1,.page-public-header .hero-title{margin:0 0 12px;font-size:clamp(34px,5vw,58px);line-height:1.08;color:#fff;font-weight:800;}
       .page-public-header p{margin:0;max-width:760px;font-size:17px;line-height:1.65;color:#eef6ff;}
       .page-public-dots{display:flex;gap:7px;margin-top:22px;}
       .page-public-dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);}
@@ -215,7 +215,8 @@
     if (!section) {
       section = document.createElement('section');
       section.className = 'page-public-header';
-      section.innerHTML = '<div class="ph-slides"></div><div class="ph-inner"><div class="ph-kicker"></div><h1></h1><p></p><div class="page-public-dots" aria-hidden="true"></div></div>';
+      const heroTitle = page === 'about' ? '<div class="hero-title"></div>' : '<h1></h1>';
+      section.innerHTML = '<div class="ph-slides"></div><div class="ph-inner"><div class="ph-kicker"></div>'+heroTitle+'<p></p><div class="page-public-dots" aria-hidden="true"></div></div>';
       main.insertBefore(section, main.firstChild);
     } else {
       section.classList.add('page-public-header');
@@ -236,9 +237,11 @@
         kicker.className = 'ph-kicker';
         inner.prepend(kicker);
       }
-      if (!inner.querySelector('h1')) {
-        const h1 = document.createElement('h1');
-        inner.appendChild(h1);
+      const titleSelector = page === 'about' ? '.hero-title' : 'h1';
+      if (!inner.querySelector(titleSelector)) {
+        const title = document.createElement(page === 'about' ? 'div' : 'h1');
+        if (page === 'about') title.className = 'hero-title';
+        inner.appendChild(title);
       }
       if (!inner.querySelector('p')) {
         const p = document.createElement('p');
@@ -257,10 +260,10 @@
     section.style.marginTop = '0';
     const inner = section.querySelector('.ph-inner, .page-hero-content, .hero-content');
     const kicker = inner.querySelector('.ph-kicker');
-    const h1 = inner.querySelector('h1');
+    const title = inner.querySelector(page === 'about' ? '.hero-title' : 'h1');
     const p = inner.querySelector('p');
     kicker.textContent = info[0];
-    h1.textContent = info[1];
+    title.textContent = info[1];
     p.textContent = info[2];
 
     let bg = section.querySelector('.ph-slides');
