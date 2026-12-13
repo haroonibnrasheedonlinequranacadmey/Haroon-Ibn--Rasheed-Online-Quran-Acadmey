@@ -267,6 +267,11 @@
 
         </div>
 
+        <div>
+          <label>Invoice (optional)</label>
+          <select class="input" id="invoiceId"><option value="">No invoice allocation</option></select>
+        </div>
+
 
         <!-- COURSE -->
 
@@ -817,7 +822,7 @@ async function loadStudents() {
       .from("students")
 
       .select(
-        "id,full_name,status,course"
+        "id,user_id,account_id,full_name,status,course"
       )
 
       .order(
@@ -873,7 +878,8 @@ async function loadStudents() {
 
 
       option.value =
-        student.id;
+        student.user_id || student.account_id || student.id;
+      option.dataset.studentRecordId = student.id;
 
 
       option.textContent =
@@ -888,6 +894,29 @@ async function loadStudents() {
     }
   );
 
+}
+
+
+async function loadInvoicesForStudent(includeInvoiceId){
+  const select=document.getElementById("studentId");
+  const option=select.options[select.selectedIndex];
+  const studentRecordId=option?.dataset?.studentRecordId;
+  const invoiceSelect=document.getElementById("invoiceId");
+  invoiceSelect.innerHTML='<option value="">No invoice allocation</option>';
+  if(!studentRecordId)return;
+  const result=await db.from("academy_student_invoices")
+    .select("id,billing_period,due_date,amount,paid_amount,currency,status")
+    .eq("student_id",studentRecordId)
+    .order("billing_period",{ascending:false});
+  if(result.error){showMessage(result.error.message,true);return;}
+  (result.data||[]).filter(invoice=>["unpaid","partially_paid"].includes(invoice.status)||invoice.id===includeInvoiceId).forEach(invoice=>{
+    const balance=Math.max(Number(invoice.amount)-Number(invoice.paid_amount||0),0);
+    const opt=document.createElement("option");
+    opt.value=invoice.id;
+    opt.dataset.currency=invoice.currency;
+    opt.textContent=invoice.billing_period+" · "+invoice.currency+" "+balance.toFixed(2)+" due";
+    invoiceSelect.appendChild(opt);
+  });
 }
 
 
@@ -1029,7 +1058,8 @@ async function loadPayments() {
         paid_at,
         payment_date,
         created_at,
-        updated_at
+        updated_at,
+        invoice_id
       `)
 
       .order(
@@ -1101,9 +1131,8 @@ function studentName(id) {
     students.find(
       function(item) {
 
-        return String(
-          item.id
-        ) === String(id);
+        return [item.id,item.user_id,item.account_id]
+          .some(value=>value && String(value)===String(id));
 
       }
     );
@@ -1550,6 +1579,9 @@ document
         student_id:
           studentId,
 
+        invoice_id:
+          document.getElementById("invoiceId").value || null,
+
         course:
           document.getElementById(
             "course"
@@ -1711,7 +1743,7 @@ document
    EDIT
 ===================================================== */
 
-function editPayment(id) {
+async function editPayment(id) {
 
   const payment =
     payments.find(
@@ -1734,6 +1766,9 @@ function editPayment(id) {
     "studentId"
   ).value =
     payment.student_id;
+
+  await loadInvoicesForStudent(payment.invoice_id);
+  document.getElementById("invoiceId").value=payment.invoice_id||"";
 
 
   document.getElementById(
@@ -2060,6 +2095,8 @@ function resetForm() {
   ).value =
     "";
 
+  document.getElementById("invoiceId").innerHTML='<option value="">No invoice allocation</option>';
+
 
   document.getElementById(
     "currency"
@@ -2126,6 +2163,8 @@ function resetFilters() {
    RUN
 ===================================================== */
 
+document.getElementById("studentId").addEventListener("change",loadInvoicesForStudent);
+document.getElementById("invoiceId").addEventListener("change",()=>{const option=document.getElementById("invoiceId").selectedOptions[0];if(option?.dataset?.currency)document.getElementById("currency").value=option.dataset.currency;});
 load();
 
 </script>
