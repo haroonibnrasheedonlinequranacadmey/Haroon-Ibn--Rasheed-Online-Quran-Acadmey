@@ -4058,7 +4058,7 @@ async function studentLeaves(g){
 
   const result =
     await db
-      .from('leave_requests')
+      .from('leaves')
       .select('*')
       .eq('academy_id',window.ACTIVE_ACADEMY_ID)
       .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
@@ -4175,7 +4175,7 @@ async function teacherLeaves(g){
 
   const result =
     await db
-      .from('leave_requests')
+      .from('teacher_leaves')
       .select('*')
       .eq('academy_id',window.ACTIVE_ACADEMY_ID)
       .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
