@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/multi-academy-saas
+      - fix/saas-validation-jsonld-regex
       - fix/saas-release-validation-and-status
   pull_request:
     branches:
@@ -54,7 +55,7 @@ jobs:
               "platform-admin/login.html",
               "platform-admin/dashboard.html",
           ]
-          pattern = re.compile(r"<script\b(?![^>]*\bsrc=)(?![^>]*\btype=["']application/ld\+json["'])[^>]*>(.*?)</script>", re.I | re.S)
+          pattern = re.compile(r"<script\b(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>(.*?)</script>", re.I | re.S)
           for name in files:
               source = pathlib.Path(name).read_text(encoding="utf-8")
               blocks = pattern.findall(source)
