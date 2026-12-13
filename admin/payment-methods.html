@@ -7,4 +7,5 @@ document.getElementById('form').addEventListener('submit',async e=>{e.preventDef
 async function togglePay(id,val){const {error}=await db.from('payment_methods').update({enabled:val}).eq('id',id);if(error)showMsg('msg',error.message,'error');else load();}
 async function delPay(id){if(!confirm('Delete this payment method?'))return;const {error}=await db.from('payment_methods').delete().eq('id',id);if(error)showMsg('msg',error.message,'error');else load();}
 load();
-</script><script src="../js/admin-theme.js?v=20261213-readable"></script></body></html>
+</script><script src="../js/admin-theme.js?v=20261213-readable"></script><script src="../js/admin-wallpaper.js?v=20261213-global"></script>
+</body></html>
