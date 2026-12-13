@@ -52,7 +52,7 @@ jobs:
               "platform-admin/login.html",
               "platform-admin/dashboard.html",
           ]
-          pattern = re.compile(r"<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", re.I | re.S)
+          pattern = re.compile(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.I | re.S)
           for name in files:
               source = pathlib.Path(name).read_text(encoding="utf-8")
               blocks = pattern.findall(source)
