@@ -100,3 +100,9 @@ These findings are not by themselves proof of a tenant data leak; they require c
 - Draft pull request #10 was opened against `main`.
 - No database schema, tenant data, auth configuration, SMTP secrets, DNS, or subscription pricing were changed.
 - Do not deploy this branch until GitHub Actions checks pass and authenticated owner/teacher/student/parent browser tests confirm the tenant branding reads the correct academy. Public marketing pages and custom-domain routing are still not covered by this incremental change.
+
+## CI follow-up (2026-12-13)
+
+- The JavaScript syntax step passed for the shared config, teacher data script, admin/portal scripts, owner workspace and platform dashboard.
+- The first inline-script validation attempt exposed a validator defect: it treated JSON-LD structured data as executable JavaScript.
+- Corrected the validator on `main` in PR #13 to skip JSON-LD blocks while continuing to parse inline JavaScript. The updated main-branch workflow will re-run this PR's checks; do not consider inline validation passed until that run completes successfully.
