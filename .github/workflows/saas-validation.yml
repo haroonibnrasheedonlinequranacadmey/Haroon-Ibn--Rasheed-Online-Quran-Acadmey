@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/multi-academy-saas
+      - feat/academy-owner-branding-and-portal-white-label
       - fix/saas-validation-jsonld-regex
       - fix/saas-release-validation-and-status
   pull_request:
