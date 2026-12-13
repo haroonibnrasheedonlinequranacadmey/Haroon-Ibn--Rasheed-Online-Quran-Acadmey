@@ -45,17 +45,31 @@ window.applyAcademyBranding = function (academy) {
   });
   if (title) document.title = title + (document.title.includes(' | ') ? ' | ' + document.title.split(' | ').slice(1).join(' | ') : '');
   const socialLinks = academy.social_links && typeof academy.social_links === 'object' ? academy.social_links : {};
-  const iconText = {facebook:'f',instagram:'◎',youtube:'▶',tiktok:'♪'};
+  const icons = {
+    facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6v3.1h2.7v8z"/></svg>',
+    instagram:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>',
+    youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.9 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9ZM9.7 15.5v-7l6 3.5z"/></svg>',
+    tiktok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.3 2.1 1.5 3.7 3.4 4.4v3.1a8.3 8.3 0 0 1-3.4-1.1v6.2a6.6 6.6 0 1 1-6.6-6.6c.4 0 .8 0 1.2.1v3.4a3.3 3.3 0 1 0 2.1 3.1V3z"/></svg>',
+    whatsapp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 3.9A11.7 11.7 0 0 0 2 17.8L.5 23.5l5.8-1.5A11.7 11.7 0 0 0 20 3.9ZM12 21a9 9 0 0 1-4.6-1.3l-.3-.2-3.4.9.9-3.3-.2-.4A9 9 0 1 1 12 21Zm5-6.7c-.3-.1-1.6-.8-1.9-.9s-.5-.1-.7.2-.7.9-.9 1.1-.3.2-.6.1a7.3 7.3 0 0 1-2.2-1.4 8.2 8.2 0 0 1-1.5-1.9c-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.8-1.9c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.8 1.1 3 .2.3 2 2.9a9.7 9.7 0 0 0 4.1 2.5c.5.2 1 .3 1.4.2.4-.1 1.6-.7 1.8-1.3s.2-1.1.2-1.2-.2-.2-.5-.3Z"/></svg>',
+    message:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h18v13H8l-5 4z"/></svg>'
+  };
   document.querySelectorAll('.student-footer-social, .tf-social').forEach(container => {
     container.replaceChildren();
-    Object.entries(iconText).forEach(([key,label]) => {
-      const href = String(socialLinks[key] || '').trim();
-      if (!/^https:\/\//i.test(href)) return;
+    Object.entries(socialLinks).forEach(([key,hrefValue]) => {
+      const href = String(hrefValue || '').trim();
+      if (!icons[key] || !/^https:\/\//i.test(href)) return;
       const a = document.createElement('a');
       a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.setAttribute('aria-label', key); a.title = key.charAt(0).toUpperCase()+key.slice(1);
-      a.textContent = label; container.appendChild(a);
+      a.innerHTML = icons[key]; container.appendChild(a);
     });
+    const phone = String(academy.whatsapp || '').replace(/\D/g,'');
+    if (phone) {
+      const wa = document.createElement('a'); wa.href = 'https://wa.me/'+phone; wa.target='_blank'; wa.rel='noopener noreferrer'; wa.setAttribute('aria-label','WhatsApp'); wa.title='WhatsApp'; wa.innerHTML=icons.whatsapp; container.appendChild(wa);
+    }
+    const msg = document.createElement('a');
+    msg.href = location.pathname.includes('/teacher/') ? 'messages.html' : 'messages.html';
+    msg.setAttribute('aria-label','Message academy admin'); msg.title='Message academy admin'; msg.innerHTML=icons.message; container.appendChild(msg);
     container.hidden = !container.children.length;
   });
   document.querySelectorAll('[data-academy-contact-phone]').forEach(el => { el.textContent = academy.phone || ''; });
