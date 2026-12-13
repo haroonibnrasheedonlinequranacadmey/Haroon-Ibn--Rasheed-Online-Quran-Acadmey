@@ -53,7 +53,7 @@ async function loadAll(){
    return '<tr><td>'+safe(name)+'</td><td>'+safe(x.start_date)+' – '+safe(x.end_date)+'</td><td>'+safe(x.reason||'—')+(x.admin_note?'<div class="leave-note">'+safe(x.admin_note)+'</div>':'')+'</td><td>'+safe(x.created_at?new Date(x.created_at).toLocaleDateString():'—')+'</td><td><span class="leave-status">'+safe(status)+'</span></td><td>'+action+'</td></tr>';
   }).join(''):'<tr><td colspan="6">No teacher leave requests.</td></tr>';
  }
- const other=await adminDB.from('leaves').select('id,academy_id,student_id,teacher_id,start_date,end_date,leave_date,reason,status,created_at,approved_by,approved_at').eq('academy_id',academyId).order('created_at',{ascending:false});
+ const other=await adminDB.from('leaves').select('id,academy_id,student_id,teacher_id,start_date,end_date,leave_date,reason,status,admin_note,created_at,approved_by,approved_at').eq('academy_id',academyId).order('created_at',{ascending:false});
  if(other.error){$('otherRows').innerHTML='<tr><td colspan="5">'+safe(other.error.message)+'</td></tr>';}
  else{
   const items=other.data||[];
