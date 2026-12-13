@@ -311,4 +311,22 @@ on public.site_settings
 for select to anon,authenticated
 using (academy_id=public.public_academy_id());
 
+
+-- Students may submit a leave request for their own student record only.
+drop policy if exists student_submit_own_leaves on public.leaves;
+create policy student_submit_own_leaves
+on public.leaves
+for insert to authenticated
+with check (
+  status='pending'
+  and approved_by is null
+  and approved_at is null
+  and exists (
+    select 1 from public.students s
+    where s.id=leaves.student_id
+      and s.academy_id=leaves.academy_id
+      and coalesce(s.user_id,s.account_id)=auth.uid()
+  )
+);
+
 commit;
