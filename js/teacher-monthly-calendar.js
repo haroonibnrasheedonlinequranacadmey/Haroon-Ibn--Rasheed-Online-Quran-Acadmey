@@ -3,6 +3,7 @@
 const zone="Asia/Karachi";
 const shortDays=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 let monthCursor=null,activeView="week";
+function currentTimezone(){return typeof teacherTimezone!=="undefined"&&teacherTimezone?teacherTimezone:zone;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setup(){
  const header=document.querySelector(".schedule-header"),message=document.getElementById("messageArea");
@@ -20,7 +21,7 @@ function setup(){
  toolbar.querySelectorAll("[data-calendar-view]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.calendarView)));
  document.getElementById("teacherMonthPrev").addEventListener("click",()=>{monthCursor=monthCursor.minus({months:1});renderMonth();});
  document.getElementById("teacherMonthNext").addEventListener("click",()=>{monthCursor=monthCursor.plus({months:1});renderMonth();});
- document.getElementById("teacherMonthToday").addEventListener("click",()=>{monthCursor=luxon.DateTime.now().setZone(window.teacherTimezone||zone).startOf("month");renderMonth();});
+ document.getElementById("teacherMonthToday").addEventListener("click",()=>{monthCursor=luxon.DateTime.now().setZone(currentTimezone()).startOf("month");renderMonth();});
  monthCursor=luxon.DateTime.now().setZone(window.teacherTimezone||zone).startOf("month");
  if(typeof window.loadTeacherSchedule==="function"&&!window.loadTeacherSchedule.__calendarWrapped){
   const original=window.loadTeacherSchedule;
