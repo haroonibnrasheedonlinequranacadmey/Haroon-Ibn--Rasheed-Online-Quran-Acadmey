@@ -55,11 +55,11 @@
 6. `protect_tenant_admin_fields`
 7. `lock_legacy_credentials_table`
 8. `registration_rate_limit`
-9. `server_managed_memberships`\n10. `erase_legacy_plaintext_passwords`\n11. `schedule_conflict_protection_and_private_storage`\n12. `secure_parent_portal_overview`\n13. `allow_parent_profile_role`\n14. `tighten_academy_membership_privileges`\n15. `revoke_anon_academy_membership_access`\n16. `scope_private_storage_to_linked_records`\n17. `harden_definer_function_execute_grants`\n18. `restore_authenticated_platform_payment_review`\n19. `schedule_subscription_lifecycle`\n20. `allow_platform_admin_private_payment_proofs`
+9. `server_managed_memberships`\n10. `erase_legacy_plaintext_passwords`\n11. `schedule_conflict_protection_and_private_storage`\n12. `secure_parent_portal_overview`\n13. `allow_parent_profile_role`\n14. `tighten_academy_membership_privileges`\n15. `revoke_anon_academy_membership_access`\n16. `scope_private_storage_to_linked_records`\n17. `harden_definer_function_execute_grants`\n18. `restore_authenticated_platform_payment_review`\n19. `schedule_subscription_lifecycle`\n20. `allow_platform_admin_private_payment_proofs`\n21. `expand_parent_portal_learning_and_billing`\n22. `support_multi_academy_parent_accounts`
 
 ## Verification performed
 
-- Confirmed the configured Supabase project reference matches `olxytsmwqkrrnutsegtr`.\n- Confirmed all 20 migration files in this branch have filenames/versions matching the 20 migrations recorded in the Supabase database.
+- Confirmed the configured Supabase project reference matches `olxytsmwqkrrnutsegtr`.\n- Confirmed all 22 migration files in this branch have filenames/versions matching the 22 migrations recorded in the Supabase database.
 - Confirmed 1 first-tenant academy, 1 active platform-admin account, and 11 active first-tenant memberships.
 - Confirmed existing tenant records remain present: 2 students, 10 teachers, 8 courses, 3 recurring class schedules, 11 class-access rows, 34 messages, 82 site settings and other existing content.
 - Checked all 32 tenant-owned tables: zero rows have a null `academy_id`.
@@ -79,7 +79,7 @@
 - The existing admin/teacher/student pages have not all been converted to load tenant branding and filter every workflow by the selected academy.
 - The new owner workspace is a first functional control surface, not yet a replacement for every legacy management page.
 - Teacher-specific calendars, slot availability, holiday/break rules and a full browser scheduling workflow remain incomplete; database-level recurring teacher/student overlap prevention is now active.
-- Parent invitation and a basic linked-student/schedule dashboard are implemented. Parent billing, attendance history, report cards, messaging, consent and multi-child management UX still need expansion and real-account testing.
+- Parent invitations and a linked-student dashboard are implemented. The dashboard now includes recurring schedules, recent lesson progress, attendance history and fee history, and supports parents linked across multiple academies. Parent messaging, consent workflows and real-account testing remain.
 - Custom-domain verification and public tenant-domain routing UI are not yet complete. The domain registry and lookup helper are present.
 - A private tenant-scoped storage bucket and RLS policies are created. Upload widgets and payment-proof attachment integration into the existing payment screens are not yet complete.
 - Scheduled subscription expiry, grace reminders, automated suspension jobs, MRR reporting and payment gateway integration are not yet complete.
