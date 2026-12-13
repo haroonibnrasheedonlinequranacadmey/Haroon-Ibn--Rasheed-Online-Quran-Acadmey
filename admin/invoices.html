@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Invoices | Admin</title><link rel="stylesheet" href="../css/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script><script src="../js/admin-ops.js"></script><script src="../js/academy-settings.js"></script>
+<style>.invoice-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.invoice-form label{display:grid;gap:6px;font-weight:700}.invoice-form input,.invoice-form select,.invoice-form textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d7e1e9;border-radius:9px;font:inherit}.muted-note{color:#64748b;font-size:13px;line-height:1.5}.amount{font-variant-numeric:tabular-nums;white-space:nowrap}.status{font-weight:800;text-transform:capitalize}.status.unpaid{color:#a15c08}.status.partially_paid{color:#17679a}.status.paid{color:#167344}.status.void{color:#64748b}</style></head>
+<body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="parents.html">Parents & Guardians</a><a href="fees.html">Fee Settings</a><a class="active" href="invoices.html">Invoices</a><a href="payments.html">Payments</a><a href="expenses.html">Expenses</a><a href="financial-reports.html">Financial Reports</a><a href="salaries.html">Teacher Salaries</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a></nav></aside>
+<main class="main"><div class="top"><div><h1>Student Invoices</h1><p class="muted-note">Create monthly fee invoices using the actual amount and currency agreed with each family. No fee prices are prefilled or invented.</p></div><button class="btn" type="button" onclick="loadPage()">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<section class="card"><h2>Create Invoice</h2><form id="invoiceForm" class="invoice-form">
+<label>Student<select id="studentId" required><option value="">Select student…</option></select></label>
+<label>Billing Month<input id="billingPeriod" type="month" required></label>
+<label>Due Date<input id="dueDate" type="date" required></label>
+<label>Amount<input id="amount" type="number" min="0.01" step="0.01" required></label>
+<label>Currency<select id="currency" required><option value="">Select currency…</option><option>PKR</option><option>USD</option><option>GBP</option><option>EUR</option><option>AED</option><option>CAD</option></select></label>
+<label style="grid-column:1/-1">Notes<textarea id="notes" rows="2" maxlength="1000"></textarea></label>
+<div style="display:flex;align-items:end"><button class="btn" type="submit">Create Invoice</button></div>
+</form><p class="muted-note">Invoices are created manually because the academy's fee configuration table is currently empty. Once you enter the real fee amount, the invoice balance and payment allocation will be tracked automatically.</p></section>
+<section class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>Invoice Register</h2><select id="statusFilter" onchange="renderRows()" class="input" style="max-width:200px"><option value="">All statuses</option><option value="unpaid">Unpaid</option><option value="partially_paid">Partially paid</option><option value="paid">Paid</option><option value="void">Void</option></select></div>
+<div class="table-wrap"><table class="table"><thead><tr><th>Student</th><th>Billing Month</th><th>Due Date</th><th>Invoice</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"><tr><td colspan="8">Loading…</td></tr></tbody></table></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db=window.adminDB||window.academyDB||window.supabase.createClient((window.SUPABASE_CONFIG||{}).url,(window.SUPABASE_CONFIG||{}).anonKey);window.academyDB=db;
+let academyId=null,students=[],invoices=[];
+function message(t,error=false){$('msg').textContent=t;$('msg').style.color=error?'#b91c1c':'#166534';}
+async function loadPage(){
+ if(!(await adminGuardLocal()))return;
+ const auth=await db.auth.getUser();academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){const m=await db.from('academy_members').select('academy_id').eq('user_id',auth.data?.user?.id).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();academyId=m.data?.academy_id||null;}
+ if(!academyId){message('No active academy owner/admin membership was found.',true);return;}
+ const s=await db.from('students').select('id,full_name,course,status').eq('academy_id',academyId).order('full_name');
+ if(s.error){message(s.error.message,true);return;}students=s.data||[];
+ $('studentId').innerHTML='<option value="">Select student…</option>'+students.map(x=>'<option value="'+x.id+'">'+safe(x.full_name||'Student')+' · '+safe(x.course||'Course')+'</option>').join('');
+ await loadInvoices();
+}
+async function loadInvoices(){
+ const r=await db.from('academy_student_invoices').select('id,student_id,billing_period,due_date,amount,paid_amount,currency,status,notes,created_at').eq('academy_id',academyId).order('billing_period',{ascending:false}).limit(300);
+ if(r.error){message(r.error.message,true);return;}invoices=r.data||[];renderRows();
+}
+function renderRows(){
+ const status=$('statusFilter').value,items=invoices.filter(x=>!status||x.status===status);
+ $('rows').innerHTML=items.length?items.map(x=>{
+  const student=students.find(s=>s.id===x.student_id);
+  const balance=Math.max(Number(x.amount)-Number(x.paid_amount||0),0);
+  const action=x.status==='unpaid'&&Number(x.paid_amount||0)===0?'<button class="btn" onclick="voidInvoice(\''+x.id+'\')">Void</button>':'—';
+  return '<tr><td>'+safe(student?.full_name||'Student')+'</td><td>'+safe(x.billing_period)+'</td><td>'+safe(x.due_date)+'</td><td class="amount">'+safe(x.currency)+' '+Number(x.amount).toFixed(2)+'</td><td class="amount">'+safe(x.currency)+' '+Number(x.paid_amount||0).toFixed(2)+'</td><td class="amount">'+safe(x.currency)+' '+balance.toFixed(2)+'</td><td><span class="status '+safe(x.status)+'">'+safe(x.status.replace(/_/g,' '))+'</span></td><td>'+action+'</td></tr>';
+ }).join(''):'<tr><td colspan="8">No invoices found.</td></tr>';
+}
+$('invoiceForm').addEventListener('submit',async e=>{
+ e.preventDefault();const studentId=$('studentId').value,month=$('billingPeriod').value,due=$('dueDate').value,amount=Number($('amount').value),currency=$('currency').value;
+ if(!studentId||!month||!due||!Number.isFinite(amount)||amount<=0||!currency){message('Complete all required invoice fields.',true);return;}
+ const auth=await db.auth.getUser();
+ const payload={academy_id:academyId,student_id:studentId,billing_period:month+'-01',due_date:due,amount,currency,notes:$('notes').value.trim()||null,created_by:auth.data?.user?.id||null};
+ const button=$('invoiceForm').querySelector('button[type="submit"]');button.disabled=true;message('Creating invoice…');
+ const r=await db.from('academy_student_invoices').insert(payload);
+ button.disabled=false;if(r.error){message(r.error.message,true);return;}
+ $('invoiceForm').reset();message('Invoice created. It is now visible in the invoice register and parent portal after consent.');await loadInvoices();
+});
+async function voidInvoice(id){
+ const x=invoices.find(v=>v.id===id);if(!x||x.status!=='unpaid'||Number(x.paid_amount||0)>0)return;
+ if(!confirm('Void this unpaid invoice? This does not delete the record.'))return;
+ const r=await db.from('academy_student_invoices').update({status:'void'}).eq('id',id).eq('status','unpaid');
+ if(r.error){message(r.error.message,true);return;}message('Invoice marked void.');await loadInvoices();
+}
+loadPage();
+</script></body></html>
