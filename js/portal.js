@@ -3943,108 +3943,35 @@ async function studentAttendance(g){
 ===================================================== */
 
 async function studentCourses(g){
-
-  const uid =
-    g.s.user.id;
-
-
-  const result =
-    await db
-      .from('student_courses')
-      .select('*')
-      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
-      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
-      .order(
-        'created_at',
-        {
-          ascending:false
-        }
-      );
-
-
-  if(result.error){
-
-    set(
-      'coursesRows',
-      rowEmpty(
-        5,
-        result.error.message
-      )
-    );
-
-    return;
+  const uid=g.s.user.id;
+  const result=await db.from('student_enrollments')
+    .select('id,student_id,course_id,teacher_id,status,progress,enrolled_at,created_at')
+    .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+    .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
+    .order('created_at',{ascending:false});
+  if(result.error){set('coursesRows',rowEmpty(5,result.error.message));return;}
+  const enrollments=result.data||[];
+  if(!enrollments.length){set('coursesRows',rowEmpty(5,'No courses have been assigned to you yet.'));return;}
+  const ids=[...new Set(enrollments.map(x=>x.course_id).filter(Boolean))];
+  let courseMap={};
+  if(ids.length){
+    const cr=await db.from('courses').select('id,title,description,link_url,course_url,active,is_active')
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID).in('id',ids);
+    if(!cr.error)(cr.data||[]).forEach(x=>courseMap[String(x.id)]=x);
   }
-
-
-  const courses =
-    result.data || [];
-
-
-  if(!courses.length){
-
-    set(
-      'coursesRows',
-      rowEmpty(
-        5,
-        'No courses found.'
-      )
-    );
-
-    return;
-  }
-
-
-  set(
-    'coursesRows',
-    courses.map(
-      course=>`
-
-        <tr>
-
-          <td>
-            ${esc(
-              course.course ||
-              course.name ||
-              ''
-            )}
-          </td>
-
-          <td>
-            ${esc(
-              course.status ||
-              'active'
-            )}
-          </td>
-
-          <td>
-            ${esc(
-              course.start_date ||
-              ''
-            )}
-          </td>
-
-          <td>
-            ${esc(
-              course.end_date ||
-              ''
-            )}
-          </td>
-
-          <td>
-            ${esc(
-              course.progress ??
-              ''
-            )}
-          </td>
-
-        </tr>
-
-      `
-    ).join('')
-  );
-
+  set('coursesRows',enrollments.map(enrollment=>{
+    const course=courseMap[String(enrollment.course_id)]||{};
+    const title=course.title||'Assigned Quran Course';
+    const url=course.course_url||course.link_url||'';
+    return `<tr>
+      <td>${url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a>':esc(title)}</td>
+      <td>${esc(enrollment.status||'active')}</td>
+      <td>${esc(enrollment.enrolled_at?new Date(enrollment.enrolled_at).toLocaleDateString():'')}</td>
+      <td>—</td>
+      <td>${esc(enrollment.progress??0)}%</td>
+    </tr>`;
+  }).join(''));
 }
-
 
 /* =====================================================
    STUDENT LEAVES
