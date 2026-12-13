@@ -16,8 +16,16 @@
  html[data-admin-theme] body :is(.hero,.top){background:linear-gradient(135deg,var(--at-card2),var(--at-card))!important}
  html[data-admin-theme] body :is(.chat-body,.messages,.thread-body,.tz-results,.tz-result,.timezone-box,.timezone-preview,.day-check label,.weekly-grid th,.weekly-grid td,.slot,.thread,.contact,.composer,.chat-head,.tabs,.tab,.course-content,.course-actions,.course-form-box,.summary-card,.info-box,.empty-box,.loading,.setting-card,.settings-actions){background-color:var(--at-card2)!important}
  /* Text: high contrast regardless of hard-coded legacy colors. */
- html[data-admin-theme] body :is(h1,h2,h3,h4,h5,h6,p,label,span,strong,b,small,legend,th,td,li,dt,dd,em,.muted,.empty,.hint,.description,.subtitle,.stat-label,.stat-value,.section-title,.form-label,.field,.form-group,.setting-label,.fees-subtitle,.student-name,.student-id,.timezone-label,.timezone-value,.preview-title,.preview-row,.preview-row span,.preview-row strong,.tz-selected,.tz-result-main,.tz-result-sub,.contact-info,.contact-info small,.chat-head small,.chat-head strong,.file-meta,.file-meta b,.file-meta small,.panel h2,.course-content h3,.course-content p,.summary-label,.summary-value,.summary-note,.thread b,.thread small,.tab,.btnx.secondary){color:var(--at-text)!important}
+ html[data-admin-theme] body :is(h1,h2,h3,h4,h5,h6,p,label,strong,b,small,legend,th,td,li,dt,dd,em,.muted,.empty,.hint,.description,.subtitle,.stat-label,.stat-value,.section-title,.form-label,.field,.form-group,.setting-label,.fees-subtitle,.student-name,.student-id,.timezone-label,.timezone-value,.preview-title,.preview-row,.preview-row span,.preview-row strong,.tz-selected,.tz-result-main,.tz-result-sub,.contact-info,.contact-info small,.chat-head small,.chat-head strong,.file-meta,.file-meta b,.file-meta small,.panel h2,.course-content h3,.course-content p,.summary-label,.summary-value,.summary-note,.thread b,.thread small,.tab,.btnx.secondary){color:var(--at-text)!important}
  html[data-admin-theme] body :is(.muted,.empty,.hint,.description,.subtitle,.stat-label,.stat-sub,.fees-subtitle,.student-id,.small-note,.note,.timezone-label,.tz-result-sub,.contact-info small,.chat-head small,.file-meta small,.course-content p,.summary-label,.summary-note){color:var(--at-muted)!important}
+ /* Preserve semantic inline elements: avatar initials, chevrons, badges and colored indicators. */
+ html[data-admin-theme="dark"] body .avatar{background:#dff2fa!important;color:#075878!important}
+ html[data-admin-theme="light"] body .avatar{background:#dbeafe!important;color:#123b70!important}
+ html[data-admin-theme="blue"] body .avatar{background:#e7f3ff!important;color:#06407a!important}
+ html[data-admin-theme] body .chev{color:var(--at-muted)!important}
+ html[data-admin-theme] body .contact-info b{color:var(--at-text)!important}
+ html[data-admin-theme] body .contact-info small{color:var(--at-muted)!important}
+ html[data-admin-theme] body .badge{color:inherit}
  /* Inputs and native controls. */
  html[data-admin-theme] body :is(input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]),select,textarea,.input,.setting-input,.reschedule-form input){background:var(--at-input)!important;color:var(--at-text)!important;border:1px solid var(--at-line)!important;caret-color:var(--at-text)!important;color-scheme:inherit}
  html[data-admin-theme] body :is(input,textarea)::placeholder{color:var(--at-muted)!important;opacity:1!important}
