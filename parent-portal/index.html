@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1f3a">
+<title>Parent Portal | Haroon Ibn Rasheed Online Quran Academy</title>
+<link rel="icon" href="../assets/hr-logo-round.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/config.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243e;--line:#25415f;--text:#eef5ff;--muted:#a9bad0;--gold:#e5bd70}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#18385a 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px max(20px,calc((100% - 1080px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px}
+header img{width:48px;height:48px;object-fit:contain}header strong{display:block}header small{color:var(--muted)}
+main{max-width:1080px;margin:32px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+h1{font-size:clamp(25px,4vw,36px);margin:0}h2{font-size:20px;margin:0 0 12px}
+button{border:1px solid #47617d;border-radius:12px;padding:10px 16px;background:#183453;color:white;font-weight:700;cursor:pointer}
+#notice{padding:12px 15px;border:1px solid var(--line);border-radius:12px;color:var(--muted);margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:linear-gradient(145deg,#122a47,#0c1e34);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 35px #0003}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pill{border:1px solid #365472;border-radius:999px;padding:4px 10px;color:var(--gold);font-size:12px}
+.schedule{border-top:1px solid var(--line);padding:12px 0}.schedule:last-child{padding-bottom:0}.muted{color:var(--muted)}.empty{padding:28px;text-align:center}
+@media(max-width:600px){main{margin:22px auto}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><img src="../assets/hr-logo-round.png" alt=""><div><strong>Haroon Ibn Rasheed Online Quran Academy</strong><small>Parent & Guardian Portal</small></div></header>
+<main>
+<div class="top"><div><h1>Parent Dashboard</h1><div class="muted" id="welcome">Secure family learning overview</div></div><button id="logout">Sign out</button></div>
+<div id="notice" role="status">Checking your secure session…</div>
+<section id="children" class="grid" aria-live="polite"></section>
+</main>
+<script>
+"use strict";
+const cfg=window.SUPABASE_CONFIG||{};
+const db=window.supabase.createClient(cfg.url,cfg.anonKey);
+const notice=document.getElementById("notice");
+const target=document.getElementById("children");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showError(m){notice.textContent=m;notice.style.color="#ffd1d1";}
+async function start(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){location.href="../portal-login.html";return;}
+ const {data:profile}=await db.from("profiles").select("full_name,role").eq("id",session.user.id).maybeSingle();
+ if(!profile||profile.role!=="parent"){showError("This account is not registered as a parent. Please contact the academy administrator.");return;}
+ document.getElementById("welcome").textContent="Welcome, "+(profile.full_name||session.user.email);
+ const {data,error:rpcError}=await db.rpc("get_parent_portal_overview");
+ if(rpcError){showError("Could not load the linked student information. "+rpcError.message);return;}
+ const children=Array.isArray(data?.children)?data.children:[];
+ notice.textContent=children.length?children.length+" linked learner(s) found. Information is limited to students linked to your parent account.":"No students are linked to this parent account yet. Please contact the academy.";
+ target.innerHTML=children.map(child=>{
+  const schedules=Array.isArray(child.schedules)?child.schedules:[];
+  return '<article class="card"><h2>'+esc(child.full_name)+'</h2><div class="meta"><span class="pill">'+esc(child.status||"Status unavailable")+'</span>'+(child.course?'<span class="pill">'+esc(child.course)+'</span>':'')+'</div><p class="muted">Time zone: '+esc(child.timezone||"Not set")+'</p><h3>Recurring classes</h3>'+(schedules.length?schedules.map(s=>'<div class="schedule"><strong>'+esc(s.course||"Quran class")+'</strong><div class="muted">'+esc((s.days||[]).join(", "))+' · '+esc(s.time)+' · '+esc(s.duration_minutes)+' minutes</div><small class="muted">'+esc(s.timezone||child.timezone||"Academy time")+'</small></div>').join(""):'<p class="muted">No active recurring classes are scheduled.</p>')+'</article>';
+ }).join("");
+}
+document.getElementById("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="../portal-login.html";});
+start().catch(e=>showError(e.message||"Unable to load parent portal."));
+</script>
+</body>
+</html>
