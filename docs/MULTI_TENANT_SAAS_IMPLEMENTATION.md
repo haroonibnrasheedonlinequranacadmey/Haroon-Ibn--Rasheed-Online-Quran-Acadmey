@@ -55,7 +55,7 @@
 6. `protect_tenant_admin_fields`
 7. `lock_legacy_credentials_table`
 8. `registration_rate_limit`
-9. `server_managed_memberships`\n10. `erase_legacy_plaintext_passwords`\n11. `schedule_conflict_protection_and_private_storage`\n12. `secure_parent_portal_overview`
+9. `server_managed_memberships`\n10. `erase_legacy_plaintext_passwords`\n11. `schedule_conflict_protection_and_private_storage`\n12. `secure_parent_portal_overview`\n13. `allow_parent_profile_role`
 
 ## Verification performed
 
@@ -69,7 +69,7 @@
 - Confirmed anonymous public access resolved to the original academy domain: 8 public courses were visible and private student rows were not visible.
 - Confirmed tenant owners cannot change platform-controlled academy status or slug.
 - Confirmed legacy `account_credentials` is no longer readable by `anon` or `authenticated`.
-- Confirmed all three new Edge Functions are deployed and active; `academy-invite-member` is version 2 with parent invitations enabled.\n- Permanently erased both legacy plaintext password values while preserving the two credential metadata rows; verified zero non-null passwords remain.\n- Added and verified a database trigger that rejects recurring teacher/student schedule overlaps, including concurrent scheduling writes. A rollback-safe duplicate-slot test was rejected as expected.\n- Created a private `academy-private` Storage bucket (10 MB limit; JPEG/PNG/WebP/PDF only) with four tenant-membership-scoped Storage policies. Verified the bucket is private and all four policies exist.\n- Added a security-definer parent dashboard RPC that returns only children linked to the authenticated parent and their active recurring class schedule.
+- Confirmed all three new Edge Functions are deployed and active; `academy-invite-member` is version 2 with parent invitations enabled.\n- Permanently erased both legacy plaintext password values while preserving the two credential metadata rows; verified zero non-null passwords remain.\n- Added and verified a database trigger that rejects recurring teacher/student schedule overlaps, including concurrent scheduling writes. A rollback-safe duplicate-slot test was rejected as expected.\n- Created a private `academy-private` Storage bucket (10 MB limit; JPEG/PNG/WebP/PDF only) with four tenant-membership-scoped Storage policies. Verified the bucket is private and all four policies exist.\n- Added a security-definer parent dashboard RPC that returns only children linked to the authenticated parent and their active recurring class schedule.\n- Expanded the profile role constraint to include `parent`, matching the existing allowed academy membership role.
 - Confirmed the development branch is ahead of `main`; `main` remains unchanged.
 
 ## Not yet complete / not yet verified
