@@ -2358,7 +2358,7 @@ async function teacherClasses(g){
       await db
         .from('students')
         .select(
-          'id,full_name,timezone'
+          'id,full_name,timezone,user_id,account_id'
         )
         .in(
           'id',
@@ -2371,8 +2371,9 @@ async function teacherClasses(g){
       (sr.data || [])
         .forEach(
           s=>{
-            studentMap[s.id] =
-              s;
+            studentMap[s.id]=s;
+            if(s.user_id) studentMap[s.user_id]=s;
+            if(s.account_id) studentMap[s.account_id]=s;
           }
         );
 
