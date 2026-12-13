@@ -17,6 +17,19 @@
 form.send{display:flex;gap:8px;margin-top:10px}textarea{resize:vertical;min-height:48px;max-height:130px;flex:1;border:1px solid #d6e1e9;border-radius:10px;padding:12px;font:inherit}button{cursor:pointer}.send button,.primary{border:0;border-radius:10px;background:#08779d;color:#fff;padding:0 18px;font-weight:bold}button:disabled{opacity:.5;cursor:not-allowed}.notice{margin-top:10px;color:#126a43;font-size:13px;min-height:18px}.notice.bad{color:#b42318}
 #homeworkPanel{margin-top:16px}.upload{display:inline-flex;align-items:center;gap:8px;background:#edf7fc;border:1px dashed #4a9abb;color:#075878;border-radius:10px;padding:10px 13px;font-weight:bold;cursor:pointer}.upload input{display:none}.file-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #edf1f4}.file-icon{font-size:20px}.file-meta{display:grid;gap:3px;min-width:0;flex:1}.file-meta b{font-size:13px;overflow-wrap:anywhere}.file-meta small{font-size:11px;color:#718293}.small-btn{border:1px solid #d4e2eb;background:#fff;border-radius:8px;padding:7px 9px;color:#075878}.small-btn.danger{color:#b42318}.hint{background:#fff8e8;border:1px solid #f0dfb7;color:#77541a;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;margin-top:10px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.contact-list{max-height:220px}.messages{height:48vh;min-height:300px}.top{align-items:flex-start}.top h1{font-size:18px}.wrap{margin:12px auto}form.send button{padding:0 12px}}
+
+/* Private Chat layout and readable contact avatars across all global themes. */
+.wrap{width:100%;max-width:1180px;margin:24px auto;padding:0 clamp(12px,2vw,20px)}
+.layout{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:16px;width:100%;min-width:0}
+.layout>.panel{min-width:0}
+.contact-list{min-width:0}
+.contact{min-width:0;width:100%;color:var(--at-text,#17334c)}
+.contact-info{min-width:0;overflow-wrap:anywhere}
+.avatar{flex:0 0 38px;width:38px;height:38px;background:#dff2fa;color:#075878;font-weight:800;line-height:1}
+.chev{flex:0 0 auto}
+.messages{min-width:0;overflow-wrap:anywhere}
+.chat-head,.chat-head *{overflow-wrap:anywhere}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.contact-list{max-height:260px}.messages{height:48vh;min-height:280px}}
 </style>
 </head>
 <body data-chat-role="admin">
@@ -40,4 +53,4 @@ form.send{display:flex;gap:8px;margin-top:10px}textarea{resize:vertical;min-heig
 </section>
 </div>
 <script src="../js/academy-private-chat.js"></script>
-<script src="../js/admin-theme.js?v=20261213-readable"></script></body></html>
+<script src="../js/admin-theme.js?v=20261213-avatarfix"></script></body></html>
