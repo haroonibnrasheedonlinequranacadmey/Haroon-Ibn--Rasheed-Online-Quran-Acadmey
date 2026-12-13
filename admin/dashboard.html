@@ -88,11 +88,53 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradie
  #managementCenterGrid.app-launcher-grid .quick-btn{min-height:165px}
  #managementCenterGrid .app-icon{width:74px;height:74px;flex-basis:74px}
 }
+
+/* Full dashboard home-screen launcher: the classic dashboard remains available. */
+.dashboard-topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.dashboard-brand{min-width:220px;flex:1}
+.dashboard-top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dashboard-view-switch{display:flex;align-items:center;gap:6px;padding:5px;border-radius:15px;background:rgba(3,16,39,.62);border:1px solid rgba(129,194,255,.25)}
+.dashboard-view-switch button{border:0;border-radius:11px;padding:10px 14px;background:transparent;color:#eaf5ff;font-size:12px;font-weight:850;cursor:pointer}
+.dashboard-view-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#159fe6,#0759bb);box-shadow:0 7px 18px rgba(0,119,255,.28)}
+body.dashboard-home-app:before{opacity:.94;filter:saturate(1.08) brightness(.92)}
+body.dashboard-home-app:after{background:linear-gradient(135deg,rgba(2,9,24,.10),rgba(4,17,40,.20))}
+body.dashboard-home-app .main{max-width:1600px}
+body.dashboard-home-app .top{background:linear-gradient(135deg,rgba(7,29,68,.76),rgba(5,19,46,.60));border-color:rgba(142,204,255,.35);backdrop-filter:blur(14px)}
+body.dashboard-home-app .hero,
+body.dashboard-home-app .dashboard-grid,
+body.dashboard-home-app .visual-grid,
+body.dashboard-home-app .main>.card:not(:has(#managementCenterGrid)),
+body.dashboard-home-app .dashboard-two{display:none!important}
+body.dashboard-home-app .main>.card:has(#managementCenterGrid){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:12px 0!important;margin:0!important}
+body.dashboard-home-app .main>.card:has(#managementCenterGrid) .section-head{background:rgba(5,20,48,.38);border:1px solid rgba(164,211,255,.18);border-radius:15px;padding:12px 15px;backdrop-filter:blur(9px)}
+body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}
+body.dashboard-home-app #managementCenterGrid.app-launcher-grid .quick-btn{min-height:132px;padding:8px 4px 10px;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;gap:8px;justify-content:flex-start}
+body.dashboard-home-app #managementCenterGrid.app-launcher-grid .quick-btn:hover{transform:translateY(-4px);background:transparent!important;box-shadow:none!important}
+body.dashboard-home-app #managementCenterGrid .app-icon{width:76px;height:76px;flex-basis:76px;border-radius:23px;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.35)}
+body.dashboard-home-app #managementCenterGrid .app-icon svg{width:39px;height:39px}
+body.dashboard-home-app #managementCenterGrid .quick-label{font-size:13px;text-shadow:0 2px 5px rgba(0,0,0,.85);color:#fff;max-width:125px}
+body.dashboard-home-app #managementCenterGrid .app-open{display:none!important}
+body.dashboard-home-app .admin-wallpaper-tools{background:rgba(4,17,42,.45);backdrop-filter:blur(12px)}
+body.dashboard-home-app .management-heading .muted{color:#d9eaff}
+@media(min-width:1450px){body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 12px}body.dashboard-home-app #managementCenterGrid .app-icon{width:82px;height:82px;flex-basis:82px}}
+@media(max-width:1100px){body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){
+ .dashboard-topbar{align-items:flex-start}.dashboard-brand{min-width:100%}.dashboard-top-actions{width:100%;justify-content:space-between}
+ .dashboard-view-switch{flex:1}.dashboard-view-switch button{flex:1;padding:9px 7px;font-size:11px}
+ body.dashboard-home-app .main{padding:12px 10px 80px!important}
+ body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px}
+ body.dashboard-home-app #managementCenterGrid.app-launcher-grid .quick-btn{min-height:108px;padding:5px 1px}
+ body.dashboard-home-app #managementCenterGrid .app-icon{width:58px;height:58px;flex-basis:58px;border-radius:17px}
+ body.dashboard-home-app #managementCenterGrid .app-icon svg{width:30px;height:30px}
+ body.dashboard-home-app #managementCenterGrid .quick-label{font-size:10px;line-height:1.15;max-width:82px}
+}
+@media(max-width:360px){body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){body.dashboard-home-app #managementCenterGrid .quick-btn{transition:none}}
 </style>
 <script src="../js/academy-settings.js"></script></head>
 <body>
 <div class="admin-layout"><main class="main">
-<div class="top"><div><h1 data-academy-brand-name>HR Admin</h1><span class="muted">Haroon Ibn Rasheed Online Quran Academy • <b data-admin-name>Admin</b></span></div><button class="refresh-btn" id="refreshBtn">↻ Refresh</button></div>
+<div class="top dashboard-topbar"><div class="dashboard-brand"><h1 data-academy-brand-name>HR Admin</h1><span class="muted">Haroon Ibn Rasheed Online Quran Academy • <b data-admin-name>Admin</b></span></div><div class="dashboard-top-actions"><div class="dashboard-view-switch" role="group" aria-label="Dashboard home layout"><button type="button" data-home-layout="classic" aria-pressed="false">◉ Classic</button><button type="button" data-home-layout="app" aria-pressed="true">▦ App Launcher</button></div><button class="refresh-btn" id="refreshBtn">↻ Refresh</button></div></div>
 <section class="hero"><h2>Academy Management Center</h2><p>Manage students, teachers, courses, classes, admissions, payments, attendance, messages and the complete academy system from one professional dashboard.</p><span class="hero-chip" id="todayText">Loading...</span></section>
 
 <div class="admin-wallpaper-tools" aria-label="Dashboard appearance settings">
@@ -168,6 +210,17 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradie
  const grid=document.getElementById('managementCenterGrid');
  const input=document.getElementById('adminWallpaperInput');
  const reset=document.getElementById('resetAdminWallpaper');
+ const HOME_THEME_KEY='hir_admin_dashboard_home_theme_v1';
+ function renderHomeLayout(theme){
+  const selected=theme==='app'?'app':'classic';
+  document.body.classList.toggle('dashboard-home-app',selected==='app');
+  document.querySelectorAll('[data-home-layout]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.homeLayout===selected)));
+  try{localStorage.setItem(HOME_THEME_KEY,selected);}catch(error){}
+ }
+ let homeTheme='app';
+ try{homeTheme=localStorage.getItem(HOME_THEME_KEY)||'app';}catch(error){}
+ renderHomeLayout(homeTheme);
+ document.querySelectorAll('[data-home-layout]').forEach(button=>button.addEventListener('click',()=>renderHomeLayout(button.dataset.homeLayout)));
  const THEME_KEY='hir_admin_management_center_theme_v2';
  const DB_NAME='hir-admin-dashboard-preferences',STORE='preferences',PHOTO_KEY='dashboard-background';
  const iconPaths={
