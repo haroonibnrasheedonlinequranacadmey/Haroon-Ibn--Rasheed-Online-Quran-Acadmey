@@ -1,0 +1,102 @@
+# SaaS audit and completion roadmap — 2026-12-13
+
+This audit was prepared against the live repository and existing Supabase project. It supersedes contradictory historical deployment statements in MULTI_TENANT_SAAS_IMPLEMENTATION.md where noted.
+
+## Verified environment
+
+- Repository: `haroonibnrasheedonlinequranacadmey/Haroon-Ibn--Rasheed-Online-Quran-Acadmey`
+- Production branch: `main`
+- Main commit after SaaS foundation merge: `d4a20da2ced4bd166e0cfcb87304d5265a03a497`
+- Merged PR: #8, merged 2026-12-13 02:03 UTC.
+- Existing Supabase project: `olxytsmwqkrrnutsegtr`, status `ACTIVE_HEALTHY`, PostgreSQL 17.6.
+- No new Supabase project was created.
+- GitHub Pages deployment run #49054323710: build, report-build-status and deploy jobs all completed successfully.
+- The feature branch `feat/multi-academy-saas` has diverged from main (131 commits ahead, 1 behind at audit time). Do not merge it wholesale; subsequent work should branch from current main and cherry-pick only reviewed changes if needed.
+
+## Already implemented and present on main
+
+### Database and tenant foundation
+- 30 Supabase migrations are recorded as applied.
+- First academy tenant and tenant-membership/subscription architecture exist.
+- Tenant IDs, tenant RLS scope, membership helpers and server-managed membership creation are in place.
+- Existing tenant-owned rows were backfilled; earlier rollback-only tests covered tenant isolation and cross-tenant branding write rejection.
+- Legacy plaintext credential values were cleared; browser access to the old credential table was revoked.
+- Payment review, private payment-proof storage, parent-child links, subscription lifecycle records, teacher availability and holiday tables exist.
+- Subscription lifecycle cron is configured; reminders are currently in-app events, not email delivery.
+
+### Server functions
+- Active: `register-academy`
+- Active: `platform-invite-owner`
+- Active: `academy-invite-member`
+- Existing `create-portal-user` remains active.
+- New academy registration and invitations still require real-recipient email verification tests.
+
+### Frontend surfaces
+- Platform admin login/dashboard.
+- Academy owner registration/login/dashboard and setup/branding controls.
+- Parent portal.
+- Student fee proof upload.
+- Existing admin dashboard links to the SaaS control surface.
+- Existing teacher/student portal guards were updated for membership checks.
+
+### Scheduling
+- Owner workspace supports recurring schedule creation, availability windows and academy/teacher holidays.
+- Database triggers reject recurring teacher/student overlap, validate configured teacher availability and reject class sessions on applicable holidays.
+- A full teacher calendar, one-off slot booking UX, timezone conversion regression coverage, recurring session generation and attendance exception workflows are not yet complete.
+
+## Remaining work / release blockers
+
+1. **Tenant-aware white-label conversion across the existing app.** The owner workspace can edit branding, but not every existing public page, admin page, teacher portal, student portal, parent page, receipt, report and notification has been verified to load the active tenant's branding and tenant-scoped data. This is the largest functional gap.
+2. **Public academy routing and custom domains.** Domain registry/helper groundwork exists, but public slug/domain routing, verification, DNS/SSL workflow and end-to-end domain tests remain.
+3. **Email delivery.** SMTP provider and sender are not configured. Registration verification, owner/staff invitations, password recovery configuration and subscription/fee reminders have not been tested end-to-end with a real recipient. Gmail SMTP may be configured later; do not block unrelated work on it.
+4. **Real-account end-to-end tests.** The two-tenant isolation test was a rollback-only database simulation, not two real owner accounts and their teacher/student/parent accounts.
+5. **Scheduling completion.** Teacher-specific calendars, per-slot open/closed/break handling, timezone conversions, session generation and attendance exceptions need completion and browser tests.
+6. **Parent workflows.** Linked-child overview includes schedules, lesson progress, attendance and fee history; parent messaging and consent workflows remain incomplete.
+7. **Billing completion.** Configurable plans and manual payment review exist, but paid prices remain unset, automated outbound reminders are not active, payment gateway integration is absent, MRR/yearly revenue reporting needs verification, and full storage quota enforcement is incomplete.
+8. **Legacy data anomalies.** Two teacher records map to profiles/memberships with student roles, and one student record has no matching profile. Preserve these rows until identity mapping is confirmed; do not auto-correct.
+9. **Security cleanup.** Current Supabase advisor reports 4 anonymous-callable SECURITY DEFINER functions, 21 authenticated-callable SECURITY DEFINER functions, 129 multiple-permissive-policy performance findings, and leaked-password protection disabled. Review function-by-function before changing grants because existing public messaging, portal and tenant resolution flows may depend on them.
+10. **Regression coverage.** Real browser/mobile/laptop regression checks are still required for the public website, legacy admin/teacher/student workflows, Quran learning, Little Muslim Learners and Mishkat Al-Bayan.
+
+## Verified current advisor snapshot
+
+- Security warnings: 4 anonymous-callable SECURITY DEFINER functions; 21 authenticated-callable SECURITY DEFINER functions; leaked-password protection disabled.
+- Performance warnings: 129 multiple-permissive-policy findings.
+- Health checks completed without a reported health issue at audit time.
+
+These findings are not by themselves proof of a tenant data leak; they require careful review and regression testing before policy changes.
+
+## Safe next implementation sequence
+
+1. Work from a new branch created from current `main`; do not merge the divergent old feature branch.
+2. Map every existing route/page to its tenant identity source and data tables.
+3. Implement a shared tenant-context/branding resolver, then migrate existing page groups incrementally with fallback-safe behavior for the original academy.
+4. Add public academy slug routing and custom-domain verification without changing the existing academy's canonical route.
+5. Complete teacher calendar/slot workflows and parent messaging/consent.
+6. Complete subscription reporting, quota enforcement and configurable payment methods.
+7. Review security warnings individually, then run two-real-tenant role-based tests and full legacy app regression.
+8. Deploy only after branch checks pass and all changed routes are verified.
+
+## Explicit exclusions for this phase
+
+- SMTP/email provider setup is deferred at the owner's request; no Brevo account or paid email provider is required to continue other development.
+- Do not create another Supabase project.
+- Do not change the two teacher/student role anomalies without the owner's confirmation.
+- Do not invent subscription prices or publish paid plans without the owner's pricing decision.
+- Do not claim 100% completion or production readiness until the above release blockers are tested.
+
+## Incremental implementation added in this audit branch
+
+- Added `window.applyAcademyBranding()` to the shared `js/config.js`. It validates brand colors and HTTPS logo/favicon URLs, applies academy CSS variables, updates opted-in academy name/title/footer/description targets, and updates description metadata.
+- Existing admin guard now loads the active academy's branding after membership authorization.
+- Existing teacher/student portal guard now loads branding only after the exactly-one-active-membership check succeeds.
+- Owner workspace reuses the shared branding applicator.
+- Teacher and student dashboard headers now expose explicit academy-brand targets; teacher/student logo elements update when a tenant logo URL is configured.
+- Parent overview RPC already returns each linked child's `academy_id`. The parent page now attempts a tenant-filtered academy metadata lookup and displays each child's academy identity (name, title, optional HTTPS logo and validated theme colors) independently, which supports parents linked across multiple academies. If the lookup is unavailable, the legacy academy label remains as a safe fallback.
+- GitHub validation workflow now runs `node --check js/config.js` in addition to its existing application-script syntax checks.
+
+## Branch / review status
+
+- Changes are isolated in `audit/saas-completion-roadmap-2026-12-13`.
+- Draft pull request #10 was opened against `main`.
+- No database schema, tenant data, auth configuration, SMTP secrets, DNS, or subscription pricing were changed.
+- Do not deploy this branch until GitHub Actions checks pass and authenticated owner/teacher/student/parent browser tests confirm the tenant branding reads the correct academy. Public marketing pages and custom-domain routing are still not covered by this incremental change.
