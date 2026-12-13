@@ -298,6 +298,50 @@ body.dashboard-management-app .main>.card:has(#managementCenterGrid.app-launcher
  }
 }
 
+
+/* Complete straight-edge lighting for every dashboard panel, including the lower sections. */
+@keyframes academyPanelEdge {
+  0%,100% { border-color:#16d9ff; box-shadow:0 0 5px rgba(22,217,255,.42),inset 0 0 5px rgba(22,217,255,.10); }
+  20% { border-color:#20f3ad; box-shadow:0 0 7px rgba(32,243,173,.42),inset 0 0 6px rgba(32,243,173,.10); }
+  40% { border-color:#ffe16a; box-shadow:0 0 7px rgba(255,225,106,.38),inset 0 0 6px rgba(255,225,106,.09); }
+  60% { border-color:#ff64c7; box-shadow:0 0 7px rgba(255,100,199,.38),inset 0 0 6px rgba(255,100,199,.09); }
+  80% { border-color:#9274ff; box-shadow:0 0 7px rgba(146,116,255,.42),inset 0 0 6px rgba(146,116,255,.10); }
+}
+/* Header and hero */
+.dashboard-topbar,
+.hero,
+.admin-wallpaper-tools,
+/* All eight summary/stat cards */
+.dashboard-grid .card.stat,
+/* Academy Activity and Quick Health */
+.visual-grid > .card.chart-card,
+/* Main Management Center and Today's Classes panels */
+.main > .card,
+/* Every lower two-column panel: Recent Admissions, Student Payments,
+   Teacher Salary and Academy Overview */
+.main > .dashboard-two > .card {
+  border:2px solid #16d9ff !important;
+  animation:academyPanelEdge 5.2s linear infinite !important;
+  box-sizing:border-box;
+}
+/* Slightly stagger the color cycle so adjacent panels do not flash together. */
+.dashboard-grid .card.stat:nth-child(2n),
+.main > .dashboard-two > .card:nth-child(2n) {
+  animation-delay:-1.7s !important;
+}
+.visual-grid > .card.chart-card:nth-child(2) {
+  animation-delay:-2.5s !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .dashboard-topbar,.hero,.admin-wallpaper-tools,
+  .dashboard-grid .card.stat,.visual-grid > .card.chart-card,
+  .main > .card,.main > .dashboard-two > .card {
+    animation:none !important;
+    border-color:#20d9e8 !important;
+    box-shadow:0 0 6px rgba(32,217,232,.35) !important;
+  }
+}
+
 </style>
 <script src="../js/academy-settings.js"></script></head>
 <body>
