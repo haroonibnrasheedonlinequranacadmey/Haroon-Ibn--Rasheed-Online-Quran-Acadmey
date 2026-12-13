@@ -231,6 +231,15 @@ async function guard(role){
   window.ACTIVE_ACADEMY_ID = memberships[0].academy_id;
   window.ACTIVE_ACADEMY_ROLE = memberships[0].role;
 
+  try {
+    const academyResult = await db.from('academies')
+      .select('id,name,website_title,logo_url,favicon_url,primary_color,secondary_color,website_description,footer_content,whatsapp')
+      .eq('id', window.ACTIVE_ACADEMY_ID).maybeSingle();
+    if (academyResult.data) window.applyAcademyBranding?.(academyResult.data);
+  } catch (brandingError) {
+    console.warn('Academy branding could not be loaded:', brandingError);
+  }
+
   document
     .querySelectorAll('[data-name]')
     .forEach(x=>{
