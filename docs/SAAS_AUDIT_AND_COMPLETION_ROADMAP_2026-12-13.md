@@ -83,3 +83,20 @@ These findings are not by themselves proof of a tenant data leak; they require c
 - Do not change the two teacher/student role anomalies without the owner's confirmation.
 - Do not invent subscription prices or publish paid plans without the owner's pricing decision.
 - Do not claim 100% completion or production readiness until the above release blockers are tested.
+
+## Incremental implementation added in this audit branch
+
+- Added `window.applyAcademyBranding()` to the shared `js/config.js`. It validates brand colors and HTTPS logo/favicon URLs, applies academy CSS variables, updates opted-in academy name/title/footer/description targets, and updates description metadata.
+- Existing admin guard now loads the active academy's branding after membership authorization.
+- Existing teacher/student portal guard now loads branding only after the exactly-one-active-membership check succeeds.
+- Owner workspace reuses the shared branding applicator.
+- Teacher and student dashboard headers now expose explicit academy-brand targets; teacher/student logo elements update when a tenant logo URL is configured.
+- Parent overview RPC already returns each linked child's `academy_id`. The parent page now attempts a tenant-filtered academy metadata lookup and displays each child's academy identity (name, title, optional HTTPS logo and validated theme colors) independently, which supports parents linked across multiple academies. If the lookup is unavailable, the legacy academy label remains as a safe fallback.
+- GitHub validation workflow now runs `node --check js/config.js` in addition to its existing application-script syntax checks.
+
+## Branch / review status
+
+- Changes are isolated in `audit/saas-completion-roadmap-2026-12-13`.
+- Draft pull request #10 was opened against `main`.
+- No database schema, tenant data, auth configuration, SMTP secrets, DNS, or subscription pricing were changed.
+- Do not deploy this branch until GitHub Actions checks pass and authenticated owner/teacher/student/parent browser tests confirm the tenant branding reads the correct academy. Public marketing pages and custom-domain routing are still not covered by this incremental change.
