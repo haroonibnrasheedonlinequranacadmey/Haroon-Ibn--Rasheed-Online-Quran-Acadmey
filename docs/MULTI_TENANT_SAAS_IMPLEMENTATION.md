@@ -34,14 +34,14 @@
 
 - `register-academy` — public registration endpoint; validates inputs, checks public plans, applies database-backed rate limits, creates a Supabase Auth signup and first owner membership, and initializes tenant settings/subscription/usage.
 - `platform-invite-owner` — platform-admin-only owner invitation.
-- `academy-invite-member` — tenant owner/admin invitation for teachers and students, with subscription status and plan-limit checks.
+- `academy-invite-member` — tenant owner/admin invitation for teachers, students and parents; parent invitations require a student ID belonging to the same academy and create a scoped parent-student link. Teacher/student subscription limits remain enforced.
 - Existing `create-portal-user` function was not replaced.
 
 ### User interfaces added
 
 - `platform-admin/login.html` and `platform-admin/dashboard.html`: protected platform admin entry, academy creation, owner invitation, plan creation/edit/activation, subscription assignment, payment review, overview and audit list.
 - `academy-owner/register.html`: public academy registration form with plan selection and email verification flow.
-- `academy-owner/login.html` and `academy-owner/dashboard.html`: tenant owner workspace, setup wizard, branding editor, tenant-filtered statistics, teacher/student invitation and manual payment submission.
+- `academy-owner/login.html` and `academy-owner/dashboard.html`: tenant owner workspace, setup wizard, branding editor, tenant-filtered statistics, teacher/student invitations and manual payment submission.\n- `parent-portal/index.html`: authenticated parent/guardian dashboard displaying only linked learners and their active recurring class schedule; `portal-login.html` routes parent-role users to this portal.
 - Replaced the old account-credentials UI with a secure invitation flow. It no longer reads, stores, displays or copies passwords.
 - Added a protected entry point from the existing admin dashboard to the platform control panel.
 
@@ -55,7 +55,7 @@
 6. `protect_tenant_admin_fields`
 7. `lock_legacy_credentials_table`
 8. `registration_rate_limit`
-9. `server_managed_memberships`
+9. `server_managed_memberships`\n10. `erase_legacy_plaintext_passwords`\n11. `schedule_conflict_protection_and_private_storage`\n12. `secure_parent_portal_overview`
 
 ## Verification performed
 
@@ -69,7 +69,7 @@
 - Confirmed anonymous public access resolved to the original academy domain: 8 public courses were visible and private student rows were not visible.
 - Confirmed tenant owners cannot change platform-controlled academy status or slug.
 - Confirmed legacy `account_credentials` is no longer readable by `anon` or `authenticated`.
-- Confirmed all three new Edge Functions are deployed and active.
+- Confirmed all three new Edge Functions are deployed and active; `academy-invite-member` is version 2 with parent invitations enabled.\n- Permanently erased both legacy plaintext password values while preserving the two credential metadata rows; verified zero non-null passwords remain.\n- Added and verified a database trigger that rejects recurring teacher/student schedule overlaps, including concurrent scheduling writes. A rollback-safe duplicate-slot test was rejected as expected.\n- Created a private `academy-private` Storage bucket (10 MB limit; JPEG/PNG/WebP/PDF only) with four tenant-membership-scoped Storage policies. Verified the bucket is private and all four policies exist.\n- Added a security-definer parent dashboard RPC that returns only children linked to the authenticated parent and their active recurring class schedule.
 - Confirmed the development branch is ahead of `main`; `main` remains unchanged.
 
 ## Not yet complete / not yet verified
@@ -78,17 +78,17 @@
 - The two-tenant security test used a temporary tenant and transaction rollback, not two separate real sign-in accounts.
 - The existing admin/teacher/student pages have not all been converted to load tenant branding and filter every workflow by the selected academy.
 - The new owner workspace is a first functional control surface, not yet a replacement for every legacy management page.
-- Teacher-specific calendars, slot availability, holiday/break rules and database-level overlap prevention are not yet complete.
-- Parent invitation/linking and the full parent portal are not yet complete.
+- Teacher-specific calendars, slot availability, holiday/break rules and a full browser scheduling workflow remain incomplete; database-level recurring teacher/student overlap prevention is now active.
+- Parent invitation and a basic linked-student/schedule dashboard are implemented. Parent billing, attendance history, report cards, messaging, consent and multi-child management UX still need expansion and real-account testing.
 - Custom-domain verification and public tenant-domain routing UI are not yet complete. The domain registry and lookup helper are present.
-- Tenant-specific private storage buckets/paths, proof uploads and storage RLS are not yet complete.
+- A private tenant-scoped storage bucket and RLS policies are created. Upload widgets and payment-proof attachment integration into the existing payment screens are not yet complete.
 - Scheduled subscription expiry, grace reminders, automated suspension jobs, MRR reporting and payment gateway integration are not yet complete.
 - Browser-based responsive and regression testing of all legacy Quran, Little Muslim Learners and Mishkat Al-Bayan pages remains outstanding.
 - No pull request was merged and no production deployment was performed.
 
 ## Legacy plaintext password cleanup
 
-The old `account_credentials` table had two non-null password values. Its browser access and RLS policies have been disabled, and the old page was replaced with secure invitations. The password values themselves have **not** been erased because that irreversible data cleanup was blocked pending explicit authorization. No application UI can read them.
+The old `account_credentials` table had two non-null password values. Its browser access and RLS policies have been disabled, and the old page was replaced with secure invitations. The two legacy plaintext password values have now been permanently erased with an approved migration. Both credential metadata rows remain, and browser access remains revoked. Verification returned zero non-null password values.
 
 ## Access paths after deployment
 
