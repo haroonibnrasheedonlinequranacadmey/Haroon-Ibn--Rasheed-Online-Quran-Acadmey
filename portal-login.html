@@ -103,6 +103,7 @@ Create Student Account
 <a href="index.html">
 Back to Website
 </a>
+<a href="parent-portal/index.html">Parent / Guardian Portal</a>
 </div>
 </section>
 </main>
@@ -287,6 +288,13 @@ loginForm.addEventListener(
                 window.location.href =
                     "student/dashboard.html";
 
+                return;
+            }
+
+
+            if(role === "parent"){
+                message.textContent = "Opening Parent Portal...";
+                window.location.href = "parent-portal/index.html";
                 return;
             }
 
