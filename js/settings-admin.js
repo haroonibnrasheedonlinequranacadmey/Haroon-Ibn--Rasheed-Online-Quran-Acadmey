@@ -11,7 +11,7 @@ const SETTINGS_GROUPS={
 };
 let values={};
 async function initSettingsPage(){if(!window.db||!(await adminGuard()))return; const r=await db.from('site_settings').select('*').order('category').order('setting_key'); if(r.error){document.getElementById('status').textContent=r.error.message;document.getElementById('status').className='status err';return;} (r.data||[]).forEach(x=>values[x.setting_key]=x.setting_value); renderSettings();}
-function renderSettings(){const tabs=document.getElementById('tabs'),sections=document.getElementById('sections'); tabs.innerHTML='';sections.innerHTML=''; Object.entries(SETTINGS_GROUPS).forEach(([id,g],i)=>{const b=document.createElement('button');b.className='settings-tab'+(i===0?' active':'');b.textContent=g.title;b.onclick=()=>showSettingsGroup(id,b);tabs.appendChild(b); const sec=document.createElement('section');sec.id='group-'+id;sec.className='settings-section'+(i===0?' active':'');sec.innerHTML='<div class="settings-grid">'+g.items.map(([k,label,type,help])=>fieldHtml(k,label,type,help)).join('')+'</div>';sections.appendChild(sec);});}
+function renderSettings(){ensureAdminThemePanel();const tabs=document.getElementById('tabs'),sections=document.getElementById('sections'); tabs.innerHTML='';sections.innerHTML=''; Object.entries(SETTINGS_GROUPS).forEach(([id,g],i)=>{const b=document.createElement('button');b.className='settings-tab'+(i===0?' active':'');b.textContent=g.title;b.onclick=()=>showSettingsGroup(id,b);tabs.appendChild(b); const sec=document.createElement('section');sec.id='group-'+id;sec.className='settings-section'+(i===0?' active':'');sec.innerHTML='<div class="settings-grid">'+g.items.map(([k,label,type,help])=>fieldHtml(k,label,type,help)).join('')+'</div>';sections.appendChild(sec);});}
 function fieldHtml(k,label,type,help){let v=values[k];if(v===undefined)v=defaultValue(k,type);if(type==='bool')return `<div class="setting-card"><h3>${label}</h3><p>${help}</p><label class="switch"><input type="checkbox" data-key="${k}" ${String(v)==='true'?'checked':''}><span>Enabled</span></label></div>`;const input=type==='textarea'?`<textarea class="setting-input" rows="4" data-key="${k}">${esc(v)}</textarea>`:`<input class="setting-input" type="${type==='number'?'number':'text'}" data-key="${k}" value="${esc(v)}">`;return `<div class="setting-card"><h3>${label}</h3><p>${help}</p>${input}</div>`;}
 function defaultValue(k,type){const bool=['whatsapp_enabled','free_trial_enabled','student_panel_enabled','student_login_enabled','student_registration_enabled','student_profile_edit','student_schedule_enabled','student_fees_enabled','student_attendance_enabled','student_lessons_enabled','student_messages_enabled','student_notifications_enabled','student_sound_enabled','student_whatsapp_enabled','student_footer_enabled','teacher_panel_enabled','teacher_login_enabled','teacher_profile_edit','teacher_students_enabled','teacher_class_enabled','teacher_attendance_enabled','teacher_leaves_enabled','teacher_salary_enabled','teacher_schedule_enabled','teacher_lessons_enabled','teacher_messages_enabled','admin_teacher_messages_enabled','admin_teacher_auto_open','admin_teacher_sound','teacher_whatsapp_enabled','teacher_footer_enabled','admin_panel_enabled','admin_notifications_enabled','admin_message_sound','admin_auto_open_messages','admin_dashboard_stats','admin_activity_log','admin_security_logging','notification_badges','browser_notifications','message_auto_refresh','payment_reminders','payment_receipts','payment_confirmation','payment_methods_enabled','social_icons_enabled','floating_whatsapp_enabled'];return bool.includes(k)?'true':type==='number'?'0':'';}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -20,3 +20,25 @@ async function saveSettings(){const els=[...document.querySelectorAll('[data-key
 function findDescription(k){for(const g of Object.values(SETTINGS_GROUPS))for(const x of g.items)if(x[0]===k)return x[3]||'';return '';}
 function findCategory(k){for(const [id,g] of Object.entries(SETTINGS_GROUPS))if(g.items.some(x=>x[0]===k))return id;return 'general';}
 async function reloadSettings(){location.reload();}
+
+
+/* Theme picker displayed inside Academy Settings. Theme affects all Admin pages. */
+function ensureAdminThemePanel(){
+  if(document.getElementById('adminThemePanel'))return;
+  const panel=document.createElement('section');
+  panel.id='adminThemePanel';
+  panel.className='admin-theme-panel';
+  panel.innerHTML='<h2 style="margin:0;font-size:18px">🎨 Admin Panel Theme</h2>'+
+    '<p>Choose a readable theme for the complete Admin Panel. Your choice is saved on this device and applies across Admin pages.</p>'+
+    '<div class="admin-theme-options" role="group" aria-label="Choose admin panel theme">'+
+    '<button type="button" class="admin-theme-choice" data-admin-theme-choice="dark" aria-pressed="false">🌙 Dark / Black</button>'+
+    '<button type="button" class="admin-theme-choice" data-admin-theme-choice="light" aria-pressed="false">☀️ Light / White</button>'+
+    '<button type="button" class="admin-theme-choice" data-admin-theme-choice="blue" aria-pressed="false">💙 Full Blue</button>'+
+    '</div>';
+  const tabs=document.getElementById('tabs');
+  if(tabs)tabs.parentNode.insertBefore(panel,tabs);
+  const active=window.getAdminTheme?window.getAdminTheme():'dark';
+  panel.querySelectorAll('[data-admin-theme-choice]').forEach(btn=>{
+    btn.setAttribute('aria-pressed',String(btn.dataset.adminThemeChoice===active));
+  });
+}
