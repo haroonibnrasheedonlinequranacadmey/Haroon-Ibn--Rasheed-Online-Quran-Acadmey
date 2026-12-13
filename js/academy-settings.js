@@ -59,7 +59,64 @@
     applied=true;
     window.dispatchEvent(new CustomEvent('academy-settings-ready',{detail:s}));
   }
-  async function load(){try{const r=await db.from('site_settings').select('setting_key,setting_value');if(!r.error)apply((r.data||[]).reduce((o,x)=>(o[x.setting_key]=x.setting_value,o),{}));}catch(e){console.warn('Academy settings unavailable',e)}}
+  async function load(){
+    const path=String(location.pathname||'').toLowerCase();
+    const tenantRole=path.includes('/teacher/')?'teacher':path.includes('/student/')?'student':null;
+    if(tenantRole){
+      try{
+        const {data:{session}}=await db.auth.getSession();
+        if(!session){location.href='../portal-login.html';return;}
+        const membership=await db.from('academy_members')
+          .select('academy_id,role,status')
+          .eq('user_id',session.user.id).eq('role',tenantRole).eq('status','active');
+        if(membership.error||!membership.data||membership.data.length!==1){
+          location.href='../portal-login.html';return;
+        }
+        const academyId=membership.data[0].academy_id;
+        const [academyResult,settingsResult]=await Promise.all([
+          db.from('academies').select('id,status,name,website_title,logo_url,favicon_url,primary_color,secondary_color,website_description,footer_content,phone,whatsapp,contact_email,address,social_links')
+            .eq('id',academyId).maybeSingle(),
+          db.from('academy_settings').select('branding,operational,notifications').eq('academy_id',academyId).maybeSingle()
+        ]);
+        const academy=academyResult.data;
+        if(academyResult.error||!academy||academy.status!=='active'){
+          document.body.innerHTML='<main role="alert" style="max-width:640px;margin:10vh auto;padding:28px;font:16px Arial;background:#fff;border-radius:14px;color:#24364b"><h1>Academy access unavailable</h1><p>This academy is not currently active. Please contact its administrator.</p></main>';
+          return;
+        }
+        window.ACTIVE_ACADEMY_ID=academyId;
+        window.ACTIVE_ACADEMY_ROLE=tenantRole;
+        window.applyAcademyBranding?.(academy);
+        const branding=settingsResult.data?.branding||{};
+        const socials=academy.social_links||{};
+        apply({
+          ...branding,
+          academy_name:academy.name,
+          website_title:academy.website_title,
+          logo_url:academy.logo_url,
+          favicon_url:academy.favicon_url,
+          primary_color:academy.primary_color,
+          secondary_color:academy.secondary_color,
+          email:academy.contact_email,
+          phone:academy.phone,
+          whatsapp_number:academy.whatsapp,
+          facebook_url:socials.facebook||'',
+          instagram_url:socials.instagram||'',
+          youtube_url:socials.youtube||'',
+          tiktok_url:socials.tiktok||'',
+          footer_text:academy.footer_content||'',
+          [tenantRole+'_panel_enabled']:true,
+          [tenantRole+'_footer_enabled']:true,
+          [tenantRole+'_whatsapp_enabled']:true,
+          social_icons_enabled:true
+        });
+      }catch(e){console.warn('Tenant academy settings unavailable',e);}
+      return;
+    }
+    try{
+      const r=await db.from('site_settings').select('setting_key,setting_value');
+      if(!r.error)apply((r.data||[]).reduce((o,x)=>(o[x.setting_key]=x.setting_value,o),{}));
+    }catch(e){console.warn('Academy settings unavailable',e);}
+  }
   window.academySettingsReady=()=>applied?Promise.resolve(window.ACADEMY_SETTINGS):new Promise(resolve=>window.addEventListener('academy-settings-ready',()=>resolve(window.ACADEMY_SETTINGS),{once:true}));
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();
 })();
