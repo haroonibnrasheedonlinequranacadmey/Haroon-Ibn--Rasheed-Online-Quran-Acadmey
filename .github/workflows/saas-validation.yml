@@ -33,6 +33,8 @@ jobs:
         run: |
           set -e
           node --check js/admin.js
+          node --check js/config.js
+          node --check teacher/teacher-data.js
           node --check js/admin-ops.js
           node --check js/portal.js
           node --check academy-owner/academy-owner.js
@@ -52,7 +54,7 @@ jobs:
               "platform-admin/login.html",
               "platform-admin/dashboard.html",
           ]
-          pattern = re.compile(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.I | re.S)
+          pattern = re.compile(r"<script\b(?![^>]*\bsrc=)(?![^>]*\btype=["']application/ld\+json["'])[^>]*>(.*?)</script>", re.I | re.S)
           for name in files:
               source = pathlib.Path(name).read_text(encoding="utf-8")
               blocks = pattern.findall(source)
