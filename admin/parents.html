@@ -3,6 +3,7 @@
 <style>.parent-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.parent-form label{display:grid;gap:6px;font-weight:700}.parent-form select,.parent-form input{padding:10px;border:1px solid #d4e0e9;border-radius:9px;font:inherit}.status{font-weight:800;text-transform:capitalize}.status.pending{color:#a15c08}.status.approved{color:#167344}.status.declined{color:#b42318}.help{color:#64748b;font-size:13px;line-height:1.5}</style></head>
 <body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a class="active" href="parents.html">Parents & Guardians</a><a href="schedule.html">Schedule</a><a href="attendance.html">Attendance</a><a href="leaves.html">Leaves</a><a href="payments.html">Payments</a><a href="messages.html">Messages</a><a href="../index.html">View Website</a><a href="#" onclick="logout();return false">Logout</a></nav></aside>
 <main class="main"><div class="top"><div><h1>Parents & Guardians</h1><p class="help">Link an existing Parent account to a learner. The parent must accept the consent request before seeing the child's learning, attendance and fee information or messaging their teacher.</p></div><button class="btn" type="button" onclick="loadPage()">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<section class="card"><h2>Invite a New Parent</h2><form id="inviteForm" class="parent-form"><label>Parent Full Name<input id="inviteName" maxlength="120" required></label><label>Parent Email<input id="inviteEmail" type="email" required></label><label>Child / Student<select id="inviteStudent" required><option value="">Select student…</option></select></label><div style="display:flex;align-items:end"><button class="btn" type="submit">Send Parent Invitation</button></div></form><p class="help">Invitation uses the existing Supabase Auth email service. The parent receives the Parent role and a pending consent request. No paid email provider is added.</p></section>
 <section class="card"><h2>Create Parent Link</h2><form id="linkForm" class="parent-form"><label>Parent Account<select id="parentSelect" required><option value="">Loading parent accounts…</option></select></label><label>Student<select id="studentSelect" required><option value="">Loading students…</option></select></label><label>Relationship<input id="relationship" maxlength="80" value="Parent/Guardian" required></label><div style="display:flex;align-items:end"><button class="btn" type="submit">Send Consent Request</button></div></form><p class="help">Only existing profiles with the Parent role appear here. If the parent has not registered yet, create/verify their Parent account first. Linking also activates their Parent membership for this academy.</p></section>
 <section class="card"><h2>Existing Parent Links</h2><div class="table-wrap"><table class="table"><thead><tr><th>Parent</th><th>Student</th><th>Relationship</th><th>Consent</th><th>Requested</th></tr></thead><tbody id="linkRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></section>
 </main></div>
@@ -28,6 +29,7 @@ async function loadPage(){
  parents=pr.data||[];students=sr.data||[];
  $('parentSelect').innerHTML='<option value="">Select parent account…</option>'+parents.map(x=>'<option value="'+x.id+'">'+safe(x.full_name||x.email||'Parent')+' · '+safe(x.email||'')+'</option>').join('');
  $('studentSelect').innerHTML='<option value="">Select student…</option>'+students.map(x=>'<option value="'+x.id+'">'+safe(x.full_name||'Student')+' · '+safe(x.course||'Course')+'</option>').join('');
+ $('inviteStudent').innerHTML='<option value="">Select student…</option>'+students.map(x=>'<option value="'+x.id+'">'+safe(x.full_name||'Student')+' · '+safe(x.course||'Course')+'</option>').join('');
  const links=await db.from('academy_parent_links').select('id,parent_user_id,student_id,relationship,consent_status,consent_requested_at').eq('academy_id',academyId).order('created_at',{ascending:false});
  if(links.error){$('linkRows').innerHTML='<tr><td colspan="5">'+safe(links.error.message)+'</td></tr>';}
  else{
@@ -46,6 +48,26 @@ $('linkForm').addEventListener('submit',async event=>{
  if(r.error){$('msg').textContent=r.error.message;return;}
  $('linkForm').reset();$('relationship').value='Parent/Guardian';
  $('msg').textContent='Parent link created. The parent must accept the consent request before child data is shared.';
+ await loadPage();
+});
+
+$('inviteForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const full_name=$('inviteName').value.trim(),email=$('inviteEmail').value.trim(),student_id=$('inviteStudent').value;
+ if(!full_name||!email||!student_id){$('msg').textContent='Complete the parent name, email and student fields.';return;}
+ const button=$('inviteForm').querySelector('button[type="submit"]');button.disabled=true;$('msg').textContent='Sending parent invitation…';
+ const auth=await db.auth.getSession();const session=auth.data?.session;
+ if(!session){button.disabled=false;$('msg').textContent='Your admin session expired. Sign in again.';return;}
+ const cfg=window.SUPABASE_CONFIG||{};
+ const response=await fetch(cfg.url+'/functions/v1/academy-invite-member',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+session.access_token},
+  body:JSON.stringify({academy_id:academyId,email,full_name,role:'parent',student_id,timezone:'Asia/Karachi'})
+ });
+ const result=await response.json().catch(()=>({error:'The invitation service returned an invalid response.'}));
+ button.disabled=false;
+ if(!response.ok||!result.success){$('msg').textContent=result.error||'Parent invitation could not be sent.';return;}
+ $('inviteForm').reset();$('msg').textContent=result.message||'Parent invitation sent. The parent must accept the child-link consent request.';
  await loadPage();
 });
 loadPage();
