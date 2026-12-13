@@ -19,3 +19,6 @@
 
 /* Global floating message assistant */
 (function(){try{var base=document.currentScript&&document.currentScript.src; if(!base)return; var u=new URL("floating-messages.js",base); if(!document.querySelector("script[data-hr-floating-loader]")){var x=document.createElement("script");x.src=u.href;x.dataset.hrFloatingLoader="1";document.head.appendChild(x);}}catch(e){}})();
+
+/* Shared accessible theme controls across every main-admin page. */
+(function(){var s=document.createElement('script');s.src=(document.currentScript&&document.currentScript.src?new URL('admin-theme.js',document.currentScript.src).href:'../js/admin-theme.js');s.defer=true;document.head.appendChild(s);})();
