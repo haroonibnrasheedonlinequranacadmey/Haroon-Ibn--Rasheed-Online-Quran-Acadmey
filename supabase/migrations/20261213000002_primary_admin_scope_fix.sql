@@ -381,6 +381,7 @@ create policy "Public can view approved video comments"
 on public.video_comments
 for select to anon,authenticated
 using (is_approved is true and (academy_id=public.public_academy_id() or public.has_academy_role(academy_id,null)));
+alter table public.video_comments alter column is_approved set default false;
 drop policy if exists "Public can add video comments" on public.video_comments;
 create policy "Public can add video comments"
 on public.video_comments
@@ -478,7 +479,7 @@ drop policy if exists admissions_public_insert on public.admissions;
 create policy admissions_public_insert on public.admissions for insert to anon,authenticated
 with check ((academy_id=public.public_academy_id()
   or (auth.uid() is not null and public.has_academy_role(academy_id,null)))
-  and status='pending' and admin_notes is null);
+  and status='new' and admin_notes is null);
 
 drop policy if exists "Public can add video comments" on public.video_comments;
 create policy "Public can add video comments" on public.video_comments for insert to anon,authenticated
