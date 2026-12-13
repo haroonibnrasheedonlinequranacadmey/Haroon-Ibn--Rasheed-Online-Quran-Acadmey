@@ -1,6 +1,7 @@
 (function(){
 'use strict';
-const KEY='hr-admin-theme-v1';
+const themeKey=()=> 'hr-admin-theme-v1:'+(window.ACTIVE_ACADEMY_ID || (location.pathname.includes('/academy-owner/')?'tenant-pending':(window.HR_PRIMARY_ACADEMY_ID||'main')));
+let KEY=themeKey();
 const defaults={mode:'dark',bg:'#07142d',panel:'#102448',text:'#eef5ff',accent:'#168bd2',muted:'#a9bbd5',line:'#385477'};
 const safeHex=v=>/^#[0-9a-f]{6}$/i.test(String(v||''))?v:null;
 let state={...defaults};
@@ -67,6 +68,15 @@ function init(){
  document.body.append(toggle,panel);
  const ids={bg:'hrThemeBg',panel:'hrThemePanelColor',text:'hrThemeText',accent:'hrThemeAccent',muted:'hrThemeMuted'};
  function sync(){document.getElementById('hrThemeMode').value=state.mode;Object.entries(ids).forEach(([k,id])=>document.getElementById(id).value=state[k]);}
+ window.addEventListener('academyContextReady',()=>{
+   const nextKey=themeKey();
+   if(nextKey===KEY)return;
+   KEY=nextKey;
+   try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');state={...defaults,...saved};}catch(_){state={...defaults};}
+   Object.keys(defaults).forEach(k=>{if(k!=='mode')state[k]=safeHex(state[k])||defaults[k];});
+   if(!['dark','light','custom'].includes(state.mode))state.mode='dark';
+   sync();apply();
+ });
  toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));});
  document.getElementById('hrThemeSave').addEventListener('click',()=>{state.mode=document.getElementById('hrThemeMode').value;Object.entries(ids).forEach(([k,id])=>state[k]=safeHex(document.getElementById(id).value)||defaults[k]);apply();panel.hidden=true;toggle.setAttribute('aria-expanded','false');});
  document.getElementById('hrThemeReset').addEventListener('click',()=>{state={...defaults};sync();apply();});
