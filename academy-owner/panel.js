@@ -38,26 +38,26 @@ async function load(id){
  try{
   const [sc,tc,cc,cl,fees,sals]=await Promise.all([
    count('students',id),count('teachers',id),count('courses',id),count('class_schedules',id,q=>q.eq('active',true)),
-   count('student_payments',id,q=>q.in('status',['pending','submitted','due'])),
+   count('academy_student_invoices',id,q=>q.in('status',['pending','due','overdue'])),
    count('teacher_salaries',id,q=>q.in('status',['pending','unpaid']))
   ]);
   $('statStudents').textContent=sc;$('statTeachers').textContent=tc;$('statCourses').textContent=cc;$('statClasses').textContent=cl;$('statFees').textContent=fees;$('statSalaries').textContent=sals;
  }catch(e){notice('Some dashboard statistics are unavailable: '+e.message,true);}
- await loadTeachers();await loadStudents();await Promise.all([loadCourses(),loadSchedules(),loadAttendance(),loadFees(),loadSalaries(),loadLeaves(),loadStudentLeaves()]);
+ await loadTeachers();await loadStudents();await Promise.all([loadCourses(),loadSchedules(),loadAttendance(),loadFees(),loadInvoices(),loadSalaries(),loadLeaves(),loadStudentLeaves()]);
 }
 async function loadStudents(){
  const r=await db.from('students').select('id,full_name,email,phone,course,teacher_id,status,user_id,account_id').eq('academy_id',academyId).order('full_name');
  if(r.error){$('studentRows').innerHTML=empty(6,r.error.message);return;}
  students=r.data||[];const tmap=new Map();teachers.forEach(t=>{tmap.set(String(t.id),t.full_name||t.name);if(t.account_id)tmap.set(String(t.account_id),t.full_name||t.name);});
  $('studentRows').innerHTML=students.map(s=>'<tr><td><b>'+esc(s.full_name||'Student')+'</b></td><td>'+esc(s.course||'—')+'</td><td>'+esc(tmap.get(String(s.teacher_id))||'—')+'</td><td>'+esc(s.email||'—')+'</td><td>'+esc(s.phone||'—')+'</td><td><span class="owner-pill">'+esc(s.status||'active')+'</span></td></tr>').join('')||empty(6,'No students in this academy yet.');
- $('panelStudent').innerHTML='<option value="">Select student</option>'+students.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name||'Student')+'</option>').join('');
+ $('panelStudent').innerHTML='<option value="">Select student</option>'+students.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name||'Student')+'</option>').join('');$('invoiceStudent').innerHTML='<option value="">Select student</option>'+students.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name||'Student')+'</option>').join('');
 }
 async function loadTeachers(){
  const r=await db.from('teachers').select('id,name,full_name,phone,qualification,active,status,account_id').eq('academy_id',academyId).order('name');
  if(r.error){$('teacherRows').innerHTML=empty(6,r.error.message);return;}
  teachers=r.data||[];teachers=teachers.map(t=>({...t,email:'',full_name:t.full_name||t.name}));const assigned=new Map();students.forEach(s=>{if(s.teacher_id)assigned.set(String(s.teacher_id),(assigned.get(String(s.teacher_id))||0)+1);});
  $('teacherRows').innerHTML=teachers.map(t=>'<tr><td><b>'+esc(t.full_name||t.name||'Teacher')+'</b></td><td>'+(t.account_id?'Linked':'Not linked')+'</td><td>'+esc(t.phone||'—')+'</td><td>'+esc(t.qualification||'—')+'</td><td>'+Number(assigned.get(String(t.id))||0)+'</td><td><span class="owner-pill">'+esc(t.status||((t.active===false)?'inactive':'active'))+'</span></td></tr>').join('')||empty(6,'No teachers in this academy yet.');
- $('panelTeacher').innerHTML='<option value="">Select teacher</option>'+teachers.filter(t=>t.active!==false).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name||'Teacher')+'</option>').join('');
+ $('panelTeacher').innerHTML='<option value="">Select teacher</option>'+teachers.filter(t=>t.active!==false).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name||'Teacher')+'</option>').join('');$('salaryTeacher').innerHTML='<option value="">Select teacher</option>'+teachers.filter(t=>t.active!==false).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name||'Teacher')+'</option>').join('');
 }
 async function loadCourses(){
  const r=await db.from('courses').select('id,title,description,status,active,is_active,course_url,link_url,image_url').eq('academy_id',academyId).order('created_at',{ascending:false});
@@ -83,6 +83,12 @@ async function loadFees(){
  const sm=new Map(students.map(s=>[String(s.id),s.full_name]));
  $('feeRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(x.payment_date||String(x.created_at||'').slice(0,10))+'</td><td>'+esc(sm.get(String(x.student_id))||'Student')+'</td><td>'+money(x.amount,x.currency||'PKR')+'</td><td>'+esc(x.method||'—')+'</td><td>'+esc(x.reference||'—')+'</td><td><span class="owner-pill">'+esc(x.status||'pending')+'</span></td></tr>').join('')||empty(6,'No student payments recorded.');
 }
+async function loadInvoices(){
+ const r=await db.from('academy_student_invoices').select('id,student_id,billing_period,due_date,amount,paid_amount,currency,status,notes').eq('academy_id',academyId).order('due_date',{ascending:true}).limit(200);
+ if(r.error){$('invoiceRowsAdmin').innerHTML=empty(8,r.error.message);return;}
+ const sm=new Map();students.forEach(s=>{sm.set(String(s.id),s.full_name);if(s.user_id)sm.set(String(s.user_id),s.full_name);if(s.account_id)sm.set(String(s.account_id),s.full_name);});
+ $('invoiceRowsAdmin').innerHTML=(r.data||[]).map(x=>{const balance=Math.max(0,Number(x.amount||0)-Number(x.paid_amount||0));return '<tr><td>'+esc(sm.get(String(x.student_id))||'Student')+'</td><td>'+esc(x.billing_period||'—')+'</td><td>'+esc(x.due_date||'—')+'</td><td>'+money(x.amount,x.currency||'PKR')+'</td><td>'+money(x.paid_amount,x.currency||'PKR')+'</td><td><b>'+money(balance,x.currency||'PKR')+'</b></td><td><span class="owner-pill">'+esc(x.status||'pending')+'</span></td><td>'+(balance>0?'<button class="btn" data-invoice-paid="'+esc(x.id)+'" data-amount="'+esc(x.amount)+'">Mark Paid</button>':'—')+'</td></tr>';}).join('')||empty(8,'No invoices issued yet.');
+}
 async function loadSalaries(){
  const r=await db.from('teacher_salaries').select('id,teacher_id,salary_month,amount,currency,status,payment_date').eq('academy_id',academyId).order('salary_month',{ascending:false}).limit(100);
  if(r.error){$('salaryRows').innerHTML=empty(6,r.error.message);return;}
@@ -102,6 +108,9 @@ async function loadLeaves(){
  $('leaveRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(tm.get(String(x.teacher_id))||'Teacher')+'</td><td>'+esc(x.start_date)+' — '+esc(x.end_date)+'</td><td>'+esc(x.reason||'—')+'</td><td><span class="owner-pill">'+esc(x.status||'pending')+'</span></td><td>'+(x.status==='pending'?'<button class="btn" data-leave="'+esc(x.id)+'" data-status="approved">Approve</button> <button class="btn" data-leave="'+esc(x.id)+'" data-status="rejected">Reject</button>':'—')+'</td></tr>').join('')||empty(5,'No teacher leave requests.');
 }
 function bind(){
+ $('invoiceForm').addEventListener('submit',async e=>{e.preventDefault();const amount=Number($('invoiceAmount').value);const period=$('invoicePeriod').value,due=$('invoiceDue').value;if(!amount||amount<=0||!period||!due){notice('Enter a valid invoice amount and dates.',true);return;}const payload={academy_id:academyId,student_id:$('invoiceStudent').value,billing_period:period,due_date:due,amount,paid_amount:0,currency:$('invoiceCurrency').value.trim().toUpperCase(),status:'pending',notes:$('invoiceNotes').value.trim()||null,created_by:session.user.id};const r=await db.from('academy_student_invoices').insert(payload);if(r.error){notice(r.error.message,true);return;}e.target.reset();$('invoiceCurrency').value=academy.currency||'PKR';notice('Student invoice created.');await loadInvoices();});
+ $('invoiceRowsAdmin').addEventListener('click',async e=>{const b=e.target.closest('[data-invoice-paid]');if(!b)return;const r=await db.from('academy_student_invoices').update({paid_amount:Number(b.dataset.amount),status:'paid'}).eq('id',b.dataset.invoice).eq('academy_id',academyId);if(r.error){notice(r.error.message,true);return;}notice('Invoice marked paid.');await loadInvoices();});
+ $('salaryForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('salaryStatus').value;const payload={academy_id:academyId,teacher_id:$('salaryTeacher').value,salary_month:$('salaryMonth').value,amount:Number($('salaryAmount').value),currency:$('salaryCurrency').value.trim().toUpperCase(),status,payment_date:status==='paid'?($('salaryPaymentDate').value||new Date().toISOString().slice(0,10)):null,notes:$('salaryNotes').value.trim()||null};if(!payload.amount||payload.amount<=0){notice('Enter a valid salary amount.',true);return;}const r=await db.from('teacher_salaries').insert(payload);if(r.error){notice(r.error.message,true);return;}e.target.reset();$('salaryCurrency').value=academy.currency||'PKR';notice('Teacher salary record added.');await loadSalaries();});
  $('courseForm').addEventListener('submit',async e=>{e.preventDefault();const payload={academy_id:academyId,title:$('courseTitle').value.trim(),description:$('courseDescription').value.trim(),course_url:$('courseUrl').value.trim()||null,link_url:$('courseUrl').value.trim()||null,image_url:$('courseImage').value.trim()||null,active:true,is_active:true,status:'active'};const r=await db.from('courses').insert(payload);if(r.error){notice(r.error.message,true);return;}e.target.reset();notice('Course added to this academy.');await loadCourses();});
  $('courseRows').addEventListener('click',async e=>{const b=e.target.closest('[data-course]');if(!b)return;const active=b.dataset.active!=='1';const r=await db.from('courses').update({active,is_active:active,status:active?'active':'inactive'}).eq('id',b.dataset.course).eq('academy_id',academyId);if(r.error){notice(r.error.message,true);return;}notice('Course status updated.');await loadCourses();});
  $('panelScheduleForm').addEventListener('submit',async e=>{e.preventDefault();const days=[...document.querySelectorAll('input[name="panelDay"]:checked')].map(x=>x.value);if(!days.length){notice('Choose at least one class day.',true);return;}const payload={academy_id:academyId,teacher_id:$('panelTeacher').value,student_id:$('panelStudent').value,course:$('panelCourse').value.trim()||'Quran class',class_days:days,class_time:$('panelTime').value,duration_minutes:Number($('panelDuration').value),schedule_timezone:$('panelTimezone').value.trim(),active:true};const r=await db.from('class_schedules').insert(payload);if(r.error){notice(r.error.message,true);return;}e.target.reset();$('panelDuration').value=30;$('panelTimezone').value=academy.timezone||'Asia/Karachi';notice('Class schedule created.');await loadSchedules();});
