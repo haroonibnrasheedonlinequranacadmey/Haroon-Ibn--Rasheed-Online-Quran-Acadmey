@@ -2725,10 +2725,11 @@ async function teacherSchedule(g){
     g.s.user.id;
 
 
-  const teacherTimezone =
-    await getTeacherTimezone(
-      uid
-    );
+  const teacherTimezone = await getTeacherTimezone(uid);
+  window.teacherTimezone = teacherTimezone;
+  const teacherIds = [uid];
+  const teacherProfile = await db.from('teachers').select('id').eq('account_id', uid).maybeSingle();
+  if(!teacherProfile.error && teacherProfile.data?.id) teacherIds.push(teacherProfile.data.id);
 
 
   const result =
@@ -2747,9 +2748,9 @@ async function teacherSchedule(g){
         active,
         schedule_timezone
       `)
-      .eq(
+      .in(
         'teacher_id',
-        uid
+        [...new Set(teacherIds)]
       )
       .order(
         'class_time',
@@ -2819,6 +2820,29 @@ async function teacherSchedule(g){
     }
   }
 
+
+  window.teacherCalendarSchedules = schedules.map(schedule=>({
+    ...schedule,
+    student_name: studentMap[schedule.student_id]?.full_name || 'Student'
+  }));
+  window.teacherCalendarLoadSessions = async function(startDate,endDate){
+    if(!schedules.length) return [];
+    const sessionResult = await db.from('teacher_class_sessions')
+      .select('id,schedule_id,teacher_id,student_id,class_date,status,session_timezone')
+      .in('schedule_id', schedules.map(schedule=>schedule.id))
+      .gte('class_date', startDate).lte('class_date', endDate)
+      .order('class_date',{ascending:true});
+    if(sessionResult.error) throw sessionResult.error;
+    const bySchedule = new Map(schedules.map(schedule=>[String(schedule.id),schedule]));
+    return (sessionResult.data||[]).map(session=>{
+      const schedule=bySchedule.get(String(session.schedule_id))||{};
+      return {...session,class_time:schedule.class_time,course:schedule.course,
+        duration_minutes:schedule.duration_minutes,
+        student_name:studentMap[session.student_id]?.full_name||'Student',
+        schedule_timezone:schedule.schedule_timezone||'Asia/Karachi',
+        google_meet_url:schedule.google_meet_url||''};
+    });
+  };
 
   if(!schedules.length){
 
