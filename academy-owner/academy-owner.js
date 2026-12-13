@@ -40,15 +40,47 @@ async function loadTenant(id){
  setVal('brandTitle',a.website_title);setVal('brandLogo',a.logo_url);setVal('brandFavicon',a.favicon_url);setVal('brandPrimary',a.primary_color);setVal('brandSecondary',a.secondary_color);setVal('brandWhatsapp',a.whatsapp);setVal('brandDescription',a.website_description);setVal('brandAddress',a.address);setVal('brandFooter',a.footer_content);
  const [students,teachers,courses,classes,payments,subs,settings]=await Promise.all([
   count('students',id),count('teachers',id),count('courses',id),count('class_schedules',id),count('student_payments',id,'pending'),
-  db.from('academy_subscriptions').select('id,plan_id,status,trial_ends_at,current_period_end,grace_ends_at,custom_student_limit,custom_teacher_limit,subscription_plans(name,monthly_price_pkr,student_limit,teacher_limit)').eq('academy_id',id).order('created_at',{ascending:false}).limit(1),
+  db.from('academy_subscriptions').select('id,plan_id,status,starts_at,current_period_start,current_period_end,trial_ends_at,grace_ends_at,cancelled_at,custom_student_limit,custom_teacher_limit,custom_admin_limit,custom_features,created_at,updated_at,subscription_plans(name,monthly_price_pkr,yearly_price_pkr,student_limit,teacher_limit,admin_limit,storage_limit_mb,is_public,is_active)').eq('academy_id',id).order('updated_at',{ascending:false}).limit(10),
   db.from('academy_settings').select('operational').eq('academy_id',id).maybeSingle()
  ]);
  $('studentCount').textContent=students;$('teacherCount').textContent=teachers;$('courseCount').textContent=courses;$('classCount').textContent=classes;$('paymentCount').textContent=payments;
  $('setupStatus').textContent=a.setup_completed?'Setup completed. You can update these details any time.':'Setup is not finished. Complete the wizard to personalize the workspace.';
  if(settings.data?.operational){const o=settings.data.operational;setVal('workStart',o.work_start||'09:00');setVal('workEnd',o.work_end||'21:00');document.querySelectorAll('input[name="day"]').forEach(x=>x.checked=(o.working_days||[1,2,3,4,5,6]).includes(Number(x.value)));}
- subscription=subs.data?.[0]||null;
- if(subscription){const plan=subscription.subscription_plans||{};$('subscriptionSummary').textContent='Plan: '+(plan.name||'Custom')+' • Status: '+subscription.status+' • Period ends: '+(subscription.current_period_end?new Date(subscription.current_period_end).toLocaleDateString():'Not set')+' • Trial ends: '+(subscription.trial_ends_at?new Date(subscription.trial_ends_at).toLocaleDateString():'—')+' • Grace ends: '+(subscription.grace_ends_at?new Date(subscription.grace_ends_at).toLocaleDateString():'—');$('billingDetails').textContent=(plan.name||'Custom plan')+' • '+money(plan.monthly_price_pkr)+' per month • Status: '+subscription.status+' • Student limit: '+(subscription.custom_student_limit??plan.student_limit??'Unlimited')+' • Teacher limit: '+(subscription.custom_teacher_limit??plan.teacher_limit??'Unlimited');$('inviteLimits').textContent='Current plan: '+(plan.name||'Custom')+'. The server checks your limits before sending invitations.';}
- else{$('subscriptionSummary').textContent='No subscription record is assigned yet.';$('billingDetails').textContent='No subscription assigned. Contact the platform owner to select a plan.';$('inviteLimits').textContent='No active plan information is available; server-side checks will prevent unauthorized account creation.';}
+ const allSubscriptions=subs.data||[];
+ const activeSubscriptions=allSubscriptions.filter(x=>['active','trial','grace_period'].includes(x.status));
+ subscription=activeSubscriptions[0]||allSubscriptions[0]||null;
+ const plan=subscription?.subscription_plans||{};
+ if(subscription){
+  const studentLimit=subscription.custom_student_limit??plan.student_limit??'Unlimited';
+  const teacherLimit=subscription.custom_teacher_limit??plan.teacher_limit??'Unlimited';
+  const adminLimit=subscription.custom_admin_limit??plan.admin_limit??'Unlimited';
+  const storageLimit=plan.storage_limit_mb==null?'Unlimited':plan.storage_limit_mb+' MB';
+  $('subscriptionSummary').textContent='Plan: '+(plan.name||'Assigned plan')+' • Status: '+subscription.status+' • Started: '+new Date(subscription.starts_at).toLocaleDateString()+' • Period: '+(subscription.current_period_start?new Date(subscription.current_period_start).toLocaleDateString():'—')+' to '+(subscription.current_period_end?new Date(subscription.current_period_end).toLocaleDateString():'No end date')+' • Trial ends: '+(subscription.trial_ends_at?new Date(subscription.trial_ends_at).toLocaleDateString():'—')+' • Grace ends: '+(subscription.grace_ends_at?new Date(subscription.grace_ends_at).toLocaleDateString():'—');
+  $('billingDetails').textContent=(plan.name||'Assigned plan')+' • '+money(plan.monthly_price_pkr)+' / month • Status: '+subscription.status+' • Students: '+studentLimit+' • Teachers: '+teacherLimit+' • Admins: '+adminLimit+' • Storage: '+storageLimit;
+  $('inviteLimits').textContent='Current plan: '+(plan.name||'Assigned plan')+'. Effective limits: '+studentLimit+' students, '+teacherLimit+' teachers and '+adminLimit+' admins. The server checks limits before invitations.';
+  $('billingWarning').textContent=activeSubscriptions.length>1?'Attention: '+activeSubscriptions.length+' active subscription records exist for this academy. The latest updated active record is shown; no subscription rows were changed. Ask the platform owner to reconcile these records before any plan change.':'';
+  const monthlyPrice=Number(plan.monthly_price_pkr||0),yearlyPrice=Number(plan.yearly_price_pkr||0);
+  const canSubmitPayment=['active','trial','grace_period'].includes(subscription.status)&&(monthlyPrice>0||yearlyPrice>0);
+  $('paymentForm').hidden=!canSubmitPayment;
+  $('paymentAvailability').textContent=canSubmitPayment?'Manual bank-transfer proof submission is enabled. Every submission remains pending until platform-owner verification.':'No payment is due or enabled for the current plan. Payment submission is disabled until a paid plan with a published price is assigned.';
+ }else{
+  $('subscriptionSummary').textContent='No subscription record is assigned yet.';
+  $('billingDetails').textContent='No subscription assigned. Contact the platform owner to select a plan.';
+  $('inviteLimits').textContent='No active plan information is available; server-side checks will prevent unauthorized account creation.';
+  $('billingWarning').textContent='';
+  $('paymentForm').hidden=true;
+  $('paymentAvailability').textContent='Payment submission is unavailable until a subscription plan is assigned.';
+ }
+ const [storageOverview,paidPlans]=await Promise.all([
+  db.rpc('get_academy_storage_usage',{p_academy_id:id}),
+  db.from('subscription_plans').select('name,monthly_price_pkr,yearly_price_pkr,duration_days,student_limit,teacher_limit,admin_limit,storage_limit_mb').eq('is_active',true).eq('is_public',true)
+ ]);
+ if(storageOverview.data){
+  const s=storageOverview.data;
+  $('storageSummary').textContent='Storage: '+Number(s.storage_used_mb||0).toFixed(2)+' MB used • '+(s.is_unlimited?'Unlimited total quota':(s.storage_limit_mb+' MB total quota'))+' • Per-file maximum: 10 MB.';
+ }else{$('storageSummary').textContent='Storage usage unavailable: '+(storageOverview.error?.message||'Unknown error');}
+ const paid=(paidPlans.data||[]).filter(p=>Number(p.monthly_price_pkr||0)>0||Number(p.yearly_price_pkr||0)>0);
+ $('planCatalog').textContent=paid.length?'Published paid plans: '+paid.map(p=>p.name+' ('+money(p.monthly_price_pkr)+' / month)').join(' · '):'No paid subscription plans are currently published. No upgrade price or payment amount has been invented.';
  const [{data:linkedStudents},{data:linkedTeachers}]=await Promise.all([db.from('students').select('id,full_name').eq('academy_id',id).order('full_name'),db.from('teachers').select('id,name,full_name,active').eq('academy_id',id).order('name')]);studentCache=linkedStudents||[];teacherCache=(linkedTeachers||[]).filter(t=>t.active!==false);$('parentStudent').innerHTML='<option value="">Select a student</option>'+studentCache.map(st=>'<option value="'+esc(st.id)+'">'+esc(st.full_name)+'</option>').join('');const teacherOptions='<option value="">Select teacher</option>'+teacherCache.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name)+'</option>').join('');$('scheduleTeacher').innerHTML=teacherOptions;$('availabilityTeacher').innerHTML=teacherOptions;$('holidayTeacher').innerHTML='<option value="">All teachers</option>'+teacherCache.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name)+'</option>').join('');$('scheduleStudent').innerHTML='<option value="">Select student</option>'+studentCache.map(st=>'<option value="'+esc(st.id)+'">'+esc(st.full_name)+'</option>').join('');
  await loadSchedules();await loadAvailability();await loadHolidays();
  await loadPayments();
