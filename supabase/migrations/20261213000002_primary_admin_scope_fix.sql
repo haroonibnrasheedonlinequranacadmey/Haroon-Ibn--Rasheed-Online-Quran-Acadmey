@@ -12,7 +12,7 @@ begin
     select schemaname, tablename, policyname
     from pg_policies
     where schemaname='public'
-      and policyname='tenant_member_scope'
+      and policyname in ('tenant_member_scope','tenant_anon_domain_scope')
   loop
     execute format('drop policy if exists %I on %I.%I',p.policyname,p.schemaname,p.tablename);
   end loop;
@@ -362,5 +362,48 @@ $function$;
 
 revoke all on function public.academy_private_contacts_for_academy(uuid) from public,anon;
 grant execute on function public.academy_private_contacts_for_academy(uuid) to authenticated;
+
+
+-- Remove broad anonymous access to private tenant records; only explicit
+-- public read and submission policies below remain.
+drop policy if exists public_read_blog_videos on public.blog_videos;
+create policy public_read_blog_videos
+on public.blog_videos
+for select to anon,authenticated
+using (
+  (is_published is true or public.is_admin())
+  and (academy_id=public.public_academy_id() or public.has_academy_role(academy_id,null))
+);
+drop policy if exists "Public can view approved video comments" on public.video_comments;
+create policy "Public can view approved video comments"
+on public.video_comments
+for select to anon,authenticated
+using (is_approved is true and (academy_id=public.public_academy_id() or public.has_academy_role(academy_id,null)));
+drop policy if exists "Public can add video comments" on public.video_comments;
+create policy "Public can add video comments"
+on public.video_comments
+for insert to anon,authenticated
+with check (academy_id=public.public_academy_id() and is_approved is true and char_length(trim(name)) between 1 and 100 and char_length(trim(comment)) between 1 and 2000);
+drop policy if exists "Public can view video reactions" on public.video_reactions;
+create policy "Public can view video reactions"
+on public.video_reactions
+for select to anon,authenticated
+using (academy_id=public.public_academy_id() or public.has_academy_role(academy_id,null));
+drop policy if exists "Public can add video reactions" on public.video_reactions;
+create policy "Public can add video reactions"
+on public.video_reactions
+for insert to anon,authenticated
+with check (academy_id=public.public_academy_id() and reaction=any(array['like','dislike']::text[]) and char_length(trim(visitor_key)) between 10 and 200);
+drop policy if exists "Public can update own video reaction" on public.video_reactions;
+create policy "Public can update own video reaction"
+on public.video_reactions
+for update to anon,authenticated
+using (academy_id=public.public_academy_id() and char_length(trim(visitor_key)) between 10 and 200)
+with check (academy_id=public.public_academy_id() and reaction=any(array['like','dislike']::text[]) and char_length(trim(visitor_key)) between 10 and 200);
+drop policy if exists "Public can delete own video reaction" on public.video_reactions;
+create policy "Public can delete own video reaction"
+on public.video_reactions
+for delete to anon,authenticated
+using (academy_id=public.public_academy_id() and char_length(trim(visitor_key)) between 10 and 200);
 
 commit;
