@@ -19,7 +19,15 @@
         if(!r.error && r.data) teacher=r.data;
       }
     }catch(e){}
-    return {user, teacher, ids:[user.id, teacher?.id].filter(Boolean)};
+    const academyId=window.ACTIVE_ACADEMY_ID||teacher?.academy_id||null;
+    let academy=null;
+    if(academyId){
+      const academyResult=await db.from('academies')
+        .select('id,name,website_title,logo_url,favicon_url,primary_color,secondary_color,website_description,footer_content,whatsapp')
+        .eq('id',academyId).maybeSingle();
+      if(!academyResult.error) academy=academyResult.data;
+    }
+    return {user, teacher, academy, ids:[user.id, teacher?.id].filter(Boolean)};
   }
 
   async function studentMap(ctx){
@@ -45,9 +53,8 @@
 
   function setHeader(ctx){
     const name=String(ctx.teacher?.full_name || ctx.teacher?.name || ctx.user.user_metadata?.full_name || ctx.user.email || 'Teacher');
-    // Keep academy branding fixed in the logo/header; show the signed-in teacher only in the profile control.
-    document.querySelectorAll('.teacher-brand-name').forEach(x=>x.textContent='Haroon Ibn Rasheed');
-    document.querySelectorAll('.teacher-brand-sub').forEach(x=>x.textContent='Online Quran Academy');
+    // Academy identity comes from the authenticated tenant, never from a hard-coded brand.
+    if(ctx.academy) window.applyAcademyBranding?.(ctx.academy);
     document.querySelectorAll('.teacher-profile-btn span').forEach(x=>x.textContent=name);
     const p=document.querySelector('.teacher-profile-btn'); if(p) p.setAttribute('title',name);
     applyTeacherHeaderFooterFix();
