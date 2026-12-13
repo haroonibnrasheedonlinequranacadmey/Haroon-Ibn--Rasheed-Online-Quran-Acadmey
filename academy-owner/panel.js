@@ -31,7 +31,7 @@ function setBrand(a){
  if(a.logo_url){$('ownerLogo').src=a.logo_url;$('ownerLogo').alt=(a.name||'Academy')+' logo';$('ownerLogo').hidden=false;}else $('ownerLogo').hidden=true;
 }
 async function load(id){
- academyId=id;
+ academyId=id;window.ACTIVE_ACADEMY_ID=id;window.ACTIVE_ACADEMY_ROLE='owner';window.dispatchEvent(new Event('academyContextReady'));
  const ar=await db.from('academies').select('id,status,name,website_title,logo_url,primary_color,secondary_color,timezone,currency').eq('id',id).maybeSingle();
  if(ar.error||!ar.data||ar.data.status!=='active'){notice('This academy is not active or cannot be accessed. Contact the platform administrator.',true);return;}
  academy=ar.data;setBrand(academy);
