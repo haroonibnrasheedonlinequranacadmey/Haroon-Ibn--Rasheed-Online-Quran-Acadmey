@@ -202,23 +202,34 @@ async function guard(role){
       role || ''
     ).trim().toLowerCase();
 
-  if(!p || actualRole !== requiredRole){
+  const membershipResult = await db
+    .from('academy_members')
+    .select('academy_id,role,status')
+    .eq('user_id',s.user.id)
+    .eq('role',requiredRole)
+    .eq('status','active');
 
-    console.error(
-      'Portal role mismatch:',
-      {
-        requiredRole,
-        actualRole,
-        page,
-        userId:s.user.id
-      }
-    );
+  const memberships = membershipResult.data || [];
 
-    location.href =
-      '../portal-login.html';
+  if(!p || actualRole !== requiredRole || membershipResult.error || memberships.length !== 1){
 
+    console.error('Portal tenant membership check failed:', {
+      requiredRole, actualRole, membershipError:membershipResult.error?.message,
+      membershipCount:memberships.length, page, userId:s.user.id
+    });
+
+    const warning = document.querySelector('[data-portal-message]') || document.querySelector('main');
+    if(warning && memberships.length>1) warning.insertAdjacentHTML('afterbegin','<p role="alert" style="padding:12px;background:#fff3cd;color:#664d03;border-radius:8px">This account is linked to more than one academy. Ask the platform administrator to configure the correct academy access.</p>');
+    if(memberships.length!==1 || membershipResult.error){
+      location.href = '../portal-login.html';
+      return;
+    }
+    location.href = '../portal-login.html';
     return;
   }
+
+  window.ACTIVE_ACADEMY_ID = memberships[0].academy_id;
+  window.ACTIVE_ACADEMY_ROLE = memberships[0].role;
 
   document
     .querySelectorAll('[data-name]')

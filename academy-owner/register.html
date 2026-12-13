@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Register Your Quran Academy</title><link rel="stylesheet" href="academy-owner.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script></head><body class="auth-body"><main class="auth-card register-card"><div class="mark">Q</div><p class="eyebrow">MULTI-ACADEMY QURAN SAAS</p><h1>Register your academy</h1><p class="muted">Create your own independent academy workspace. Verify your email before signing in.</p><div id="registerNotice" class="notice"></div><form id="registerForm">
+<label>Academy name<input id="academyName" required maxlength="120" placeholder="Your Quran Academy"></label>
+<label>Academy URL slug<input id="academySlug" required maxlength="63" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="your-quran-academy"></label>
+<label>Owner full name<input id="ownerName" required maxlength="120"></label>
+<label>Owner email<input id="ownerEmail" type="email" required autocomplete="email"></label>
+<label>Choose subscription plan<select id="planId" required><option value="">Loading available plans…</option></select></label>
+<label>Create password<input id="password" type="password" minlength="12" autocomplete="new-password" required><small>Use at least 12 characters. Passwords are managed by Supabase Auth and are never saved in academy tables.</small></label>
+<label>Confirm password<input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" required></label>
+<button class="btn primary" type="submit" id="registerBtn">Create academy account</button>
+</form><a class="back" href="login.html">Already registered? Sign in</a><a class="back" href="../index.html">← Back to website</a></main>
+<script>
+(function(){
+ const cfg=window.SUPABASE_CONFIG||{},db=window.supabase.createClient(cfg.url,cfg.anonKey),$=id=>document.getElementById(id);
+ const notice=(s,type='ok')=>{$('registerNotice').textContent=s;$('registerNotice').className='notice show '+type;};
+ const slugify=s=>s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,63);
+ $('academyName').addEventListener('input',()=>{if(!$('academySlug').dataset.touched)$('academySlug').value=slugify($('academyName').value);});
+ $('academySlug').addEventListener('input',()=>{$('academySlug').dataset.touched='1';$('academySlug').value=slugify($('academySlug').value);});
+ async function loadPlans(){
+  const {data,error}=await db.from('subscription_plans').select('id,name,monthly_price_pkr,yearly_price_pkr,student_limit,teacher_limit').eq('is_active',true).eq('is_public',true).order('monthly_price_pkr');
+  if(error){notice('Could not load plans: '+error.message,'error');return;}
+  $('planId').innerHTML=(data||[]).map(p=>'<option value="'+p.id+'">'+p.name+' — PKR '+Number(p.monthly_price_pkr).toLocaleString('en-PK')+'/month'+(p.student_limit===null?' • Unlimited students':' • '+p.student_limit+' students')+'</option>').join('')||'<option value="">No public plans available yet</option>';
+ }
+ $('registerForm').addEventListener('submit',async e=>{
+  e.preventDefault();if($('password').value!==$('confirmPassword').value){notice('Passwords do not match.','error');return;}
+  const btn=$('registerBtn');btn.disabled=true;btn.textContent='Creating secure account…';
+  const {data,error}=await db.functions.invoke('register-academy',{body:{academy_name:$('academyName').value.trim(),slug:$('academySlug').value.trim(),owner_name:$('ownerName').value.trim(),email:$('ownerEmail').value.trim(),password:$('password').value,plan_id:$('planId').value}});
+  btn.disabled=false;btn.textContent='Create academy account';
+  if(error||data?.error){notice(data?.error||error?.message||'Registration failed.','error');return;}
+  $('registerForm').hidden=true;notice(data.message||'Registration submitted. Check your email to verify your account.');
+ });
+ loadPlans();
+})();
+</script></body></html>
