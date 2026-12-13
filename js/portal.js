@@ -233,9 +233,14 @@ async function guard(role){
 
   try {
     const academyResult = await db.from('academies')
-      .select('id,name,website_title,logo_url,favicon_url,primary_color,secondary_color,website_description,footer_content,whatsapp,phone,contact_email,address,social_links')
+      .select('id,status,name,website_title,logo_url,favicon_url,primary_color,secondary_color,website_description,footer_content,whatsapp,phone,contact_email,address,social_links')
       .eq('id', window.ACTIVE_ACADEMY_ID).maybeSingle();
-    if (academyResult.data) window.applyAcademyBranding?.(academyResult.data);
+    if (academyResult.error || !academyResult.data || academyResult.data.status !== 'active') {
+      await db.auth.signOut();
+      location.href = '../portal-login.html';
+      return null;
+    }
+    window.applyAcademyBranding?.(academyResult.data);
   } catch (brandingError) {
     console.warn('Academy branding could not be loaded:', brandingError);
   }
