@@ -1,0 +1,316 @@
+-- Tenant portal security hardening.
+-- Apply only after a database backup and review of the target project's RLS policies.
+-- Removes broad "any academy member can manage every row" policies while retaining
+-- owner/admin management policies and purpose-built teacher/student policies.
+
+begin;
+
+do $$
+declare p record;
+begin
+  for p in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname='public'
+      and policyname='tenant_member_scope'
+  loop
+    execute format('drop policy if exists %I on %I.%I',p.policyname,p.schemaname,p.tablename);
+  end loop;
+end $$;
+
+drop policy if exists academy_holidays_tenant_scope on public.academy_holidays;
+
+-- Students may read only their own class-session records. They must never change
+-- attendance/session status directly; teachers and academy admins control that.
+drop policy if exists "Students can update own class sessions" on public.teacher_class_sessions;
+drop policy if exists "Students can view own sessions" on public.teacher_class_sessions;
+create policy student_read_own_class_sessions
+on public.teacher_class_sessions
+for select to authenticated
+using (
+  exists (
+    select 1 from public.students s
+    where s.id=teacher_class_sessions.student_id
+      and s.academy_id=teacher_class_sessions.academy_id
+      and coalesce(s.user_id,s.account_id)=auth.uid()
+  )
+);
+
+-- Student payment records are keyed to the academy's student row, not necessarily
+-- the Auth UUID. Preserve support for legacy rows keyed directly to auth.uid().
+drop policy if exists "student can view own payments" on public.student_payments;
+drop policy if exists student_submit_own_payment on public.student_payments;
+drop policy if exists student_read_own_payment_rows on public.student_payments;
+drop policy if exists student_submit_pending_payment on public.student_payments;
+
+create policy student_read_own_payment_rows
+on public.student_payments
+for select to authenticated
+using (
+  exists (
+    select 1 from public.students s
+    where s.academy_id=student_payments.academy_id
+      and coalesce(s.user_id,s.account_id)=auth.uid()
+      and student_payments.student_id in (s.id,auth.uid())
+  )
+);
+
+create policy student_submit_pending_payment
+on public.student_payments
+for insert to authenticated
+with check (
+  amount is not null and amount > 0
+  and status='pending'
+  and paid_at is null
+  and admin_notes is null
+  and proof_url is not null
+  and exists (
+    select 1 from public.students s
+    where s.academy_id=student_payments.academy_id
+      and coalesce(s.user_id,s.account_id)=auth.uid()
+      and student_payments.student_id in (s.id,auth.uid())
+      and student_payments.proof_url like
+        (student_payments.academy_id::text || '/' || s.id::text || '/%')
+  )
+);
+
+-- Teachers can view their own salary slips only. Owner/admin management policy
+-- remains in force for the academy.
+drop policy if exists teacher_read_own_salary on public.teacher_salaries;
+create policy teacher_read_own_salary
+on public.teacher_salaries
+for select to authenticated
+using (
+  exists (
+    select 1 from public.teachers t
+    where t.academy_id=teacher_salaries.academy_id
+      and (t.id=teacher_salaries.teacher_id or t.account_id=teacher_salaries.teacher_id)
+      and (t.account_id=auth.uid() or t.id=auth.uid())
+  )
+);
+
+-- Explicit same-academy contact permission for teacher/student <-> owner/admin.
+-- This does not permit cross-academy messaging.
+create or replace function public.academy_private_student_admin_allowed(p_one uuid,p_two uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public','pg_temp'
+as $$
+  select auth.uid() in (p_one,p_two) and exists (
+    select 1
+    from public.academy_members m1
+    join public.academy_members m2
+      on m2.academy_id=m1.academy_id
+     and m2.user_id=p_two
+     and m2.status='active'
+    join public.academies a on a.id=m1.academy_id and a.status='active'
+    where m1.user_id=p_one
+      and m1.status='active'
+      and (
+        (m1.role in ('student','teacher') and m2.role in ('owner','admin'))
+        or
+        (m2.role in ('student','teacher') and m1.role in ('owner','admin'))
+      )
+  );
+$$;
+
+revoke all on function public.academy_private_student_admin_allowed(uuid,uuid) from public,anon;
+grant execute on function public.academy_private_student_admin_allowed(uuid,uuid) to authenticated;
+
+drop policy if exists academy_private_conversations_student_admin_insert on public.academy_private_conversations;
+create policy academy_private_conversations_student_admin_insert
+on public.academy_private_conversations
+for insert to authenticated
+with check (
+  created_by=auth.uid()
+  and public.academy_private_student_admin_allowed(user_one,user_two)
+);
+
+create or replace function public.academy_private_can_send(p_conversation uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public','pg_temp'
+as $$
+  select exists (
+    select 1
+    from public.academy_private_conversations c
+    where c.id=p_conversation
+      and auth.uid() in(c.user_one,c.user_two)
+      and (
+        public.academy_private_pair_allowed(c.user_one,c.user_two)
+        or public.academy_private_student_admin_allowed(c.user_one,c.user_two)
+      )
+  );
+$$;
+
+revoke all on function public.academy_private_can_send(uuid) from public,anon;
+grant execute on function public.academy_private_can_send(uuid) to authenticated;
+
+create or replace function public.academy_private_contacts()
+returns table(user_id uuid,display_name text,user_role text)
+language plpgsql
+stable
+security definer
+set search_path to 'public','pg_temp'
+as $$
+declare
+  my_academy uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Login required';
+  end if;
+
+  select m.academy_id into my_academy
+  from public.academy_members m
+  where m.user_id=auth.uid() and m.status='active'
+  order by case when m.role in ('owner','admin') then 0 else 1 end
+  limit 1;
+
+  if my_academy is null then
+    raise exception 'Active academy membership not found';
+  end if;
+
+  return query
+  select distinct
+    p.id,
+    coalesce(nullif(p.full_name,''),'Academy User'),
+    lower(m.role)
+  from public.academy_members m
+  join public.profiles p on p.id=m.user_id
+  where m.academy_id=my_academy
+    and m.status='active'
+    and p.id<>auth.uid()
+    and (
+      public.academy_private_pair_allowed(auth.uid(),p.id)
+      or public.academy_private_student_admin_allowed(auth.uid(),p.id)
+    )
+  order by 2;
+end;
+$$;
+
+revoke all on function public.academy_private_contacts() from public,anon;
+grant execute on function public.academy_private_contacts() to authenticated;
+
+create or replace function public.academy_open_private_conversation(p_other_user uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path to 'public','pg_temp'
+as $$
+declare
+  a uuid;
+  b uuid;
+  thread_id uuid;
+  v_academy_id uuid;
+begin
+  if auth.uid() is null or p_other_user is null or p_other_user=auth.uid() then
+    raise exception 'Invalid chat contact';
+  end if;
+
+  if not public.academy_private_pair_allowed(auth.uid(),p_other_user)
+     and not public.academy_private_student_admin_allowed(auth.uid(),p_other_user) then
+    raise exception 'You are not allowed to message this account.';
+  end if;
+
+  select m1.academy_id into v_academy_id
+  from public.academy_members m1
+  join public.academy_members m2
+    on m2.academy_id=m1.academy_id
+   and m2.user_id=p_other_user
+   and m2.status='active'
+  where m1.user_id=auth.uid()
+    and m1.status='active'
+  order by case when m1.role in ('owner','admin') then 0 else 1 end
+  limit 1;
+
+  if v_academy_id is null then
+    select l.academy_id into v_academy_id
+    from public.academy_parent_links l
+    join public.students s on s.id=l.student_id and s.academy_id=l.academy_id
+    join public.teachers t on t.id=s.teacher_id
+    where l.parent_user_id in (auth.uid(),p_other_user)
+      and l.consent_status='approved'
+      and (t.account_id in (auth.uid(),p_other_user) or t.id in (auth.uid(),p_other_user))
+    order by l.created_at desc
+    limit 1;
+  end if;
+
+  if v_academy_id is null then
+    raise exception 'Could not resolve the shared academy for this conversation';
+  end if;
+
+  if auth.uid()<p_other_user then
+    a:=auth.uid(); b:=p_other_user;
+  else
+    a:=p_other_user; b:=auth.uid();
+  end if;
+
+  insert into public.academy_private_conversations(user_one,user_two,created_by,academy_id)
+  values(a,b,auth.uid(),v_academy_id)
+  on conflict(user_one,user_two)
+  do update set user_one=excluded.user_one
+  returning id into thread_id;
+
+  return thread_id;
+end;
+$$;
+
+revoke all on function public.academy_open_private_conversation(uuid) from public,anon;
+grant execute on function public.academy_open_private_conversation(uuid) to authenticated;
+
+
+-- Global admin status must mean the primary Haroon academy administrator or
+-- a platform super-admin, never merely any tenant profile whose role says admin.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public','pg_temp'
+as $
+  select public.is_platform_super_admin()
+    or exists (
+      select 1
+      from public.academy_members m
+      where m.user_id=auth.uid()
+        and m.academy_id='48cb4834-9759-4b7e-8ec0-746923dd201a'::uuid
+        and m.role in ('owner','admin')
+        and m.status='active'
+    );
+$;
+
+revoke all on function public.is_admin() from public,anon;
+grant execute on function public.is_admin() to anon,authenticated;
+
+-- Tenant owners may read profile cards only for members of their own academy.
+drop policy if exists tenant_owner_read_member_profiles on public.profiles;
+create policy tenant_owner_read_member_profiles
+on public.profiles
+for select to authenticated
+using (
+  exists (
+    select 1
+    from public.academy_members mine
+    join public.academy_members target
+      on target.academy_id=mine.academy_id
+     and target.user_id=profiles.id
+     and target.status='active'
+    where mine.user_id=auth.uid()
+      and mine.status='active'
+      and mine.role in ('owner','admin')
+  )
+);
+
+-- Site settings are global/public only for the primary public academy. Tenant
+-- owners retain access to their own academy settings through tenant owner RLS.
+drop policy if exists settings_public_read on public.site_settings;
+create policy settings_public_read
+on public.site_settings
+for select to anon,authenticated
+using (academy_id=public.public_academy_id());
+
+commit;
