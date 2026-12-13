@@ -56,7 +56,7 @@ async function loadTeachers(){
  const r=await db.from('teachers').select('id,name,full_name,phone,qualification,active,status,account_id').eq('academy_id',academyId).order('name');
  if(r.error){$('teacherRows').innerHTML=empty(6,r.error.message);return;}
  teachers=r.data||[];teachers=teachers.map(t=>({...t,email:'',full_name:t.full_name||t.name}));const assigned=new Map();students.forEach(s=>{if(s.teacher_id)assigned.set(String(s.teacher_id),(assigned.get(String(s.teacher_id))||0)+1);});
- $('teacherRows').innerHTML=teachers.map(t=>'<tr><td><b>'+esc(t.full_name||t.name||'Teacher')+'</b></td><td>'+esc(t.email||'—')+'</td><td>'+esc(t.phone||'—')+'</td><td>'+esc(t.qualification||'—')+'</td><td>'+Number(assigned.get(String(t.id))||0)+'</td><td><span class="owner-pill">'+esc(t.status||((t.active===false)?'inactive':'active'))+'</span></td></tr>').join('')||empty(6,'No teachers in this academy yet.');
+ $('teacherRows').innerHTML=teachers.map(t=>'<tr><td><b>'+esc(t.full_name||t.name||'Teacher')+'</b></td><td>'+(t.account_id?'Linked':'Not linked')+'</td><td>'+esc(t.phone||'—')+'</td><td>'+esc(t.qualification||'—')+'</td><td>'+Number(assigned.get(String(t.id))||0)+'</td><td><span class="owner-pill">'+esc(t.status||((t.active===false)?'inactive':'active'))+'</span></td></tr>').join('')||empty(6,'No teachers in this academy yet.');
  $('panelTeacher').innerHTML='<option value="">Select teacher</option>'+teachers.filter(t=>t.active!==false).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name||'Teacher')+'</option>').join('');
 }
 async function loadCourses(){
