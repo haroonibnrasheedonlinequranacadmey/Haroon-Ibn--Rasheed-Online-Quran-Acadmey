@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Account Mapping Audit | Admin</title><link rel="stylesheet" href="../css/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script><script src="../js/admin-ops.js"></script><script src="../js/academy-settings.js"></script>
+<style>.audit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.audit-card{background:#fff;border:1px solid #e1e7ed;border-radius:12px;padding:16px}.audit-card small{color:#64748b}.audit-card strong{display:block;font-size:24px;margin-top:6px}.audit-section{margin-top:18px}.audit-list{display:grid;gap:8px}.audit-row{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:12px;overflow-wrap:anywhere}.audit-row strong{display:block}.muted{color:#64748b;font-size:12px;line-height:1.5}.warn{color:#9a5b0a}.ok{color:#166534}</style></head>
+<body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a href="parents.html">Parents & Guardians</a><a href="leaves.html">Leaves</a><a href="reschedule.html">Reschedule Sessions</a><a class="active" href="account-mapping-audit.html">Account Mapping Audit</a><a href="storage-usage.html">Storage Usage</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a></nav></aside>
+<main class="main"><div class="top"><div><h1>Account & Membership Mapping Audit</h1><p class="muted">Read-only check of active teacher/student records against academy login memberships. Nothing on this page changes account roles or links.</p></div><button class="btn" id="refresh" type="button">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<div class="audit-grid"><div class="audit-card"><small>Active Teacher Records</small><strong id="teacherRecords">—</strong><div class="muted" id="teacherLinked"></div></div><div class="audit-card"><small>Active Student Records</small><strong id="studentRecords">—</strong><div class="muted" id="studentLinked"></div></div><div class="audit-card"><small>Unlinked Student Memberships</small><strong id="orphanStudentMembers">—</strong><div class="muted">No matching student record found</div></div><div class="audit-card"><small>Unlinked Teacher Memberships</small><strong id="orphanTeacherMembers">—</strong><div class="muted">No matching active teacher record found</div></div></div>
+<section class="audit-section"><h2>Active records needing review</h2><div id="recordIssues" class="audit-list"></div></section>
+<section class="audit-section"><h2>Active memberships without a matching record</h2><div id="membershipIssues" class="audit-list"></div></section>
+<p class="muted warn">Important: A user may legitimately have more than one academy role or may be an inactive teacher. Confirm the person's identity and intended role before changing membership data. This audit deliberately makes no corrections.</p>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db=window.adminDB||window.academyDB||window.supabase.createClient((window.SUPABASE_CONFIG||{}).url,(window.SUPABASE_CONFIG||{}).anonKey);window.academyDB=db;let academyId=null;
+function msg(t,error=false){$('msg').textContent=t;$('msg').style.color=error?'#b91c1c':'#166534';}
+async function load(){
+ if(!(await adminGuardLocal()))return;
+ const auth=await db.auth.getUser();academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){const m=await db.from('academy_members').select('academy_id').eq('user_id',auth.data?.user?.id).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();academyId=m.data?.academy_id||null;}
+ if(!academyId){msg('No active academy owner/admin membership was found.',true);return;}
+ msg('Checking account links…');
+ const [teachers,students,members]=await Promise.all([
+  db.from('teachers').select('id,account_id,name,full_name,active').eq('academy_id',academyId),
+  db.from('students').select('id,user_id,account_id,full_name,status').eq('academy_id',academyId),
+  db.from('academy_members').select('user_id,role,status').eq('academy_id',academyId).eq('status','active')
+ ]);
+ if(teachers.error||students.error||members.error){msg(teachers.error?.message||students.error?.message||members.error?.message,true);return;}
+ const t=teachers.data||[],s=students.data||[],m=members.data||[];
+ const activeT=t.filter(x=>x.active),activeS=s.filter(x=>String(x.status||'').toLowerCase()==='active');
+ const roleFor=id=>m.find(x=>x.user_id===id)?.role||null;
+ const linkedT=activeT.filter(x=>roleFor(x.account_id||x.id)==='teacher');
+ const linkedS=activeS.filter(x=>roleFor(x.user_id||x.account_id||x.id)==='student');
+ const linkedTeacherIds=new Set(activeT.flatMap(x=>[x.account_id,x.id]).filter(Boolean));
+ const linkedStudentIds=new Set(s.flatMap(x=>[x.id,x.user_id,x.account_id]).filter(Boolean));
+ const orphanTeacherMembers=m.filter(x=>x.role==='teacher'&&!linkedTeacherIds.has(x.user_id));
+ const orphanStudentMembers=m.filter(x=>x.role==='student'&&!linkedStudentIds.has(x.user_id));
+ const recordIssues=[];
+ activeT.filter(x=>roleFor(x.account_id||x.id)!=='teacher').forEach(x=>recordIssues.push({type:'Teacher record',name:x.full_name||x.name||'Unnamed teacher',id:x.account_id||x.id,role:roleFor(x.account_id||x.id)||'No active membership'}));
+ activeS.filter(x=>roleFor(x.user_id||x.account_id||x.id)!=='student').forEach(x=>recordIssues.push({type:'Student record',name:x.full_name||'Unnamed student',id:x.user_id||x.account_id||x.id,role:roleFor(x.user_id||x.account_id||x.id)||'No active membership'}));
+ $('teacherRecords').textContent=activeT.length;$('teacherLinked').textContent=linkedT.length+' linked to teacher membership';
+ $('studentRecords').textContent=activeS.length;$('studentLinked').textContent=linkedS.length+' linked to student membership';
+ $('orphanStudentMembers').textContent=orphanStudentMembers.length;$('orphanTeacherMembers').textContent=orphanTeacherMembers.length;
+ $('recordIssues').innerHTML=recordIssues.length?recordIssues.map(x=>'<div class="audit-row"><strong>'+esc(x.type)+': '+esc(x.name)+'</strong><div class="muted">Account ID: '+esc(x.id)+'</div><div class="warn">Membership: '+esc(x.role)+'</div></div>').join(''):'<div class="audit-row ok">All active teacher and student records have matching membership roles.</div>';
+ const membershipIssues=[...orphanStudentMembers.map(x=>({...x,kind:'Student membership'})),...orphanTeacherMembers.map(x=>({...x,kind:'Teacher membership'}))];
+ $('membershipIssues').innerHTML=membershipIssues.length?membershipIssues.map(x=>'<div class="audit-row"><strong>'+esc(x.kind)+' without matching active record</strong><div class="muted">User ID: '+esc(x.user_id)+'</div><div class="muted">Membership role: '+esc(x.role)+'</div></div>').join(''):'<div class="audit-row ok">No unlinked active teacher/student memberships.</div>';
+ msg('Account mapping audit completed. No records were changed.');
+}
+$('refresh').addEventListener('click',load);load();
+</script></body></html>
