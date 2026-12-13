@@ -22,3 +22,12 @@
 - Exact duplicate policy groups were reduced to zero after the cleanup.
 - Owner/admin access smoke tests passed after policy changes.
 - No student, teacher, payment, salary or other business rows were modified by the cleanup.
+
+## Final advisor snapshot after leave/reschedule additions
+
+- Unindexed foreign keys: **0** after adding the index for `teacher_class_sessions.rescheduled_by`.
+- Multiple permissive policies: **63** (distinct public/role/platform policies retained for table-by-table review).
+- SECURITY DEFINER executable warnings: **4 anon** and **31 authenticated**; public contact endpoints and authenticated RLS/application RPCs are retained with authorization checks where required.
+- RLS-enabled tables without policies: **2**, intentionally locked down.
+- Unused-index INFO findings: **54**; no indexes were dropped without workload evidence.
+- Leaked-password protection: **1 hosted Auth setting** remains to be enabled in the Supabase Dashboard.
