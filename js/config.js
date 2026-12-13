@@ -22,7 +22,7 @@ window.applyAcademyBranding = function (academy) {
   document.querySelectorAll('[data-academy-brand-name], .teacher-brand-name').forEach(el => { el.textContent = name; });
   document.querySelectorAll('[data-academy-brand-title], .teacher-brand-sub').forEach(el => { el.textContent = subtitle; });
   document.querySelectorAll('.student-top-brand strong').forEach(el => { el.textContent = title; });
-  document.querySelectorAll('.student-footer-container h3').forEach(el => { el.textContent = name; });
+  document.querySelectorAll('.student-footer-grid > div:first-child h3, [data-academy-footer-name]').forEach(el => { el.textContent = name; });
   document.querySelectorAll('[data-academy-brand-description], .student-footer-container p').forEach(el => { if (academy.website_description) el.textContent = academy.website_description; });
   document.querySelectorAll('[data-academy-brand-footer]').forEach(el => { el.textContent = academy.footer_content || ''; });
   document.querySelectorAll('[data-academy-brand-description]').forEach(el => { el.textContent = academy.website_description || ''; });
