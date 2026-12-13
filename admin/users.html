@@ -3,4 +3,4 @@
 async function load(){if(!(await adminGuard()))return;const {data,error}=await db.from('profiles').select('*').order('created_at',{ascending:false});if(error){showMsg('msg',error.message,'error');return}rows.innerHTML=(data||[]).map(x=>`<tr><td>${escapeHtml(x.full_name||'')}</td><td>${escapeHtml(x.id)}</td><td><span class="pill">${escapeHtml(x.role)}</span></td><td>${new Date(x.created_at).toLocaleString()}</td><td>${x.role==='admin'?'Protected':`<select onchange="changeRole('${x.id}',this.value)"><option ${x.role==='student'?'selected':''}>student</option><option ${x.role==='teacher'?'selected':''}>teacher</option></select>`}</td></tr>`).join('')||'<tr><td colspan="5">No users.</td></tr>'}
 async function changeRole(id,role){const {error}=await db.from('profiles').update({role}).eq('id',id);if(error)showMsg('msg',error.message,'error');else showMsg('msg','Role updated.','ok')}
 load();
-</script></body></html>
+</script><script src="../js/admin-theme.js?v=20261213-global"></script></body></html>
