@@ -262,4 +262,55 @@ $$;
 revoke all on function public.academy_open_private_conversation(uuid) from public,anon;
 grant execute on function public.academy_open_private_conversation(uuid) to authenticated;
 
+
+-- Global admin status must mean the primary Haroon academy administrator or
+-- a platform super-admin, never merely any tenant profile whose role says admin.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path to 'public','pg_temp'
+as $
+  select public.is_platform_super_admin()
+    or exists (
+      select 1
+      from public.academy_members m
+      where m.user_id=auth.uid()
+        and m.academy_id='48cb4834-9759-4b7e-8ec0-746923dd201a'::uuid
+        and m.role in ('owner','admin')
+        and m.status='active'
+    );
+$;
+
+revoke all on function public.is_admin() from public,anon;
+grant execute on function public.is_admin() to authenticated;
+
+-- Tenant owners may read profile cards only for members of their own academy.
+drop policy if exists tenant_owner_read_member_profiles on public.profiles;
+create policy tenant_owner_read_member_profiles
+on public.profiles
+for select to authenticated
+using (
+  exists (
+    select 1
+    from public.academy_members mine
+    join public.academy_members target
+      on target.academy_id=mine.academy_id
+     and target.user_id=profiles.id
+     and target.status='active'
+    where mine.user_id=auth.uid()
+      and mine.status='active'
+      and mine.role in ('owner','admin')
+  )
+);
+
+-- Site settings are global/public only for the primary public academy. Tenant
+-- owners retain access to their own academy settings through tenant owner RLS.
+drop policy if exists settings_public_read on public.site_settings;
+create policy settings_public_read
+on public.site_settings
+for select to anon,authenticated
+using (academy_id=public.public_academy_id());
+
 commit;
