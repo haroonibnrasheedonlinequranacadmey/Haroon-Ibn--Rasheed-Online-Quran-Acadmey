@@ -132,7 +132,7 @@ These findings are not by themselves proof of a tenant data leak; they require c
 
 - GitHub PR #16 added `.github/workflows/deploy-pages.yml` and was merged. The workflow deploys the repository root on every push to `main`, supports manual dispatch, uses the official Pages configure/upload/deploy actions, and serializes deployments with a single concurrency group.
 - Pages deployment run #49059674441 (workflow run #1) completed successfully. Checkout, Configure Pages, Upload Pages Artifact and Deploy Pages all passed.
-- After subsequent database/performance commits, Pages deployment run #49059810327 (workflow run #3) had configured Pages and uploaded the site artifact successfully; the final deploy step was still in progress at the time of this snapshot. Do not call that latest run complete until GitHub reports success.
+- After subsequent database/performance commits, Pages deployment run #49059810327 (workflow run #3) completed successfully. Checkout, Configure Pages, Upload Pages Artifact and Deploy Pages all passed.
 - GitHub Actions SaaS validation run #49059810300 (run #54) completed successfully for the latest main commit `af7e27a2d523fb95a18997b49ca0381e94548e2e`.
 - PR #17 added the FK-index migration `20261213032000_index_uncovered_foreign_keys`; it was merged and applied to the existing Supabase project.
 - PR #18 added `20261213033000_index_private_conversation_user_two`; it was merged and applied to the same project.
