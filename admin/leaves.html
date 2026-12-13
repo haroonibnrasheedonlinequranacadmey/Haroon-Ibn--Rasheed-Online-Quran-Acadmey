@@ -18,25 +18,31 @@
 <div class="admin-layout">
 <aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div>
 <nav class="nav">
-<a href="dashboard.html">Dashboard</a><a href="admissions.html">Admissions</a><a href="users.html">Users</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a href="enrollments.html">Enrollments</a><a href="courses.html">Courses</a><a href="schedule.html">Schedule</a><a href="classes.html">Classes</a><a href="attendance.html">Attendance</a><a href="fees.html">Fees</a><a href="payment-methods.html">Payment Methods</a><a href="payments.html">Payments</a><a class="active" href="leaves.html">Leaves</a><a href="salaries.html">Salaries</a><a href="messages.html">Messages</a><a href="notifications.html">Notifications</a><a href="faqs.html">FAQs</a><a href="testimonials.html">Testimonials</a><a href="articles.html">Articles</a><a href="content.html">Website Content</a><a href="settings.html">Settings</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a>
+<a href="dashboard.html">Dashboard</a><a href="admissions.html">Admissions</a><a href="users.html">Users</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a href="enrollments.html">Enrollments</a><a href="courses.html">Courses</a><a href="schedule.html">Schedule</a><a href="classes.html">Classes</a><a href="attendance.html">Attendance</a><a href="fees.html">Fees</a><a href="payment-methods.html">Payment Methods</a><a href="payments.html">Payments</a><a class="active" href="leaves.html">Leaves</a><a href="reschedule.html">Reschedule Sessions</a><a href="salaries.html">Salaries</a><a href="messages.html">Messages</a><a href="notifications.html">Notifications</a><a href="faqs.html">FAQs</a><a href="testimonials.html">Testimonials</a><a href="articles.html">Articles</a><a href="content.html">Website Content</a><a href="settings.html">Settings</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a>
 </nav></aside>
 <main class="main">
 <div class="top"><h1>Leave Requests</h1><button class="btn" type="button" onclick="loadAll()">Refresh</button></div>
 <div id="msg" class="msg" role="status" aria-live="polite"></div>
-<section class="card"><h2>Teacher Leave Requests</h2><p class="leave-note">New teacher requests are pending until an academy owner/admin approves or rejects them. Existing leave records are not changed automatically.</p>
+<section class="card"><h2>Teacher Leave Requests</h2><p class="leave-note">Approved leave automatically marks affected upcoming sessions as On Leave. Use Reschedule Sessions to move a class to a valid alternative date.</p>
 <div class="table-wrap"><table class="table"><thead><tr><th>Teacher</th><th>Dates</th><th>Reason</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody id="teacherRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></section>
 <section class="card"><h2>Other Leave Records</h2><div class="table-wrap"><table class="table"><thead><tr><th>Student / Teacher ID</th><th>Dates</th><th>Reason</th><th>Status</th><th>Review</th></tr></thead><tbody id="otherRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></section>
 </main></div>
 <script>
 const $=id=>document.getElementById(id);
 const safe=v=>typeof e==='function'?e(v):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentAdminId=null;
+let currentAdminId=null,academyId=null;
 async function loadAll(){
  if(!await adminGuardLocal()) return;
  $('msg').textContent='Loading leave requests…';
  const auth=await adminDB.auth.getUser();
  currentAdminId=auth.data?.user?.id||null;
- const teacher=await adminDB.from('teacher_leaves').select('id,teacher_id,start_date,end_date,reason,status,created_at,admin_note,teachers(name,full_name)').order('created_at',{ascending:false});
+ academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){
+  const membership=await adminDB.from('academy_members').select('academy_id').eq('user_id',currentAdminId).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();
+  academyId=membership.data?.academy_id||null;
+ }
+ if(!academyId){$('msg').textContent='No active academy owner/admin membership was found.';return;}
+ const teacher=await adminDB.from('teacher_leaves').select('id,academy_id,teacher_id,start_date,end_date,reason,status,created_at,admin_note,teachers(name,full_name)').eq('academy_id',academyId).order('created_at',{ascending:false});
  if(teacher.error){$('teacherRows').innerHTML='<tr><td colspan="6">'+safe(teacher.error.message)+'</td></tr>';}
  else{
   const items=teacher.data||[];
@@ -47,7 +53,7 @@ async function loadAll(){
    return '<tr><td>'+safe(name)+'</td><td>'+safe(x.start_date)+' – '+safe(x.end_date)+'</td><td>'+safe(x.reason||'—')+(x.admin_note?'<div class="leave-note">'+safe(x.admin_note)+'</div>':'')+'</td><td>'+safe(x.created_at?new Date(x.created_at).toLocaleDateString():'—')+'</td><td><span class="leave-status">'+safe(status)+'</span></td><td>'+action+'</td></tr>';
   }).join(''):'<tr><td colspan="6">No teacher leave requests.</td></tr>';
  }
- const other=await adminDB.from('leaves').select('id,student_id,teacher_id,start_date,end_date,leave_date,reason,status,created_at,approved_by,approved_at').order('created_at',{ascending:false});
+ const other=await adminDB.from('leaves').select('id,academy_id,student_id,teacher_id,start_date,end_date,leave_date,reason,status,created_at,approved_by,approved_at').eq('academy_id',academyId).order('created_at',{ascending:false});
  if(other.error){$('otherRows').innerHTML='<tr><td colspan="5">'+safe(other.error.message)+'</td></tr>';}
  else{
   const items=other.data||[];
@@ -64,15 +70,19 @@ async function loadAll(){
 async function reviewTeacherLeave(id,status){
  if(!currentAdminId){$('msg').textContent='Admin session could not be verified. Please sign in again.';return;}
  const note=status==='approved'?'Approved by academy admin':'Rejected by academy admin';
- const r=await adminDB.from('teacher_leaves').update({status,approved_by:currentAdminId,approved_at:new Date().toISOString(),admin_note:note}).eq('id',id).eq('status','pending');
+ const r=await adminDB.rpc('review_teacher_leave_request',{p_leave_id:id,p_status:status,p_admin_note:note});
  if(r.error){$('msg').textContent=r.error.message;return;}
- $('msg').textContent='Teacher leave request '+status+'.';await loadAll();
+ const affected=Number(r.data?.affected_sessions||0);
+ $('msg').textContent='Teacher leave '+status+'. '+affected+' upcoming class session(s) marked On Leave.'+(status==='approved'?' Open Reschedule Sessions to move affected classes.':'');
+ await loadAll();
 }
 async function reviewOtherLeave(id,status){
  if(!currentAdminId){$('msg').textContent='Admin session could not be verified. Please sign in again.';return;}
- const r=await adminDB.from('leaves').update({status,approved_by:currentAdminId,approved_at:new Date().toISOString()}).eq('id',id).eq('status','pending');
+ const r=await adminDB.rpc('review_academy_leave_request',{p_leave_id:id,p_status:status,p_admin_note:status==='approved'?'Approved by academy admin':'Rejected by academy admin'});
  if(r.error){$('msg').textContent=r.error.message;return;}
- $('msg').textContent='Leave record '+status+'.';await loadAll();
+ const affected=Number(r.data?.affected_sessions||0);
+ $('msg').textContent='Leave record '+status+'. '+affected+' upcoming class session(s) marked On Leave.';
+ await loadAll();
 }
 loadAll();
 </script>
