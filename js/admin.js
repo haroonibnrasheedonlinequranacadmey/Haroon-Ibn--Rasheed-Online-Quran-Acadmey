@@ -33,6 +33,7 @@
      await db.auth.signOut();location.href='login.html';return null;
    }
    window.applyAcademyBranding?.(academy);
+   window.dispatchEvent(new Event('academyContextReady'));
    document.querySelectorAll('[data-admin-name]').forEach(e=>e.textContent=p.full_name||session.user.email);
    return {session,p,academyId:primaryId,academyRole:primaryMembership.role};
  }
