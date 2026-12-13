@@ -575,6 +575,7 @@ Your next monthly fee is due. Please submit your payment to continue your classe
 
 <!-- PAYMENT METHODS -->
 
+<div class="card" style="margin-bottom:18px"><h2>My Fee Invoices</h2><div class="table-wrap"><table class="table"><thead><tr><th>Billing Period</th><th>Due Date</th><th>Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody id="invoiceRows"><tr><td colspan="6">Loading invoices…</td></tr></tbody></table></div></div>
 <div class="card payment-box">
 
 <h2>
@@ -1002,10 +1003,23 @@ async function loadStudent(){
     return null;
   }
 
+  const membership = await supabaseClient
+    .from('academy_members')
+    .select('academy_id')
+    .eq('user_id',user.id)
+    .eq('role','student')
+    .eq('status','active');
+  if(membership.error || !membership.data || membership.data.length!==1){
+    showError('Your academy access could not be verified. Please contact the academy administrator.');
+    return null;
+  }
+  currentAcademyId = membership.data[0].academy_id;
+
   const link = await supabaseClient
     .from('students')
-    .select('id,academy_id,user_id,account_id')
-    .or('user_id.eq.'+user.id+',account_id.eq.'+user.id)
+    .select('id,academy_id,user_id,account_id,teacher_id')
+    .eq('academy_id',currentAcademyId)
+    .or('id.eq.'+user.id+',user_id.eq.'+user.id+',account_id.eq.'+user.id)
     .maybeSingle();
 
   if(link.error || !link.data || !link.data.academy_id){
@@ -1027,51 +1041,33 @@ async function loadStudent(){
 ========================================================= */
 
 async function loadFees(){
-
-  /*
-   * The exact fee columns will be finalized after
-   * checking the real Supabase schema.
-   *
-   * This function intentionally does not invent
-   * database columns.
-   */
-
   try{
-
-    /*
-     * Future database query structure:
-     *
-     * student-specific fee records
-     * + verified payments
-     * + due dates
-     */
-
-    document.getElementById(
-      'totalFee'
-    ).textContent = '$0.00';
-
-
-    document.getElementById(
-      'paidAmount'
-    ).textContent = '$0.00';
-
-
-    document.getElementById(
-      'dueAmount'
-    ).textContent = '$0.00';
-
-
-    document.getElementById(
-      'nextDueDate'
-    ).textContent = '-';
-
-
+    const result=await supabaseClient.from('academy_student_invoices')
+      .select('id,billing_period,due_date,amount,paid_amount,currency,status,notes')
+      .eq('academy_id',currentAcademyId)
+      .eq('student_id',currentStudentRecordId)
+      .order('due_date',{ascending:true});
+    if(result.error)throw result.error;
+    const invoices=result.data||[];
+    const total=invoices.reduce((sum,x)=>sum+Number(x.amount||0),0);
+    const paid=invoices.reduce((sum,x)=>sum+Number(x.paid_amount||0),0);
+    const due=Math.max(0,total-paid);
+    const currency=invoices[0]?.currency||'USD';
+    document.getElementById('totalFee').textContent=formatMoney(total,currency);
+    document.getElementById('paidAmount').textContent=formatMoney(paid,currency);
+    document.getElementById('dueAmount').textContent=formatMoney(due,currency);
+    const next=invoices.find(x=>Number(x.amount||0)>Number(x.paid_amount||0));
+    document.getElementById('nextDueDate').textContent=next?.due_date?formatDate(next.due_date):'-';
+    const host=document.getElementById('invoiceRows');
+    if(host)host.innerHTML=invoices.length?invoices.map(x=>{
+      const balance=Math.max(0,Number(x.amount||0)-Number(x.paid_amount||0));
+      return '<tr><td>'+escapeHTML(formatDate(x.billing_period))+'</td><td>'+escapeHTML(formatDate(x.due_date))+'</td><td>'+escapeHTML(formatMoney(x.amount,x.currency||currency))+'</td><td>'+escapeHTML(formatMoney(x.paid_amount,x.currency||currency))+'</td><td><strong>'+escapeHTML(formatMoney(balance,x.currency||currency))+'</strong></td><td>'+escapeHTML(x.status||'pending')+'</td></tr>';
+    }).join(''):'<tr><td colspan="6" style="text-align:center;padding:20px">No fee invoices have been issued yet.</td></tr>';
   }catch(error){
-
-    console.error(error);
-
+    console.error('Student invoices:',error);
+    const host=document.getElementById('invoiceRows');
+    if(host)host.innerHTML='<tr><td colspan="6">Unable to load invoices right now.</td></tr>';
   }
-
 }
 
 
@@ -1098,7 +1094,8 @@ async function loadPaymentMethods(){
       await supabaseClient
         .from('payment_methods')
         .select('*')
-        .eq('active',true)
+        .eq('academy_id',currentAcademyId)
+        .or('enabled.eq.true,is_active.eq.true')
         .order(
           'created_at',
           {
@@ -1261,6 +1258,7 @@ async function loadPayments(){
       await supabaseClient
         .from('student_payments')
         .select('*')
+        .eq('academy_id',currentAcademyId)
         .eq(
           'student_id',
           currentStudentId
