@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const PAGE_LABELS={home:'Home',about:'About Us',courses:'Courses',teachers:'Teachers',fees:'Fees',contact:'Contact Us',faq:'FAQs',blog:'Blog',reviews:'Reviews'};
+const PAGE_LABELS={home:'Home',about:'About Us',courses:'Courses',teachers:'Teachers',fees:'Fees',contact:'Contact Us',faq:'FAQs',blog:'Blog',reviews:'Reviews','male-teachers':'Male Teachers','female-teachers':'Female Teachers'};
 const SLOT_LABELS={
  hero_kicker:'Hero — small heading',
  hero_title:'Hero — main heading',
