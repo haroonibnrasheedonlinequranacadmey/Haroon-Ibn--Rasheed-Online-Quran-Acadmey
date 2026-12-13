@@ -2569,7 +2569,15 @@ async function editSchedule(id){
   editingScheduleId=schedule.id;
   document.getElementById("teacher_id").value=schedule.teacher_id;
   await loadStudents(schedule.teacher_id);
-  document.getElementById("student_id").value=schedule.student_id||"";
+  const studentSelect=document.getElementById("student_id");
+  if(schedule.student_id && !Array.from(studentSelect.options).some(option=>option.value===String(schedule.student_id))){
+    const savedStudent=studentsMap[schedule.student_id]||scheduleStudentsMap[schedule.student_id];
+    const option=document.createElement("option");
+    option.value=schedule.student_id;
+    option.textContent=(savedStudent?.full_name||"Previously scheduled student")+" (saved on this class)";
+    studentSelect.appendChild(option);
+  }
+  studentSelect.value=schedule.student_id||"";
   document.getElementById("course").value=schedule.course||"";
   document.getElementById("duration_minutes").value=String(schedule.duration_minutes||30);
   document.getElementById("google_meet_url").value=schedule.google_meet_url||"";
