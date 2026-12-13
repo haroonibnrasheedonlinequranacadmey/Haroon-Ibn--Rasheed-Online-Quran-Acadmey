@@ -43,7 +43,7 @@ async function load(id){
   ]);
   $('statStudents').textContent=sc;$('statTeachers').textContent=tc;$('statCourses').textContent=cc;$('statClasses').textContent=cl;$('statFees').textContent=fees;$('statSalaries').textContent=sals;
  }catch(e){notice('Some dashboard statistics are unavailable: '+e.message,true);}
- await loadTeachers();await loadStudents();await Promise.all([loadCourses(),loadSchedules(),loadAttendance(),loadFees(),loadSalaries(),loadLeaves()]);
+ await loadTeachers();await loadStudents();await Promise.all([loadCourses(),loadSchedules(),loadAttendance(),loadFees(),loadSalaries(),loadLeaves(),loadStudentLeaves()]);
 }
 async function loadStudents(){
  const r=await db.from('students').select('id,full_name,email,phone,course,teacher_id,status,user_id,account_id').eq('academy_id',academyId).order('full_name');
@@ -89,6 +89,12 @@ async function loadSalaries(){
  const tm=new Map(teachers.map(t=>[String(t.id),t.full_name||t.name]));
  $('salaryRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(tm.get(String(x.teacher_id))||'Teacher')+'</td><td>'+esc(x.salary_month||'—')+'</td><td>'+money(x.amount,x.currency||'PKR')+'</td><td>'+esc(x.currency||'PKR')+'</td><td><span class="owner-pill">'+esc(x.status||'pending')+'</span></td><td>'+esc(x.payment_date||'—')+'</td></tr>').join('')||empty(6,'No salary records found.');
 }
+async function loadStudentLeaves(){
+ const r=await db.from('leaves').select('id,student_id,start_date,end_date,reason,status,admin_note,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
+ if(r.error){$('studentLeaveRows').innerHTML=empty(5,r.error.message);return;}
+ const sm=new Map();students.forEach(s=>{sm.set(String(s.id),s.full_name);if(s.user_id)sm.set(String(s.user_id),s.full_name);if(s.account_id)sm.set(String(s.account_id),s.full_name);});
+ $('studentLeaveRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(sm.get(String(x.student_id))||'Student')+'</td><td>'+esc(x.start_date||x.leave_date||'')+' — '+esc(x.end_date||x.start_date||'')+'</td><td>'+esc(x.reason||'—')+'</td><td><span class="owner-pill">'+esc(x.status||'pending')+'</span></td><td>'+(x.status==='pending'?'<button class="btn" data-student-leave="'+esc(x.id)+'" data-status="approved">Approve</button> <button class="btn" data-student-leave="'+esc(x.id)+'" data-status="rejected">Reject</button>':'—')+'</td></tr>').join('')||empty(5,'No student leave requests.');
+}
 async function loadLeaves(){
  const r=await db.from('teacher_leaves').select('id,teacher_id,start_date,end_date,reason,status,admin_note').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
  if(r.error){$('leaveRows').innerHTML=empty(5,r.error.message);return;}
@@ -102,6 +108,7 @@ function bind(){
  $('panelScheduleRows').addEventListener('click',async e=>{const b=e.target.closest('[data-pause]');if(!b)return;const r=await db.from('class_schedules').update({active:false}).eq('id',b.dataset.pause).eq('academy_id',academyId);if(r.error){notice(r.error.message,true);return;}notice('Class schedule paused.');await loadSchedules();});
  $('attendanceRows').addEventListener('change',async e=>{const s=e.target.closest('[data-attendance]');if(!s||!s.value)return;const r=await db.from('teacher_class_sessions').update({status:s.value}).eq('id',s.dataset.attendance).eq('academy_id',academyId);if(r.error){notice(r.error.message,true);return;}notice('Attendance updated.');await loadAttendance();});
  $('leaveRows').addEventListener('click',async e=>{const b=e.target.closest('[data-leave]');if(!b)return;const r=await db.from('teacher_leaves').update({status:b.dataset.status,approved_by:session.user.id,approved_at:new Date().toISOString()}).eq('id',b.dataset.leave).eq('academy_id',academyId);if(r.error){notice(r.error.message,true);return;}notice('Leave request '+b.dataset.status+'.');await loadLeaves();});
+ $('studentLeaveRows').addEventListener('click',async e=>{const b=e.target.closest('[data-student-leave]');if(!b)return;const r=await db.from('leaves').update({status:b.dataset.status,approved_by:session.user.id,approved_at:new Date().toISOString()}).eq('id',b.dataset.studentLeave).eq('academy_id',academyId);if(r.error){notice(r.error.message,true);return;}notice('Student leave request '+b.dataset.status+'.');await loadStudentLeaves();});
 }
 document.addEventListener('DOMContentLoaded',async()=>{if(!db){notice('Supabase is not configured.',true);return;}bind();try{await guard();}catch(e){notice(e.message||'Unable to load the academy admin panel.',true);}});
 })();
