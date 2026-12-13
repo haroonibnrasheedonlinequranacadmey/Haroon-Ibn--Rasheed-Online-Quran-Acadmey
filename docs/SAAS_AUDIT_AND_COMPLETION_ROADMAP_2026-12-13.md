@@ -116,3 +116,13 @@ These findings are not by themselves proof of a tenant data leak; they require c
 - Supabase remained unchanged by PR #12; no migrations or Edge Function deployments were needed for this front-end branding increment.
 - The earlier Pages deployment run #49054323710 verified the SaaS foundation deployment, but a separate post-PR-12 Pages deployment was not available to verify at the time of this update. Do not assume the latest branding files are live until the GitHub Pages deployment status is confirmed.
 - Real authenticated browser tests remain outstanding because separate owner, teacher, student and parent test accounts were not supplied. The database tenant-isolation simulations remain useful but are not a substitute for those tests.
+
+## Database insert-scoping hardening (2026-12-13)
+
+- Added and applied migration `20261213025028_default_academy_id_for_legacy_inserts` to the existing Supabase project.
+- Installed `trg_assign_request_academy_id` on 33 public tables with nullable `academy_id` columns.
+- For authenticated requests, missing tenant IDs are filled only from `current_academy_id()` (an authorized active academy selected by trusted app metadata or the user's single active membership).
+- For anonymous requests, missing tenant IDs are filled from `public_academy_id()`, which resolves a verified host or the original academy's public route.
+- Explicit tenant IDs are never overwritten. Service-role, postgres and SQL-editor operations are deliberately left unchanged.
+- Verified in rollback-only tests: an authenticated owner inserting a course without `academy_id` received the owner's academy ID; a separate temporary-table test verified authenticated and anonymous resolution. No test rows were committed.
+- This is a safe default for legacy insert paths, not a replacement for RLS. Cross-tenant values remain subject to existing restrictive tenant policies.
