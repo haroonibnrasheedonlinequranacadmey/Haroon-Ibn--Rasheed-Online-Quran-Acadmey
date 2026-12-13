@@ -4,6 +4,44 @@ window.SUPABASE_CONFIG = {
   anonKey: 'sb_publishable_v6mVlP78c6ezbGT8cwREqQ_JBzL51xt'
 };
 
+/* Shared academy branding applicator. Safe defaults preserve the legacy academy UI. */
+window.applyAcademyBranding = function (academy) {
+  if (!academy || typeof academy !== 'object') return;
+  const root = document.documentElement;
+  const primary = /^#[0-9a-f]{6}$/i.test(String(academy.primary_color || '')) ? academy.primary_color : '#142b4a';
+  const secondary = /^#[0-9a-f]{6}$/i.test(String(academy.secondary_color || '')) ? academy.secondary_color : '#c8a45d';
+  root.style.setProperty('--primary', primary);
+  root.style.setProperty('--secondary', secondary);
+  root.style.setProperty('--academy-primary', primary);
+  root.style.setProperty('--academy-secondary', secondary);
+  const name = String(academy.name || academy.website_title || 'Academy').trim();
+  const title = String(academy.website_title || name).trim();
+  document.querySelectorAll('[data-academy-brand-name]').forEach(el => { el.textContent = name; });
+  document.querySelectorAll('[data-academy-brand-title]').forEach(el => { el.textContent = title; });
+  document.querySelectorAll('[data-academy-brand-footer]').forEach(el => { el.textContent = academy.footer_content || ''; });
+  document.querySelectorAll('[data-academy-brand-description]').forEach(el => { el.textContent = academy.website_description || ''; });
+  const logo = academy.logo_url;
+  if (logo && /^https:\/\//i.test(String(logo))) {
+    document.querySelectorAll('[data-academy-brand-logo]').forEach(el => { el.src = logo; el.hidden = false; el.alt = name + ' logo'; });
+    document.querySelectorAll('.teacher-brand img, .student-top-brand img').forEach(el => { el.src = logo; el.alt = name + ' logo'; });
+  }
+  if (academy.favicon_url && /^https:\/\//i.test(String(academy.favicon_url))) {
+    let icon = document.querySelector('link[rel~="icon"]');
+    if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }
+    icon.href = academy.favicon_url;
+  }
+  if (academy.website_description) {
+    let description = document.querySelector('meta[name="description"]');
+    if (!description) { description = document.createElement('meta'); description.name = 'description'; document.head.appendChild(description); }
+    description.content = String(academy.website_description).slice(0, 300);
+  }
+  document.querySelectorAll('[data-academy-whatsapp]').forEach(el => {
+    const number = String(academy.whatsapp || '').replace(/[^+0-9]/g, '');
+    if (number) el.href = 'https://wa.me/' + number.replace(/^\+/, '');
+  });
+  if (title) document.title = title + (document.title.includes(' | ') ? ' | ' + document.title.split(' | ').slice(1).join(' | ') : '');
+};
+
 
 /* HR_PERSISTENT_AUTH_PATCH
  * Supabase Auth sessions persist in browser/device storage and refresh automatically.
