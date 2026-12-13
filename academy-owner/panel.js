@@ -48,14 +48,14 @@ async function load(id){
 async function loadStudents(){
  const r=await db.from('students').select('id,full_name,email,phone,course,teacher_id,status,user_id,account_id').eq('academy_id',academyId).order('full_name');
  if(r.error){$('studentRows').innerHTML=empty(6,r.error.message);return;}
- students=r.data||[];const tmap=new Map(teachers.map(t=>[String(t.id),t.full_name||t.name]));
+ students=r.data||[];const tmap=new Map();teachers.forEach(t=>{tmap.set(String(t.id),t.full_name||t.name);if(t.account_id)tmap.set(String(t.account_id),t.full_name||t.name);});
  $('studentRows').innerHTML=students.map(s=>'<tr><td><b>'+esc(s.full_name||'Student')+'</b></td><td>'+esc(s.course||'—')+'</td><td>'+esc(tmap.get(String(s.teacher_id))||'—')+'</td><td>'+esc(s.email||'—')+'</td><td>'+esc(s.phone||'—')+'</td><td><span class="owner-pill">'+esc(s.status||'active')+'</span></td></tr>').join('')||empty(6,'No students in this academy yet.');
  $('panelStudent').innerHTML='<option value="">Select student</option>'+students.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name||'Student')+'</option>').join('');
 }
 async function loadTeachers(){
  const r=await db.from('teachers').select('id,name,full_name,phone,qualification,active,status,account_id').eq('academy_id',academyId).order('name');
  if(r.error){$('teacherRows').innerHTML=empty(6,r.error.message);return;}
- teachers=r.data||[];const profileIds=[...new Set(teachers.map(t=>t.account_id).filter(Boolean))];if(profileIds.length){const pr=await db.from('profiles').select('id,email,full_name').in('id',profileIds);if(!pr.error){const pm=new Map((pr.data||[]).map(p=>[String(p.id),p]));teachers=teachers.map(t=>({...t,email:pm.get(String(t.account_id))?.email||'',full_name:t.full_name||pm.get(String(t.account_id))?.full_name||t.name}));}}const assigned=new Map();students.forEach(s=>{if(s.teacher_id)assigned.set(String(s.teacher_id),(assigned.get(String(s.teacher_id))||0)+1);});
+ teachers=r.data||[];teachers=teachers.map(t=>({...t,email:'',full_name:t.full_name||t.name}));const assigned=new Map();students.forEach(s=>{if(s.teacher_id)assigned.set(String(s.teacher_id),(assigned.get(String(s.teacher_id))||0)+1);});
  $('teacherRows').innerHTML=teachers.map(t=>'<tr><td><b>'+esc(t.full_name||t.name||'Teacher')+'</b></td><td>'+esc(t.email||'—')+'</td><td>'+esc(t.phone||'—')+'</td><td>'+esc(t.qualification||'—')+'</td><td>'+Number(assigned.get(String(t.id))||0)+'</td><td><span class="owner-pill">'+esc(t.status||((t.active===false)?'inactive':'active'))+'</span></td></tr>').join('')||empty(6,'No teachers in this academy yet.');
  $('panelTeacher').innerHTML='<option value="">Select teacher</option>'+teachers.filter(t=>t.active!==false).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name||'Teacher')+'</option>').join('');
 }
@@ -68,7 +68,7 @@ async function loadCourses(){
 async function loadSchedules(){
  const r=await db.from('class_schedules').select('id,teacher_id,student_id,course,class_days,class_time,duration_minutes,active').eq('academy_id',academyId).order('class_time');
  if(r.error){$('panelScheduleRows').innerHTML=empty(8,r.error.message);return;}
- const tm=new Map(teachers.map(t=>[String(t.id),t.full_name||t.name]));const sm=new Map(students.map(s=>[String(s.id),s.full_name]));
+ const tm=new Map();teachers.forEach(t=>{tm.set(String(t.id),t.full_name||t.name);if(t.account_id)tm.set(String(t.account_id),t.full_name||t.name);});const sm=new Map(students.map(s=>[String(s.id),s.full_name]));
  $('panelScheduleRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(sm.get(String(x.student_id))||'Student')+'</td><td>'+esc(tm.get(String(x.teacher_id))||'Teacher')+'</td><td>'+esc(x.course||'Quran')+'</td><td>'+esc((x.class_days||[]).join(', '))+'</td><td>'+esc(String(x.class_time||'').slice(0,5))+'</td><td>'+esc(x.duration_minutes||30)+' min</td><td><span class="owner-pill">'+(x.active?'Active':'Paused')+'</span></td><td>'+(x.active?'<button class="btn" type="button" data-pause="'+esc(x.id)+'">Pause</button>':'—')+'</td></tr>').join('')||empty(8,'No recurring classes scheduled.');
 }
 async function loadAttendance(){
