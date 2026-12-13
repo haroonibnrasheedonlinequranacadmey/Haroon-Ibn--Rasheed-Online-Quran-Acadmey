@@ -34,7 +34,7 @@ async function load(id){
  academyId=id;window.ACTIVE_ACADEMY_ID=id;window.ACTIVE_ACADEMY_ROLE='owner';window.dispatchEvent(new Event('academyContextReady'));
  const ar=await db.from('academies').select('id,status,name,website_title,logo_url,primary_color,secondary_color,timezone,currency').eq('id',id).maybeSingle();
  if(ar.error||!ar.data||ar.data.status!=='active'){notice('This academy is not active or cannot be accessed. Contact the platform administrator.',true);return;}
- academy=ar.data;setBrand(academy);
+ academy=ar.data;setBrand(academy);const inbox=$('ownerMessagesLink');if(inbox)inbox.href='messages.html?academy_id='+encodeURIComponent(id);
  try{
   const [sc,tc,cc,cl,fees,sals]=await Promise.all([
    count('students',id),count('teachers',id),count('courses',id),count('class_schedules',id,q=>q.eq('active',true)),
