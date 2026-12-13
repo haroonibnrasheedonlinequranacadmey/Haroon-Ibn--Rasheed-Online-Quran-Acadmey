@@ -184,42 +184,62 @@ body.dashboard-management-app .main>.card:has(#managementCenterGrid.app-launcher
 }
 @media(max-width:360px){body.dashboard-management-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* Academy dashboard: thin, crisp animated color rails around key panels and launcher apps. */
-@keyframes academyOrbitBorder{to{transform:rotate(360deg)}}
-@keyframes academyBorderPulse{0%,100%{opacity:.62}50%{opacity:1}}
-.dashboard-grid .card.stat,
-.visual-grid .chart-card,
-.dashboard-two>.card{
+/* Straight flowing LED edge accents — no rotating rings or icon overlays. */
+@keyframes academyEdgeFlow{
+ 0%{background-position:0% 50%}
+ 100%{background-position:300% 50%}
+}
+@keyframes academyEdgeShimmer{
+ 0%,100%{opacity:.72}
+ 50%{opacity:1}
+}
+.dashboard-topbar,.hero,.admin-wallpaper-tools,
+.dashboard-grid .card.stat,.visual-grid .chart-card,
+.dashboard-two>.card,.main>.card:has(#managementCenterGrid){
  position:relative;isolation:isolate;
- border:1px solid rgba(111,190,255,.24);
+ border:1px solid rgba(93,190,255,.32);
 }
-.dashboard-grid .card.stat::before,
-.visual-grid .chart-card::before,
-.dashboard-two>.card::before{
- content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.35px;
- background:conic-gradient(from 0deg,transparent 0deg,rgba(25,194,255,.95) 48deg,transparent 92deg,rgba(39,255,174,.9) 158deg,transparent 205deg,rgba(180,105,255,.95) 265deg,transparent 310deg,rgba(255,190,66,.9) 344deg,transparent 360deg);
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+.dashboard-topbar::before,.hero::before,.admin-wallpaper-tools::before,
+.dashboard-grid .card.stat::before,.visual-grid .chart-card::before,
+.dashboard-two>.card::before,.main>.card:has(#managementCenterGrid)::before{
+ content:"";position:absolute;inset:-1px;border:2px solid transparent;border-radius:inherit;
+ background:linear-gradient(90deg,#12cfff,#21f3b0,#ffe15a,#ff4fbd,#8c63ff,#12cfff,#21f3b0) 0 50%/300% 100%,
+ linear-gradient(90deg,transparent,transparent);
+ background-repeat:repeat;
+ background-origin:border-box;
+ background-clip:border-box;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
  -webkit-mask-composite:xor;mask-composite:exclude;
- pointer-events:none;z-index:2;animation:academyOrbitBorder 5.5s linear infinite,academyBorderPulse 2.2s ease-in-out infinite;
+ pointer-events:none;z-index:3;
+ animation:academyEdgeFlow 7s linear infinite,academyEdgeShimmer 2.8s ease-in-out infinite;
 }
+.dashboard-topbar::before{animation-duration:8s,3s}
+.hero::before{animation-duration:7s,2.8s}
+.admin-wallpaper-tools::before{animation-duration:9s,3.2s}
+.dashboard-grid .card.stat:nth-child(2n)::before,
+.dashboard-two>.card:nth-child(2n)::before{animation-direction:reverse,alternate}
 .dashboard-grid .card.stat>*,
 .visual-grid .chart-card>*,
 .dashboard-two>.card>*{position:relative;z-index:1}
-#managementCenterGrid.app-launcher-grid .quick-btn{
- position:relative;isolation:isolate;overflow:hidden;
+/* App shortcuts get a fine frame only; the icon artwork itself remains untouched. */
+#managementCenterGrid .quick-btn{
+ position:relative;isolation:isolate;
 }
-#managementCenterGrid.app-launcher-grid .quick-btn::before{
- content:"";position:absolute;inset:1px;border-radius:inherit;padding:1.2px;
- background:conic-gradient(from 0deg,transparent 0deg,rgba(22,198,255,.98) 55deg,transparent 105deg,rgba(39,255,170,.95) 165deg,transparent 215deg,rgba(183,103,255,.98) 275deg,transparent 320deg,rgba(255,181,57,.95) 350deg,transparent 360deg);
- -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+#managementCenterGrid .quick-btn::before{
+ content:"";position:absolute;inset:0;border:1.5px solid transparent;border-radius:inherit;
+ background:linear-gradient(90deg,#12cfff,#21f3b0,#ffe15a,#ff4fbd,#8c63ff,#12cfff) 0 50%/300% 100%;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
  -webkit-mask-composite:xor;mask-composite:exclude;
- pointer-events:none;z-index:0;animation:academyOrbitBorder 4.8s linear infinite,academyBorderPulse 1.9s ease-in-out infinite;
+ pointer-events:none;z-index:0;
+ animation:academyEdgeFlow 8s linear infinite,academyEdgeShimmer 3s ease-in-out infinite;
 }
-#managementCenterGrid.app-launcher-grid .quick-btn:nth-child(2n)::before{animation-duration:6.2s,2.4s;animation-direction:reverse,alternate}
-#managementCenterGrid.app-launcher-grid .quick-btn>*{position:relative;z-index:1}
+#managementCenterGrid .quick-btn:nth-child(2n)::before{animation-direction:reverse,alternate}
+#managementCenterGrid .quick-btn>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){
- .dashboard-grid .card.stat::before,.visual-grid .chart-card::before,.dashboard-two>.card::before,
- #managementCenterGrid.app-launcher-grid .quick-btn::before{animation:none;opacity:.8}
+ .dashboard-topbar::before,.hero::before,.admin-wallpaper-tools::before,
+ .dashboard-grid .card.stat::before,.visual-grid .chart-card::before,
+ .dashboard-two>.card::before,.main>.card:has(#managementCenterGrid)::before,
+ #managementCenterGrid .quick-btn::before{animation:none;opacity:.9}
 }
 
 </style>
