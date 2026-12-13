@@ -1151,6 +1151,7 @@ async function loadPaymentMethods(){
         const details =
           method.account_details ||
           method.details ||
+          method.account_name ||
           method.account_number ||
           method.number ||
           method.instructions ||
@@ -1196,7 +1197,6 @@ async function loadPaymentMethods(){
 
 
       option.value =
-        method.id ||
         name;
 
 
