@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Financial Reports | Admin</title><link rel="stylesheet" href="../css/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script><script src="../js/admin-ops.js"></script><script src="../js/academy-settings.js"></script>
+<style>.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.filters label{display:grid;gap:5px;font-weight:700}.filters input{padding:9px;border:1px solid #d5e0e8;border-radius:8px}.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.report-card{background:#fff;border:1px solid #e0e7ed;border-radius:12px;padding:16px}.report-card small{color:#64748b}.report-card h2{margin:7px 0;font-size:22px}.muted-note{color:#64748b;font-size:13px;line-height:1.5}.table-wrap{overflow:auto}.amount{font-variant-numeric:tabular-nums;white-space:nowrap}</style></head>
+<body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="parents.html">Parents & Guardians</a><a href="invoices.html">Invoices</a><a href="payments.html">Payments</a><a href="expenses.html">Expenses</a><a class="active" href="financial-reports.html">Financial Reports</a><a href="salaries.html">Teacher Salaries</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a></nav></aside>
+<main class="main"><div class="top"><div><h1>Financial Reports</h1><p class="muted-note">Revenue, pending payment submissions, invoice balances, teacher payroll and expenses. Amounts remain separated by currency; no currency conversion is assumed.</p></div></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<section class="card"><div class="filters"><label>From<input type="date" id="fromDate"></label><label>To<input type="date" id="toDate"></label><button class="btn" type="button" id="runReport">Run Report</button><a class="btn" href="invoices.html">Manage Invoices</a><a class="btn" href="expenses.html">Manage Expenses</a></div></section>
+<section class="report-grid" id="summary"><div class="report-card"><small>Paid Student Revenue</small><h2>—</h2></div><div class="report-card"><small>Outstanding Invoices</small><h2>—</h2></div><div class="report-card"><small>Paid Teacher Payroll</small><h2>—</h2></div><div class="report-card"><small>Recorded Expenses</small><h2>—</h2></div></section>
+<section class="card"><h2>Revenue by Currency</h2><div class="table-wrap"><table class="table"><thead><tr><th>Currency</th><th>Collected</th><th>Payments</th></tr></thead><tbody id="revenueRows"></tbody></table></div></section>
+<section class="card"><h2>Pending Student Payment Submissions</h2><div class="table-wrap"><table class="table"><thead><tr><th>Currency</th><th>Pending Amount</th><th>Submissions</th></tr></thead><tbody id="pendingRows"></tbody></table></div></section>
+<section class="card"><h2>Invoices & Unpaid Fees</h2><div class="table-wrap"><table class="table"><thead><tr><th>Currency</th><th>Invoiced</th><th>Collected</th><th>Outstanding</th><th>Invoices</th><th>Overdue</th></tr></thead><tbody id="invoiceRows"></tbody></table></div><h3>Oldest Outstanding Invoices</h3><div class="table-wrap"><table class="table"><thead><tr><th>Student</th><th>Billing Period</th><th>Due Date</th><th>Balance</th><th>Status</th></tr></thead><tbody id="outstandingRows"></tbody></table></div></section>
+<section class="card"><h2>Teacher Payroll</h2><div class="table-wrap"><table class="table"><thead><tr><th>Currency</th><th>Paid</th><th>Pending</th><th>Paid Records</th><th>Pending Records</th></tr></thead><tbody id="payrollRows"></tbody></table></div></section>
+<section class="card"><h2>Operating Expenses</h2><div class="table-wrap"><table class="table"><thead><tr><th>Currency</th><th>Expenses</th><th>Records</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section>
+<section class="card"><h2>Net Cash Flow (Collected Revenue − Paid Payroll − Expenses)</h2><p class="muted-note">This is a cash-flow view, not an accounting profit statement. Outstanding invoices and pending payment submissions are excluded from cash collected.</p><div class="table-wrap"><table class="table"><thead><tr><th>Currency</th><th>Revenue</th><th>Paid Payroll</th><th>Expenses</th><th>Net Cash Flow</th></tr></thead><tbody id="netRows"></tbody></table></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db=window.adminDB||window.academyDB||window.supabase.createClient((window.SUPABASE_CONFIG||{}).url,(window.SUPABASE_CONFIG||{}).anonKey);window.academyDB=db;
+let academyId=null;
+function msg(t,error=false){$('msg').textContent=t;$('msg').style.color=error?'#b91c1c':'#166534';}
+function money(currency,amount){return safe(currency)+' '+Number(amount||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+function tableRows(id,items,renderer,cols){$(id).innerHTML=items.length?items.map(renderer).join(''):'<tr><td colspan="'+cols+'">No records for this period.</td></tr>';}
+async function boot(){
+ if(!(await adminGuardLocal()))return;
+ const auth=await db.auth.getUser();academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){const m=await db.from('academy_members').select('academy_id').eq('user_id',auth.data?.user?.id).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();academyId=m.data?.academy_id||null;}
+ if(!academyId){msg('No active academy owner/admin membership was found.',true);return;}
+ const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1);
+ $('fromDate').value=first.toISOString().slice(0,10);$('toDate').value=now.toISOString().slice(0,10);
+ await runReport();
+}
+async function runReport(){
+ const from=$('fromDate').value,to=$('toDate').value;
+ if(!from||!to||to<from){msg('Choose a valid report date range.',true);return;}
+ msg('Loading financial report…');
+ const r=await db.rpc('get_academy_financial_report',{p_academy_id:academyId,p_start_date:from,p_end_date:to});
+ if(r.error){msg(r.error.message,true);return;}
+ const data=r.data||{},revenue=data.revenue||[],pending=data.pending_payments||[],invoices=data.invoices||[],payroll=data.payroll||[],expenses=data.expenses||[],outstanding=data.outstanding_invoices||[];
+ const revenueTotal=revenue.reduce((s,x)=>s+Number(x.total||0),0),outstandingTotal=invoices.reduce((s,x)=>s+Number(x.outstanding||0),0),payrollPaid=payroll.reduce((s,x)=>s+Number(x.paid||0),0),expenseTotal=expenses.reduce((s,x)=>s+Number(x.total||0),0);
+ $('summary').innerHTML=[['Paid Student Revenue',revenue.length?revenue.map(x=>money(x.currency,x.total)).join(' · '):'No collections'],['Outstanding Invoices',invoices.length?invoices.map(x=>money(x.currency,x.outstanding)).join(' · '):'No invoices'],['Paid Teacher Payroll',payroll.length?payroll.map(x=>money(x.currency,x.paid)).join(' · '):'No payroll'],['Recorded Expenses',expenses.length?expenses.map(x=>money(x.currency,x.total)).join(' · '):'No expenses']].map(x=>'<div class="report-card"><small>'+safe(x[0])+'</small><h2>'+safe(x[1])+'</h2></div>').join('');
+ tableRows('revenueRows',revenue,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.total)+'</td><td>'+safe(x.count)+'</td></tr>',3);
+ tableRows('pendingRows',pending,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.total)+'</td><td>'+safe(x.count)+'</td></tr>',3);
+ tableRows('invoiceRows',invoices,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.issued)+'</td><td class="amount">'+money(x.currency,x.collected)+'</td><td class="amount">'+money(x.currency,x.outstanding)+'</td><td>'+safe(x.count)+'</td><td>'+safe(x.overdue_count)+'</td></tr>',6);
+ const students=await db.from('students').select('id,full_name').eq('academy_id',academyId);
+ const studentMap=new Map((students.data||[]).map(s=>[s.id,s.full_name]));
+ tableRows('outstandingRows',outstanding,x=>'<tr><td>'+safe(studentMap.get(x.student_id)||'Student')+'</td><td>'+safe(x.billing_period)+'</td><td>'+safe(x.due_date)+'</td><td class="amount">'+money(x.currency,x.balance)+'</td><td>'+safe(x.status)+'</td></tr>',5);
+ tableRows('payrollRows',payroll,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.paid)+'</td><td class="amount">'+money(x.currency,x.pending)+'</td><td>'+safe(x.paid_count)+'</td><td>'+safe(x.pending_count)+'</td></tr>',5);
+ tableRows('expenseRows',expenses,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.total)+'</td><td>'+safe(x.count)+'</td></tr>',3);
+ const currencies=[...new Set([...revenue,...payroll,...expenses].map(x=>x.currency))];
+ const net=currencies.map(currency=>{
+  const rev=Number(revenue.find(x=>x.currency===currency)?.total||0),pay=Number(payroll.find(x=>x.currency===currency)?.paid||0),exp=Number(expenses.find(x=>x.currency===currency)?.total||0);
+  return {currency,rev,pay,exp,net:rev-pay-exp};
+ });
+ tableRows('netRows',net,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.rev)+'</td><td class="amount">'+money(x.currency,x.pay)+'</td><td class="amount">'+money(x.currency,x.exp)+'</td><td class="amount">'+money(x.currency,x.net)+'</td></tr>',5);
+ msg('Report updated for '+from+' to '+to+'. Totals are kept separate by currency.');
+}
+$('runReport').addEventListener('click',runReport);
+boot();
+</script></body></html>
