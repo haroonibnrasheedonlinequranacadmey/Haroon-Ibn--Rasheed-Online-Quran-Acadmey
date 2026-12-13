@@ -185,4 +185,36 @@ body.dashboard .side-layout .card,body .student-main .card{box-sizing:border-box
    title="WhatsApp: 03189842581">
   <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
 </a>
+<script>
+(function(){
+'use strict';
+const cfg=window.SUPABASE_CONFIG||{};
+const client=window.supabase?.createClient(cfg.url,cfg.anonKey);
+const form=document.getElementById('leaveForm');
+if(!form||!client)return;
+form.addEventListener('submit',async function(e){
+ e.preventDefault();
+ const button=form.querySelector('button[type="submit"],button:not([type])');
+ const old=button?.textContent;
+ if(button){button.disabled=true;button.textContent='Submitting…';}
+ try{
+  const {data:{session}}=await client.auth.getSession();
+  if(!session)throw new Error('Please sign in again.');
+  const membership=await client.from('academy_members').select('academy_id').eq('user_id',session.user.id).eq('role','student').eq('status','active');
+  if(membership.error||!membership.data||membership.data.length!==1)throw new Error('Your academy access could not be verified.');
+  const academyId=membership.data[0].academy_id;
+  const student=await client.from('students').select('id,teacher_id,user_id,account_id').eq('academy_id',academyId).or('id.eq.'+session.user.id+',user_id.eq.'+session.user.id+',account_id.eq.'+session.user.id).maybeSingle();
+  if(student.error||!student.data)throw new Error('Your student profile was not found in this academy.');
+  const fd=new FormData(form),start=String(fd.get('start_date')||''),end=String(fd.get('end_date')||''),reason=String(fd.get('reason')||'').trim();
+  if(!start||!end||start>end)throw new Error('Please choose a valid start and end date.');
+  if(!reason)throw new Error('Please enter a reason for your leave.');
+  const result=await client.from('leaves').insert({academy_id:academyId,student_id:student.data.id,teacher_id:student.data.teacher_id||null,start_date:start,end_date:end,reason,status:'pending'});
+  if(result.error)throw result.error;
+  alert('Your leave request has been sent to your academy admin.');
+  form.reset();location.reload();
+ }catch(err){alert(err.message||'Leave request could not be submitted.');}
+ finally{if(button){button.disabled=false;button.textContent=old||'Submit Leave';}}
+});
+})();
+</script>
 </body></html>
