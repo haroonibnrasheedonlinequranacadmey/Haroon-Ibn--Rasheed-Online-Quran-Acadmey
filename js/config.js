@@ -19,6 +19,8 @@ window.applyAcademyBranding = function (academy) {
   document.querySelectorAll('[data-academy-brand-name], .teacher-brand-name').forEach(el => { el.textContent = name; });
   document.querySelectorAll('[data-academy-brand-title], .teacher-brand-sub').forEach(el => { el.textContent = title; });
   document.querySelectorAll('.student-top-brand strong').forEach(el => { el.textContent = name + ' ' + title; });
+  document.querySelectorAll('.student-footer-container h3').forEach(el => { el.textContent = name; });
+  document.querySelectorAll('[data-academy-brand-description], .student-footer-container p').forEach(el => { if (academy.website_description) el.textContent = academy.website_description; });
   document.querySelectorAll('[data-academy-brand-footer]').forEach(el => { el.textContent = academy.footer_content || ''; });
   document.querySelectorAll('[data-academy-brand-description]').forEach(el => { el.textContent = academy.website_description || ''; });
   const logo = academy.logo_url;
