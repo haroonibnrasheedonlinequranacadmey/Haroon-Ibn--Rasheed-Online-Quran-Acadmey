@@ -54,7 +54,7 @@ async function renderLocalFiles(){
  }catch(e){host.textContent='Local file storage is unavailable in this browser.';}
 }
 async function loadContacts(){
- const r=await db.rpc('academy_private_contacts');if(r.error)throw r.error;
+ const r=role==='owner'?await db.rpc('academy_private_contacts_for_academy',{p_academy:me.academyId}):await db.rpc('academy_private_contacts');if(r.error)throw r.error;
  contacts=r.data||[];
  const host=$('contactList');
  host.innerHTML=contacts.length?contacts.map(c=>`<button class="contact ${current?.user_id===c.user_id?'active':''}" data-user="${c.user_id}"><span class="avatar">${esc((c.display_name||'?').slice(0,1).toUpperCase())}</span><span class="contact-info"><b>${esc(c.display_name)}</b><small>${esc(c.user_role)}</small></span><span class="chev">›</span></button>`).join(''):'<p class="muted">No eligible contacts found. Ask Admin to confirm your account and teacher assignment.</p>';
@@ -96,8 +96,11 @@ async function init(){
  if(!me){location.href=role==='owner'?'login.html':role==='admin'?'../login.html':'../portal-login.html';return;}
  const p=await db.from('profiles').select('role,full_name').eq('id',me.id).single();
  if(p.error||!(role==='owner'?['admin','owner'].includes(String(p.data?.role||'').toLowerCase()):p.data?.role===role)){notice('This page is not available for your account role.',true);return;}
- const membership=await db.from('academy_members').select('academy_id,role,status').eq('user_id',me.id).in('role',role==='owner'?['owner','admin']:[role]).eq('status','active');
- if(membership.error||!membership.data||membership.data.length!==1){notice('No single active academy membership was found. Contact your Academy Admin.',true);return;}
+ const requestedAcademy=new URLSearchParams(location.search).get('academy_id');
+ let membershipQuery=db.from('academy_members').select('academy_id,role,status').eq('user_id',me.id).in('role',role==='owner'?['owner','admin']:[role]).eq('status','active');
+ if(requestedAcademy)membershipQuery=membershipQuery.eq('academy_id',requestedAcademy);
+ const membership=await membershipQuery;
+ if(membership.error||!membership.data||membership.data.length!==1){notice(role==='owner'?'Choose the academy from its Admin Panel before opening messages.':'No single active academy membership was found. Contact your Academy Admin.',true);return;}
  const academy=await db.from('academies').select('id,status,name,website_title,logo_url,favicon_url,primary_color,secondary_color,phone,whatsapp,contact_email,address,social_links,footer_content').eq('id',membership.data[0].academy_id).maybeSingle();
  if(academy.error||!academy.data||academy.data.status!=='active'){notice('Your academy is not currently active.',true);return;}
  me.academyId=academy.data.id;
