@@ -70,7 +70,7 @@ window.applyAcademyBranding = function (academy) {
       const wa = document.createElement('a'); wa.href = 'https://wa.me/'+phone; wa.target='_blank'; wa.rel='noopener noreferrer'; wa.setAttribute('aria-label','WhatsApp'); wa.title='WhatsApp'; wa.innerHTML=icons.whatsapp; container.appendChild(wa);
     }
     const msg = document.createElement('a');
-    msg.href = location.pathname.includes('/teacher/') ? 'messages.html' : 'messages.html';
+    msg.href = location.pathname.includes('/teacher/') ? 'private-chat.html' : 'messages.html';
     msg.setAttribute('aria-label','Message academy admin'); msg.title='Message academy admin'; msg.innerHTML=icons.message; container.appendChild(msg);
     container.hidden = !container.children.length;
   });
