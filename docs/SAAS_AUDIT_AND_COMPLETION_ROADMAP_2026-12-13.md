@@ -97,7 +97,7 @@ These findings are not by themselves proof of a tenant data leak; they require c
 ## Branch / review status
 
 - Changes are isolated in `audit/saas-completion-roadmap-2026-12-13`.
-- Draft pull request #10 was opened against `main`.
+- Branding implementation PR #12 was merged into `main` as commit `89852bb21acceb4d099c72869adf711aa9b9bd1d`.
 - No database schema, tenant data, auth configuration, SMTP secrets, DNS, or subscription pricing were changed.
 - Do not deploy this branch until GitHub Actions checks pass and authenticated owner/teacher/student/parent browser tests confirm the tenant branding reads the correct academy. Public marketing pages and custom-domain routing are still not covered by this incremental change.
 
@@ -106,3 +106,13 @@ These findings are not by themselves proof of a tenant data leak; they require c
 - The JavaScript syntax step passed for the shared config, teacher data script, admin/portal scripts, owner workspace and platform dashboard.
 - The first inline-script validation attempt exposed a validator defect: it treated JSON-LD structured data as executable JavaScript.
 - Corrected the validator on `main` in PR #13 to skip JSON-LD blocks while continuing to parse inline JavaScript. The updated main-branch workflow will re-run this PR's checks; do not consider inline validation passed until that run completes successfully.
+
+## Post-merge verification update
+
+- PR #9 (release validation/report correction) merged to `main`.
+- PR #13 (JSON-LD-safe inline script validation) merged to `main`.
+- PR #12 (authenticated tenant branding implementation) merged to `main` at `89852bb21acceb4d099c72869adf711aa9b9bd1d`.
+- Post-merge GitHub Actions run #44 completed successfully: application JavaScript syntax checks and inline SaaS HTML script checks passed.
+- Supabase remained unchanged by PR #12; no migrations or Edge Function deployments were needed for this front-end branding increment.
+- The earlier Pages deployment run #49054323710 verified the SaaS foundation deployment, but a separate post-PR-12 Pages deployment was not available to verify at the time of this update. Do not assume the latest branding files are live until the GitHub Pages deployment status is confirmed.
+- Real authenticated browser tests remain outstanding because separate owner, teacher, student and parent test accounts were not supplied. The database tenant-isolation simulations remain useful but are not a substitute for those tests.
