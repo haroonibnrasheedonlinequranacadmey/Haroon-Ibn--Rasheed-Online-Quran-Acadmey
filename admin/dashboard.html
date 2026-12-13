@@ -100,13 +100,14 @@ body.dashboard-home-app:before{opacity:.94;filter:saturate(1.08) brightness(.92)
 body.dashboard-home-app:after{background:linear-gradient(135deg,rgba(2,9,24,.10),rgba(4,17,40,.20))}
 body.dashboard-home-app .main{max-width:1600px}
 body.dashboard-home-app .top{background:linear-gradient(135deg,rgba(7,29,68,.76),rgba(5,19,46,.60));border-color:rgba(142,204,255,.35);backdrop-filter:blur(14px)}
+/* Upper dashboard layout toggle affects ONLY the upper overview widgets. */
 body.dashboard-home-app .hero,
 body.dashboard-home-app .dashboard-grid,
 body.dashboard-home-app .visual-grid,
-body.dashboard-home-app .main>.card:not(:has(#managementCenterGrid)),
 body.dashboard-home-app .dashboard-two{display:none!important}
-body.dashboard-home-app .main>.card:has(#managementCenterGrid){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:12px 0!important;margin:0!important}
-body.dashboard-home-app .main>.card:has(#managementCenterGrid) .section-head{background:rgba(5,20,48,.38);border:1px solid rgba(164,211,255,.18);border-radius:15px;padding:12px 15px;backdrop-filter:blur(9px)}
+/* Lower Management Center keeps its own independent Classic/App Launcher choice. */
+body.dashboard-home-app .main>.card:has(#managementCenterGrid.app-launcher-grid){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:12px 0!important;margin:0!important}
+body.dashboard-home-app .main>.card:has(#managementCenterGrid.app-launcher-grid) .section-head{background:rgba(5,20,48,.38);border:1px solid rgba(164,211,255,.18);border-radius:15px;padding:12px 15px;backdrop-filter:blur(9px)}
 body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}
 body.dashboard-home-app #managementCenterGrid.app-launcher-grid .quick-btn{min-height:132px;padding:8px 4px 10px;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;gap:8px;justify-content:flex-start}
 body.dashboard-home-app #managementCenterGrid.app-launcher-grid .quick-btn:hover{transform:translateY(-4px);background:transparent!important;box-shadow:none!important}
@@ -115,7 +116,7 @@ body.dashboard-home-app #managementCenterGrid .app-icon svg{width:39px;height:39
 body.dashboard-home-app #managementCenterGrid .quick-label{font-size:13px;text-shadow:0 2px 5px rgba(0,0,0,.85);color:#fff;max-width:125px}
 body.dashboard-home-app #managementCenterGrid .app-open{display:none!important}
 body.dashboard-home-app .admin-wallpaper-tools{background:rgba(4,17,42,.45);backdrop-filter:blur(12px)}
-body.dashboard-home-app .management-heading .muted{color:#d9eaff}
+body.dashboard-home-app .main>.card:has(#managementCenterGrid.app-launcher-grid) .management-heading .muted{color:#d9eaff}
 @media(min-width:1450px){body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 12px}body.dashboard-home-app #managementCenterGrid .app-icon{width:82px;height:82px;flex-basis:82px}}
 @media(max-width:1100px){body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:700px){
