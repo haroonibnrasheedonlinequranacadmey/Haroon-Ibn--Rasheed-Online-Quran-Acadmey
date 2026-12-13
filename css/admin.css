@@ -362,3 +362,118 @@ body > .large-brand,
 .admin-layout .course-form-box input[type="checkbox"] {
   accent-color:#0b9fbb !important;
 }
+
+
+/* =========================================================
+   GLOBAL ADMIN THEMES — Dark, Light and Full Blue
+   Theme is selected by the administrator and stored locally.
+   ========================================================= */
+html[data-admin-theme="dark"]{
+  color-scheme:dark;
+  --theme-bg:#07142d;--theme-bg2:#0b1e40;--theme-card:#10264c;--theme-card2:#142f5b;
+  --theme-text:#f4f7ff;--theme-muted:#bdcbe0;--theme-line:#36527b;--theme-input:#081a36;
+  --theme-accent:#159fe6;--theme-accent-text:#fff;
+}
+html[data-admin-theme="light"]{
+  color-scheme:light;
+  --theme-bg:#f3f6fb;--theme-bg2:#e8eef7;--theme-card:#fff;--theme-card2:#f8fafc;
+  --theme-text:#111827;--theme-muted:#475569;--theme-line:#cbd5e1;--theme-input:#fff;
+  --theme-accent:#0756a8;--theme-accent-text:#fff;
+}
+html[data-admin-theme="blue"]{
+  color-scheme:dark;
+  --theme-bg:#0752a5;--theme-bg2:#063b7b;--theme-card:#0b438b;--theme-card2:#0b3672;
+  --theme-text:#fff;--theme-muted:#e1efff;--theme-line:#5a9de5;--theme-input:#062e66;
+  --theme-accent:#12a8ef;--theme-accent-text:#fff;
+}
+html[data-admin-theme] body{
+  background:linear-gradient(145deg,var(--theme-bg),var(--theme-bg2))!important;
+  color:var(--theme-text)!important;
+}
+html[data-admin-theme] .main,
+html[data-admin-theme] .settings-wrap,
+html[data-admin-theme] .settings-section{color:var(--theme-text)!important}
+html[data-admin-theme] .top,
+html[data-admin-theme] .card,
+html[data-admin-theme] .setting-card,
+html[data-admin-theme] .settings-actions,
+html[data-admin-theme] .login-card,
+html[data-admin-theme] .panel,
+html[data-admin-theme] .white-panel,
+html[data-admin-theme] .preview-card,
+html[data-admin-theme] .info-box{
+  background:var(--theme-card)!important;
+  color:var(--theme-text)!important;
+  border-color:var(--theme-line)!important;
+}
+html[data-admin-theme] h1,
+html[data-admin-theme] h2,
+html[data-admin-theme] h3,
+html[data-admin-theme] h4,
+html[data-admin-theme] p,
+html[data-admin-theme] label,
+html[data-admin-theme] .setting-label,
+html[data-admin-theme] .setting-card span,
+html[data-admin-theme] .settings-intro,
+html[data-admin-theme] .setting-card small,
+html[data-admin-theme] .setting-card div,
+html[data-admin-theme] .field label,
+html[data-admin-theme] .section-head,
+html[data-admin-theme] .muted,
+html[data-admin-theme] .stat-sub,
+html[data-admin-theme] .empty{
+  color:var(--theme-text)!important;
+}
+html[data-admin-theme] .settings-intro,
+html[data-admin-theme] .setting-card p,
+html[data-admin-theme] .muted,
+html[data-admin-theme] .stat-sub{color:var(--theme-muted)!important}
+html[data-admin-theme] input:not([type="checkbox"]):not([type="radio"]),
+html[data-admin-theme] select,
+html[data-admin-theme] textarea,
+html[data-admin-theme] .input,
+html[data-admin-theme] .setting-input{
+  background:var(--theme-input)!important;
+  color:var(--theme-text)!important;
+  border-color:var(--theme-line)!important;
+  caret-color:var(--theme-text)!important;
+}
+html[data-admin-theme] input::placeholder,
+html[data-admin-theme] textarea::placeholder{color:var(--theme-muted)!important;opacity:1!important}
+html[data-admin-theme] select option{background:var(--theme-input)!important;color:var(--theme-text)!important}
+html[data-admin-theme] .settings-tab{
+  background:var(--theme-card2)!important;color:var(--theme-text)!important;
+  border-color:var(--theme-line)!important;
+}
+html[data-admin-theme] .settings-tab.active,
+html[data-admin-theme] .save-btn,
+html[data-admin-theme] .refresh-btn,
+html[data-admin-theme] .btn:not(.gold):not(.danger){
+  background:var(--theme-accent)!important;color:var(--theme-accent-text)!important;border-color:var(--theme-accent)!important;
+}
+html[data-admin-theme] .reset-btn{
+  background:var(--theme-card2)!important;color:var(--theme-text)!important;border-color:var(--theme-line)!important;
+}
+html[data-admin-theme] .table th,
+html[data-admin-theme] th{background:var(--theme-card2)!important;color:var(--theme-text)!important}
+html[data-admin-theme] .table td,
+html[data-admin-theme] td{color:var(--theme-text)!important;border-color:var(--theme-line)!important}
+html[data-admin-theme] .settings-actions{backdrop-filter:blur(12px)}
+html[data-admin-theme] .admin-theme-panel{
+  background:var(--theme-card)!important;color:var(--theme-text)!important;
+  border:1px solid var(--theme-line)!important;border-radius:16px;padding:16px;margin:0 0 18px;
+}
+html[data-admin-theme] .admin-theme-panel p{color:var(--theme-muted)!important;margin:5px 0 12px}
+html[data-admin-theme] .admin-theme-options{display:flex;gap:9px;flex-wrap:wrap}
+html[data-admin-theme] .admin-theme-choice{
+  border:1px solid var(--theme-line)!important;border-radius:10px;padding:10px 16px;
+  background:var(--theme-card2)!important;color:var(--theme-text)!important;
+  font-weight:800;cursor:pointer;min-width:112px;
+}
+html[data-admin-theme] .admin-theme-choice[aria-pressed="true"]{
+  outline:3px solid var(--theme-accent);outline-offset:2px;
+  background:var(--theme-accent)!important;color:#fff!important;
+}
+html[data-admin-theme="light"] .badge,
+html[data-admin-theme="light"] .status{filter:saturate(.9)}
+@media(max-width:600px){html[data-admin-theme] .admin-theme-choice{flex:1}}
