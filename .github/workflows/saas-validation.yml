@@ -33,7 +33,8 @@ jobs:
           import pathlib, re, subprocess, tempfile
           files = [
               "portal-login.html",
-              "parent-portal/index.html",\n              "student/fees.html",
+              "parent-portal/index.html",
+              "student/fees.html",
               "academy-owner/register.html",
               "academy-owner/login.html",
               "academy-owner/dashboard.html",
