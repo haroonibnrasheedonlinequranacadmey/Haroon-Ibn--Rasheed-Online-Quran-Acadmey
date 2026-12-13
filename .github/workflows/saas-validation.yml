@@ -3,14 +3,24 @@ name: SaaS branch validation
 on:
   push:
     branches:
+      - main
       - feat/multi-academy-saas
+      - fix/saas-release-validation-and-status
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saas-validation-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   syntax:
-    name: JavaScript syntax validation
+    name: JavaScript and inline-script validation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -19,16 +29,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check changed application scripts
+      - name: Check application scripts
         run: |
           set -e
           node --check js/admin.js
+          node --check js/config.js
+          node --check teacher/teacher-data.js
           node --check js/admin-ops.js
           node --check js/portal.js
           node --check academy-owner/academy-owner.js
           node --check platform-admin/platform-admin.js
       - name: Check inline scripts in SaaS HTML
         run: |
+          set -e
           python3 - <<'PY'
           import pathlib, re, subprocess, tempfile
           files = [
@@ -41,15 +54,16 @@ jobs:
               "platform-admin/login.html",
               "platform-admin/dashboard.html",
           ]
+          pattern = re.compile(r"<script\b(?![^>]*\bsrc=)(?![^>]*\btype=["']application/ld\+json["'])[^>]*>(.*?)</script>", re.I | re.S)
           for name in files:
               source = pathlib.Path(name).read_text(encoding="utf-8")
-              blocks = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", source, re.I | re.S)
-              for index, code in enumerate(blocks):
+              blocks = pattern.findall(source)
+              for index, code in enumerate(blocks, 1):
                   if not code.strip():
                       continue
                   with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as tmp:
                       tmp.write(code)
                       tmp.flush()
                       subprocess.run(["node", "--check", tmp.name], check=True)
-                  print(f"Validated inline script: {name} #{index + 1}")
+                  print(f"Validated inline script: {name} #{index}")
           PY
