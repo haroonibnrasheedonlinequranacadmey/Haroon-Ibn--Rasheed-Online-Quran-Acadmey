@@ -2312,14 +2312,9 @@ async function teacherClasses(g){
         active,
         schedule_timezone
       `)
-      .eq(
-        'teacher_id',
-        uid
-      )
-      .eq(
-        'active',
-        true
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
+      .eq('active',true)
       .order(
         'class_time',
         {
@@ -3622,14 +3617,9 @@ async function studentClasses(g){
         active,
         schedule_timezone
       `)
-      .eq(
-        'student_id',
-        uid
-      )
-      .eq(
-        'active',
-        true
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
+      .eq('active',true)
       .order(
         'class_time',
         {
@@ -4076,10 +4066,8 @@ async function studentLeaves(g){
     await db
       .from('leave_requests')
       .select('*')
-      .eq(
-        'student_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
       .order(
         'created_at',
         {
@@ -4195,10 +4183,8 @@ async function teacherLeaves(g){
     await db
       .from('leave_requests')
       .select('*')
-      .eq(
-        'teacher_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
       .order(
         'created_at',
         {
