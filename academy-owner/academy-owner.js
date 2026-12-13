@@ -25,6 +25,7 @@ async function guard(){
 }
 function setVal(id,v){if($(id))$(id).value=v??'';}
 function applyBranding(a){
+ window.applyAcademyBranding?.(a);
  document.documentElement.style.setProperty('--primary',a.primary_color||'#142b4a');
  document.documentElement.style.setProperty('--secondary',a.secondary_color||'#c8a45d');
  $('academyName').textContent=a.name||'Academy workspace';
