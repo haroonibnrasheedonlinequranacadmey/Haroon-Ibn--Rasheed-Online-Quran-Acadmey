@@ -44,7 +44,7 @@ async function runReport(){
  tableRows('outstandingRows',outstanding,x=>'<tr><td>'+safe(studentMap.get(x.student_id)||'Student')+'</td><td>'+safe(x.billing_period)+'</td><td>'+safe(x.due_date)+'</td><td class="amount">'+money(x.currency,x.balance)+'</td><td>'+safe(x.status)+'</td></tr>',5);
  tableRows('payrollRows',payroll,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.paid)+'</td><td class="amount">'+money(x.currency,x.pending)+'</td><td>'+safe(x.paid_count)+'</td><td>'+safe(x.pending_count)+'</td></tr>',5);
  tableRows('expenseRows',expenses,x=>'<tr><td>'+safe(x.currency)+'</td><td class="amount">'+money(x.currency,x.total)+'</td><td>'+safe(x.count)+'</td></tr>',3);
- const currencies=[...new Set([...revenue,...payroll,...expenses].map(x=>x.currency))];
+ const currencies=[...new Set([...revenue,...payroll,...expenses,...invoices].map(x=>x.currency))];
  const net=currencies.map(currency=>{
   const rev=Number(revenue.find(x=>x.currency===currency)?.total||0),pay=Number(payroll.find(x=>x.currency===currency)?.paid||0),exp=Number(expenses.find(x=>x.currency===currency)?.total||0);
   return {currency,rev,pay,exp,net:rev-pay-exp};
