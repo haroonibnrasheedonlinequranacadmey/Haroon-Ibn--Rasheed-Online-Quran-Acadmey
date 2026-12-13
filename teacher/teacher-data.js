@@ -134,10 +134,56 @@
     });
   }
 
+
+  async function loadTeacherLeaves(){
+    if(document.body.dataset.page!=='teacher-leaves') return;
+    const rows=document.getElementById('leaveRows');
+    const form=document.getElementById('leaveForm');
+    if(!rows) return;
+    rows.innerHTML='<tr><td colspan="4">Loading your leave requests…</td></tr>';
+    try{
+      const ctx=await teacherContext();
+      if(!ctx.teacher || !ctx.teacher.id) throw new Error('Your teacher profile is not linked yet. Please contact academy administration.');
+      const load=async()=>{
+        const r=await db.from('teacher_leaves').select('id,teacher_id,start_date,end_date,reason,status,created_at,admin_note,approved_at').eq('teacher_id',ctx.teacher.id).order('created_at',{ascending:false});
+        if(r.error) throw r.error;
+        const leaves=r.data||[];
+        rows.innerHTML=leaves.length?leaves.map(x=>{
+          const state=String(x.status||'pending').toLowerCase();
+          const color=state==='approved'?'#166534':state==='rejected'?'#991b1b':state==='cancelled'?'#64748b':'#92400e';
+          return '<tr><td>'+fmtDate(x.start_date)+'</td><td>'+fmtDate(x.end_date)+'</td><td>'+esc(x.reason||'—')+(x.admin_note?'<br><small>Admin: '+esc(x.admin_note)+'</small>':'')+'</td><td><strong style="color:'+color+'">'+esc(state)+'</strong></td></tr>';
+        }).join(''):'<tr><td colspan="4" style="text-align:center;padding:20px">No leave requests yet.</td></tr>';
+      };
+      await load();
+      if(form && !form.dataset.leaveBound){
+        form.dataset.leaveBound='1';
+        form.addEventListener('submit',async event=>{
+          event.preventDefault();
+          const button=form.querySelector('button[type="submit"],button:not([type])');
+          const start=form.elements.start_date.value,end=form.elements.end_date.value,reason=form.elements.reason.value.trim();
+          const status=document.getElementById('leaveFormStatus');
+          if(!start||!end||!reason){if(status)status.textContent='Please complete all fields.';return;}
+          if(end<start){if(status)status.textContent='End date cannot be before start date.';return;}
+          if(button)button.disabled=true;
+          if(status)status.textContent='Submitting…';
+          const payload={teacher_id:ctx.teacher.id,academy_id:ctx.teacher.academy_id,start_date:start,end_date:end,reason,status:'pending'};
+          const saved=await db.from('teacher_leaves').insert(payload);
+          if(button)button.disabled=false;
+          if(saved.error){if(status)status.textContent=saved.error.message;return;}
+          form.reset();
+          if(status)status.textContent='Leave request submitted. It is pending admin review.';
+          await load();
+        });
+      }
+    }catch(error){
+      rows.innerHTML='<tr><td colspan="4" style="color:#991b1b;padding:18px">'+esc(error.message||'Unable to load leave requests.')+'</td></tr>';
+    }
+  }
+
   async function init(){
     try{
       const ctx=await teacherContext(); setHeader(ctx);
-      await loadStudents(); await loadClasses(); await loadAttendance(); renderProfile(ctx);
+      await loadStudents(); await loadClasses(); await loadAttendance(); await loadTeacherLeaves(); renderProfile(ctx);
     }catch(e){console.warn('Teacher data enhancement:',e);}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
