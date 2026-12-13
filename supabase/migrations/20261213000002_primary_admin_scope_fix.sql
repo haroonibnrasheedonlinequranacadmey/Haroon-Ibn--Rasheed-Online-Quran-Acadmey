@@ -329,4 +329,38 @@ with check (
   )
 );
 
+
+-- Owner inbox contacts are explicitly scoped to the academy selected in the
+-- owner dashboard, including owners who manage more than one academy.
+create or replace function public.academy_private_contacts_for_academy(p_academy uuid)
+returns table(user_id uuid,display_name text,user_role text)
+language sql
+stable
+security definer
+set search_path to 'public','pg_temp'
+as $function$
+  select
+    p.id,
+    coalesce(nullif(p.full_name,''),'Academy User'),
+    lower(m.role)
+  from public.academy_members mine
+  join public.academy_members m
+    on m.academy_id=mine.academy_id
+   and m.status='active'
+  join public.profiles p on p.id=m.user_id
+  where mine.user_id=auth.uid()
+    and mine.academy_id=p_academy
+    and mine.status='active'
+    and mine.role in ('owner','admin')
+    and m.user_id<>auth.uid()
+    and (
+      public.academy_private_pair_allowed(auth.uid(),m.user_id)
+      or public.academy_private_student_admin_allowed(auth.uid(),m.user_id)
+    )
+  order by lower(m.role),coalesce(p.full_name,'');
+$function$;
+
+revoke all on function public.academy_private_contacts_for_academy(uuid) from public,anon;
+grant execute on function public.academy_private_contacts_for_academy(uuid) to authenticated;
+
 commit;
