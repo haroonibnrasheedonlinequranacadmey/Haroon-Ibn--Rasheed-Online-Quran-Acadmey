@@ -809,7 +809,8 @@ async function getTeacherTimezone(
     await db
       .from('teachers')
       .select('timezone')
-      .eq('id',teacherId)
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .or(`id.eq.${teacherId},account_id.eq.${teacherId}`)
       .maybeSingle();
 
   if(
@@ -836,7 +837,8 @@ async function getStudentTimezone(
     await db
       .from('students')
       .select('timezone')
-      .eq('id',studentId)
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .or(`id.eq.${studentId},user_id.eq.${studentId},account_id.eq.${studentId}`)
       .maybeSingle();
 
   if(
@@ -2361,13 +2363,9 @@ async function teacherClasses(g){
     const sr =
       await db
         .from('students')
-        .select(
-          'id,full_name,timezone,user_id,account_id'
-        )
-        .in(
-          'id',
-          ids
-        );
+        .select('id,full_name,timezone,user_id,account_id')
+        .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+        .in('id',ids);
 
 
     if(!sr.error){
@@ -3060,13 +3058,9 @@ async function teacherAttendance(g){
     const sr =
       await db
         .from('students')
-        .select(
-          'id,full_name'
-        )
-        .in(
-          'id',
-          studentIds
-        );
+        .select('id,full_name')
+        .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+        .in('id',studentIds);
 
 
     if(!sr.error){
@@ -4300,10 +4294,8 @@ async function teacherSalary(g){
     await db
       .from('teacher_salaries')
       .select('*')
-      .eq(
-        'teacher_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
       .order(
         'created_at',
         {
@@ -4524,14 +4516,9 @@ async function markNotificationRead(
     .update({
       read:true
     })
-    .eq(
-      'id',
-      id
-    )
-    .eq(
-      'user_id',
-      uid
-    );
+    .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+    .eq('id',id)
+    .eq('user_id',uid);
 
 }
 
