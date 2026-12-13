@@ -230,6 +230,32 @@ async function guard(role){
 
   window.ACTIVE_ACADEMY_ID = memberships[0].academy_id;
   window.ACTIVE_ACADEMY_ROLE = memberships[0].role;
+  window.ACTIVE_TEACHER_IDS = [];
+  window.ACTIVE_STUDENT_IDS = [];
+
+  if(requiredRole === 'teacher'){
+    const teacherResult = await db.from('teachers').select('id,account_id,academy_id,timezone')
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .or(`id.eq.${s.user.id},account_id.eq.${s.user.id}`).maybeSingle();
+    if(teacherResult.error || !teacherResult.data){
+      console.error('Teacher record is not linked to the active academy:',teacherResult.error);
+      await db.auth.signOut();location.href='../portal-login.html';return null;
+    }
+    window.ACTIVE_TEACHER_RECORD = teacherResult.data;
+    window.ACTIVE_TEACHER_IDS = [...new Set([s.user.id,teacherResult.data.id,teacherResult.data.account_id].filter(Boolean))];
+  }
+
+  if(requiredRole === 'student'){
+    const studentResult = await db.from('students').select('id,user_id,account_id,academy_id,timezone')
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .or(`id.eq.${s.user.id},user_id.eq.${s.user.id},account_id.eq.${s.user.id}`).maybeSingle();
+    if(studentResult.error || !studentResult.data){
+      console.error('Student record is not linked to the active academy:',studentResult.error);
+      await db.auth.signOut();location.href='../portal-login.html';return null;
+    }
+    window.ACTIVE_STUDENT_RECORD = studentResult.data;
+    window.ACTIVE_STUDENT_IDS = [...new Set([s.user.id,studentResult.data.id,studentResult.data.user_id,studentResult.data.account_id].filter(Boolean))];
+  }
 
   try {
     const academyResult = await db.from('academies')
