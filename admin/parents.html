@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parent & Guardian Links | Admin</title><link rel="stylesheet" href="../css/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script><script src="../js/admin.js"></script><script src="../js/academy-settings.js"></script>
+<style>.parent-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.parent-form label{display:grid;gap:6px;font-weight:700}.parent-form select,.parent-form input{padding:10px;border:1px solid #d4e0e9;border-radius:9px;font:inherit}.status{font-weight:800;text-transform:capitalize}.status.pending{color:#a15c08}.status.approved{color:#167344}.status.declined{color:#b42318}.help{color:#64748b;font-size:13px;line-height:1.5}</style></head>
+<body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a class="active" href="parents.html">Parents & Guardians</a><a href="schedule.html">Schedule</a><a href="attendance.html">Attendance</a><a href="leaves.html">Leaves</a><a href="payments.html">Payments</a><a href="messages.html">Messages</a><a href="../index.html">View Website</a><a href="#" onclick="logout();return false">Logout</a></nav></aside>
+<main class="main"><div class="top"><div><h1>Parents & Guardians</h1><p class="help">Link an existing Parent account to a learner. The parent must accept the consent request before seeing the child's learning, attendance and fee information or messaging their teacher.</p></div><button class="btn" type="button" onclick="loadPage()">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<section class="card"><h2>Create Parent Link</h2><form id="linkForm" class="parent-form"><label>Parent Account<select id="parentSelect" required><option value="">Loading parent accounts…</option></select></label><label>Student<select id="studentSelect" required><option value="">Loading students…</option></select></label><label>Relationship<input id="relationship" maxlength="80" value="Parent/Guardian" required></label><div style="display:flex;align-items:end"><button class="btn" type="submit">Send Consent Request</button></div></form><p class="help">Only existing profiles with the Parent role appear here. If the parent has not registered yet, create/verify their Parent account first. Linking also activates their Parent membership for this academy.</p></section>
+<section class="card"><h2>Existing Parent Links</h2><div class="table-wrap"><table class="table"><thead><tr><th>Parent</th><th>Student</th><th>Relationship</th><th>Consent</th><th>Requested</th></tr></thead><tbody id="linkRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let academyId=null,parents=[],students=[];
+async function loadPage(){
+ if(!(await adminGuard()))return;
+ $('msg').textContent='Loading parent and student accounts…';
+ const auth=await db.auth.getUser();const uid=auth.data?.user?.id;
+ academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){
+  const membership=await db.from('academy_members').select('academy_id').eq('user_id',uid).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();
+  if(!membership.error)academyId=membership.data?.academy_id||null;
+ }
+ if(!academyId){$('msg').textContent='No active academy owner/admin membership was found for this account.';return;}
+ const [pr,sr]=await Promise.all([
+  db.from('profiles').select('id,full_name,email').eq('role','parent').order('full_name'),
+  db.from('students').select('id,full_name,course,status').eq('academy_id',academyId).order('full_name')
+ ]);
+ if(pr.error||sr.error){$('msg').textContent=(pr.error||sr.error).message;return;}
+ parents=pr.data||[];students=sr.data||[];
+ $('parentSelect').innerHTML='<option value="">Select parent account…</option>'+parents.map(x=>'<option value="'+x.id+'">'+safe(x.full_name||x.email||'Parent')+' · '+safe(x.email||'')+'</option>').join('');
+ $('studentSelect').innerHTML='<option value="">Select student…</option>'+students.map(x=>'<option value="'+x.id+'">'+safe(x.full_name||'Student')+' · '+safe(x.course||'Course')+'</option>').join('');
+ const links=await db.from('academy_parent_links').select('id,parent_user_id,student_id,relationship,consent_status,consent_requested_at').eq('academy_id',academyId).order('created_at',{ascending:false});
+ if(links.error){$('linkRows').innerHTML='<tr><td colspan="5">'+safe(links.error.message)+'</td></tr>';}
+ else{
+  const parentMap=new Map(parents.map(x=>[x.id,x])),studentMap=new Map(students.map(x=>[x.id,x]));
+  $('linkRows').innerHTML=(links.data||[]).length?links.data.map(x=>'<tr><td>'+safe(parentMap.get(x.parent_user_id)?.full_name||parentMap.get(x.parent_user_id)?.email||'Parent account')+'</td><td>'+safe(studentMap.get(x.student_id)?.full_name||'Student')+'</td><td>'+safe(x.relationship||'Parent/Guardian')+'</td><td><span class="status '+safe(x.consent_status||'pending')+'">'+safe(x.consent_status||'pending')+'</span></td><td>'+safe(x.consent_requested_at?new Date(x.consent_requested_at).toLocaleDateString():'—')+'</td></tr>').join(''):'<tr><td colspan="5">No parent links yet.</td></tr>';
+ }
+ $('msg').textContent='';
+}
+$('linkForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const parentId=$('parentSelect').value,studentId=$('studentSelect').value,relationship=$('relationship').value.trim();
+ if(!parentId||!studentId){$('msg').textContent='Select a parent and student first.';return;}
+ const button=$('linkForm').querySelector('button[type="submit"]');button.disabled=true;$('msg').textContent='Creating parent link and consent request…';
+ const r=await db.rpc('admin_link_parent_to_student',{p_parent_user_id:parentId,p_student_id:studentId,p_relationship:relationship});
+ button.disabled=false;
+ if(r.error){$('msg').textContent=r.error.message;return;}
+ $('linkForm').reset();$('relationship').value='Parent/Guardian';
+ $('msg').textContent='Parent link created. The parent must accept the consent request before child data is shared.';
+ await loadPage();
+});
+loadPage();
+</script></body></html>
