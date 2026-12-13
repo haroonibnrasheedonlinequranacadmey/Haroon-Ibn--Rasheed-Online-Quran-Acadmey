@@ -55,11 +55,11 @@
 6. `protect_tenant_admin_fields`
 7. `lock_legacy_credentials_table`
 8. `registration_rate_limit`
-9. `server_managed_memberships`\n10. `erase_legacy_plaintext_passwords`\n11. `schedule_conflict_protection_and_private_storage`\n12. `secure_parent_portal_overview`\n13. `allow_parent_profile_role`\n14. `tighten_academy_membership_privileges`\n15. `revoke_anon_academy_membership_access`\n16. `scope_private_storage_to_linked_records`\n17. `harden_definer_function_execute_grants`\n18. `restore_authenticated_platform_payment_review`\n19. `schedule_subscription_lifecycle`\n20. `allow_platform_admin_private_payment_proofs`\n21. `expand_parent_portal_learning_and_billing`\n22. `support_multi_academy_parent_accounts`\n23. `seed_trial_and_founder_plans`\n24. `optimize_auth_rls_policy_initplans`\n25. `restrict_tenant_helper_rpc_anonymous_access`\n26. `remove_duplicate_site_settings_index`\n27. `pin_legacy_function_search_paths`
+9. `server_managed_memberships`\n10. `erase_legacy_plaintext_passwords`\n11. `schedule_conflict_protection_and_private_storage`\n12. `secure_parent_portal_overview`\n13. `allow_parent_profile_role`\n14. `tighten_academy_membership_privileges`\n15. `revoke_anon_academy_membership_access`\n16. `scope_private_storage_to_linked_records`\n17. `harden_definer_function_execute_grants`\n18. `restore_authenticated_platform_payment_review`\n19. `schedule_subscription_lifecycle`\n20. `allow_platform_admin_private_payment_proofs`\n21. `expand_parent_portal_learning_and_billing`\n22. `support_multi_academy_parent_accounts`\n23. `seed_trial_and_founder_plans`\n24. `optimize_auth_rls_policy_initplans`\n25. `restrict_tenant_helper_rpc_anonymous_access`\n26. `remove_duplicate_site_settings_index`\n27. `pin_legacy_function_search_paths`\n28. `secure_student_fee_proof_uploads`
 
 ## Verification performed
 
-- Confirmed the configured Supabase project reference matches `olxytsmwqkrrnutsegtr`.\n- Confirmed all 27 migration files in this branch have filenames/versions matching the 27 migrations recorded in the Supabase database.
+- Confirmed the configured Supabase project reference matches `olxytsmwqkrrnutsegtr`.\n- Confirmed all 28 migration files in this branch have filenames/versions matching the 28 migrations recorded in the Supabase database.
 - Confirmed 1 first-tenant academy, 1 active platform-admin account, and 11 active first-tenant memberships.
 - Confirmed existing tenant records remain present: 2 students, 10 teachers, 8 courses, 3 recurring class schedules, 11 class-access rows, 34 messages, 82 site settings and other existing content.
 - Checked all 32 tenant-owned tables: zero rows have a null `academy_id`.
