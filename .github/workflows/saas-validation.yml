@@ -6,6 +6,7 @@ on:
       - main
       - feat/multi-academy-saas
       - fix/saas-release-validation-and-status
+      - feat/tenant-branding-followup
   pull_request:
     branches:
       - main
