@@ -12,7 +12,7 @@ begin
     select schemaname, tablename, policyname
     from pg_policies
     where schemaname='public'
-      and policyname in ('tenant_member_scope','tenant_anon_domain_scope')
+      and policyname = 'tenant_member_scope'
   loop
     execute format('drop policy if exists %I on %I.%I',p.policyname,p.schemaname,p.tablename);
   end loop;
@@ -364,8 +364,10 @@ revoke all on function public.academy_private_contacts_for_academy(uuid) from pu
 grant execute on function public.academy_private_contacts_for_academy(uuid) to authenticated;
 
 
--- Remove broad anonymous access to private tenant records; only explicit
--- public read and submission policies below remain.
+-- Retain tenant_anon_domain_scope as a restrictive guard for anonymous
+-- traffic: it limits anonymous access to the public academy only. The broad
+-- authenticated tenant_member_scope is removed above and replaced by
+-- operation-specific owner/teacher/student/public policies below.
 drop policy if exists public_read_blog_videos on public.blog_videos;
 create policy public_read_blog_videos
 on public.blog_videos
@@ -405,5 +407,80 @@ create policy "Public can delete own video reaction"
 on public.video_reactions
 for delete to anon,authenticated
 using (academy_id=public.public_academy_id() and char_length(trim(visitor_key)) between 10 and 200);
+
+
+-- Public content reads must be limited to the public academy for visitors,
+-- or the caller's own academy for authenticated tenant members.
+drop policy if exists courses_public_read on public.courses;
+drop policy if exists public_read_courses on public.courses;
+create policy public_read_courses on public.courses for select to anon,authenticated
+using ((active is true or is_active is true)
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists faqs_public_read on public.faqs;
+drop policy if exists public_read_faqs on public.faqs;
+create policy public_read_faqs on public.faqs for select to anon,authenticated
+using ((active is true or is_active is true)
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists fees_public_read on public.fees;
+create policy fees_public_read on public.fees for select to anon,authenticated
+using (active is true
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists payment_methods_public_read on public.payment_methods;
+drop policy if exists public_read_payment_methods on public.payment_methods;
+create policy public_read_payment_methods on public.payment_methods for select to anon,authenticated
+using ((enabled is true or is_active is true)
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists teachers_public_read on public.teachers;
+create policy teachers_public_read on public.teachers for select to anon,authenticated
+using (active is true
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists public_read_articles on public.articles;
+create policy public_read_articles on public.articles for select to anon,authenticated
+using ((is_published is true or public.is_admin())
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists public_read_site_content on public.site_content;
+create policy public_read_site_content on public.site_content for select to anon,authenticated
+using ((is_active is true or public.is_admin())
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists public_read_testimonials on public.testimonials;
+drop policy if exists testimonials_public_read on public.testimonials;
+create policy public_read_testimonials on public.testimonials for select to anon,authenticated
+using ((active is true or is_active is true)
+  and (academy_id=public.public_academy_id()
+       or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
+
+drop policy if exists testimonials_public_submit on public.testimonials;
+create policy testimonials_public_submit on public.testimonials for insert to anon,authenticated
+with check (academy_id=public.public_academy_id()
+  and active is false
+  and rating between 1 and 5
+  and char_length(trim(student_name)) between 1 and 120
+  and char_length(trim(review)) between 1 and 3000);
+
+drop policy if exists admissions_public_insert on public.admissions;
+create policy admissions_public_insert on public.admissions for insert to anon,authenticated
+with check (academy_id=public.public_academy_id()
+  or (auth.uid() is not null and public.has_academy_role(academy_id,null)));
+
+drop policy if exists "Public can add video comments" on public.video_comments;
+create policy "Public can add video comments" on public.video_comments for insert to anon,authenticated
+with check (academy_id=public.public_academy_id()
+  and is_approved is false
+  and char_length(trim(name)) between 1 and 100
+  and char_length(trim(comment)) between 1 and 2000);
 
 commit;
