@@ -59,7 +59,7 @@
 
 ## Verification performed
 
-- Confirmed the configured Supabase project reference matches `olxytsmwqkrrnutsegtr`.
+- Confirmed the configured Supabase project reference matches `olxytsmwqkrrnutsegtr`.\n- Confirmed all 16 migration files in this branch have filenames/versions matching the 16 migrations recorded in the Supabase database.
 - Confirmed 1 first-tenant academy, 1 active platform-admin account, and 11 active first-tenant memberships.
 - Confirmed existing tenant records remain present: 2 students, 10 teachers, 8 courses, 3 recurring class schedules, 11 class-access rows, 34 messages, 82 site settings and other existing content.
 - Checked all 32 tenant-owned tables: zero rows have a null `academy_id`.
