@@ -22,7 +22,12 @@ function setup(){
  document.getElementById("teacherMonthPrev").addEventListener("click",()=>{monthCursor=monthCursor.minus({months:1});renderMonth();});
  document.getElementById("teacherMonthNext").addEventListener("click",()=>{monthCursor=monthCursor.plus({months:1});renderMonth();});
  document.getElementById("teacherMonthToday").addEventListener("click",()=>{monthCursor=luxon.DateTime.now().setZone(currentTimezone()).startOf("month");renderMonth();});
- monthCursor=luxon.DateTime.now().setZone(window.teacherTimezone||zone).startOf("month");
+ monthCursor=luxon.DateTime.now().setZone(currentTimezone()).startOf("month");
+ if(typeof window.renderSchedules==="function"&&!window.renderSchedules.__calendarWrapped){
+  const originalRender=window.renderSchedules;
+  const wrappedRender=function(){const result=originalRender.apply(this,arguments);renderMonth();return result;};
+  wrappedRender.__calendarWrapped=true;window.renderSchedules=wrappedRender;
+ }
  if(typeof window.loadTeacherSchedule==="function"&&!window.loadTeacherSchedule.__calendarWrapped){
   const original=window.loadTeacherSchedule;
   const wrapped=async function(){const result=await original.apply(this,arguments);renderMonth();return result;};
@@ -45,7 +50,7 @@ function daysFor(schedule){
 function renderMonth(){
  const grid=document.getElementById("teacherMonthGrid"),label=document.getElementById("teacherMonthLabel");
  if(!grid||!label||!window.luxon)return;
- const DateTime=luxon.DateTime,tz=window.teacherTimezone||zone;
+ const DateTime=luxon.DateTime,tz=currentTimezone();
  if(!monthCursor)monthCursor=DateTime.now().setZone(tz).startOf("month");
  label.textContent=monthCursor.toFormat("LLLL yyyy");
  const start=monthCursor.startOf("month").startOf("week"),end=monthCursor.endOf("month").endOf("week");
