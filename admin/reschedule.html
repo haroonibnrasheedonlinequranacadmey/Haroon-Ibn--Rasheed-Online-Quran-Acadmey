@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reschedule Classes | Admin</title><link rel="stylesheet" href="../css/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script><script src="../js/admin-ops.js"></script><script src="../js/academy-settings.js"></script>
+<style>.reschedule-form{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.reschedule-form input{padding:8px;border:1px solid #d5e0e8;border-radius:8px;min-width:145px}.reschedule-form button{padding:8px 12px;border:0;border-radius:8px;background:#0b4968;color:#fff;font-weight:700;cursor:pointer}.session-status{font-weight:800;text-transform:capitalize}.note{color:#64748b;font-size:13px;line-height:1.5}.table-wrap{overflow:auto}</style></head>
+<body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a href="schedule.html">Schedule</a><a href="classes.html">Classes</a><a href="attendance.html">Attendance</a><a href="leaves.html">Leaves</a><a class="active" href="reschedule.html">Reschedule Sessions</a><a href="payments.html">Payments</a><a href="financial-reports.html">Financial Reports</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a></nav></aside>
+<main class="main"><div class="top"><div><h1>Reschedule Affected Classes</h1><p class="note">Approved teacher/student leave marks upcoming sessions as On Leave. Choose a new date; the server checks leave, holidays, teacher availability and teacher/student time conflicts before saving.</p></div><button class="btn" type="button" id="refresh">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<section class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Original Date</th><th>Teacher</th><th>Student</th><th>Course</th><th>Class Time</th><th>Status</th><th>New Date / Note</th></tr></thead><tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db=window.adminDB||window.academyDB||window.supabase.createClient((window.SUPABASE_CONFIG||{}).url,(window.SUPABASE_CONFIG||{}).anonKey);window.academyDB=db;
+let academyId=null,sessionCache=[];
+function message(t,error=false){$('msg').textContent=t;$('msg').style.color=error?'#b91c1c':'#166534';}
+function today(){return new Date().toISOString().slice(0,10);}
+async function boot(){
+ if(!(await adminGuardLocal()))return;
+ const auth=await db.auth.getUser();academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){const m=await db.from('academy_members').select('academy_id').eq('user_id',auth.data?.user?.id).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();academyId=m.data?.academy_id||null;}
+ if(!academyId){message('No active academy owner/admin membership was found.',true);return;}
+ await loadRows();
+}
+async function loadRows(){
+ message('Loading affected sessions…');
+ const r=await db.from('teacher_class_sessions').select('id,schedule_id,teacher_id,student_id,class_date,status,session_timezone,original_class_date,rescheduled_from,reschedule_note,status_note')
+  .eq('academy_id',academyId).in('status',['on_leave','cancelled']).gte('class_date',today()).order('class_date',{ascending:true}).limit(200);
+ if(r.error){message(r.error.message,true);$('rows').innerHTML='<tr><td colspan="7">Unable to load sessions.</td></tr>';return;}
+ sessionCache=r.data||[];
+ if(!sessionCache.length){$('rows').innerHTML='<tr><td colspan="7">No future On Leave or Cancelled sessions need rescheduling.</td></tr>';message('No affected future sessions.');return;}
+ const scheduleIds=[...new Set(sessionCache.map(x=>x.schedule_id))];
+ const schedules=await db.from('class_schedules').select('id,teacher_id,student_id,course,class_time,duration_minutes').eq('academy_id',academyId).in('id',scheduleIds);
+ if(schedules.error){message(schedules.error.message,true);return;}
+ const scheduleMap=new Map((schedules.data||[]).map(x=>[x.id,x]));
+ const teacherIds=[...new Set((schedules.data||[]).map(x=>x.teacher_id))],studentIds=[...new Set((schedules.data||[]).map(x=>x.student_id))];
+ const [teachers,students]=await Promise.all([
+  teacherIds.length?db.from('teachers').select('id,name,full_name').eq('academy_id',academyId).in('id',teacherIds):Promise.resolve({data:[]}),
+  studentIds.length?db.from('students').select('id,full_name').eq('academy_id',academyId).in('id',studentIds):Promise.resolve({data:[]})
+ ]);
+ const teacherMap=new Map((teachers.data||[]).map(x=>[x.id,x.full_name||x.name||'Teacher']));
+ const studentMap=new Map((students.data||[]).map(x=>[x.id,x.full_name||'Student']));
+ $('rows').innerHTML=sessionCache.map(s=>{
+  const sch=scheduleMap.get(s.schedule_id)||{},date=s.class_date;
+  const time=sch.class_time?String(sch.class_time).slice(0,5):'—';
+  const defaultDate=new Date(date+'T12:00:00');defaultDate.setDate(defaultDate.getDate()+1);
+  const suggested=defaultDate.toISOString().slice(0,10);
+  return '<tr><td>'+safe(date)+'</td><td>'+safe(teacherMap.get(sch.teacher_id)||'Teacher')+'</td><td>'+safe(studentMap.get(sch.student_id)||'Student')+'</td><td>'+safe(sch.course||'Quran')+'</td><td>'+safe(time)+' · '+safe(sch.duration_minutes||0)+' min</td><td><span class="session-status">'+safe(s.status.replace(/_/g,' '))+'</span><div class="note">'+safe(s.status_note||'')+'</div></td><td><div class="reschedule-form"><input type="date" min="'+safe(today())+'" value="'+safe(suggested)+'" id="date-'+s.id+'"><input type="text" maxlength="300" placeholder="Reschedule note (optional)" id="note-'+s.id+'"><button type="button" data-reschedule="'+s.id+'">Reschedule</button></div></td></tr>';
+ }).join('');
+ message(sessionCache.length+' affected session(s) loaded.');
+}
+async function reschedule(id){
+ const date=$('date-'+id)?.value,note=$('note-'+id)?.value||'';
+ if(!date){message('Choose a new class date.',true);return;}
+ const button=document.querySelector('[data-reschedule="'+id+'"]');if(button)button.disabled=true;
+ const r=await db.rpc('reschedule_teacher_class_session',{p_session_id:id,p_new_date:date,p_note:note});
+ if(button)button.disabled=false;
+ if(r.error){message(r.error.message,true);return;}
+ message('Class moved from '+r.data.original_date+' to '+r.data.new_date+'.');
+ await loadRows();
+}
+$('rows').addEventListener('click',e=>{const button=e.target.closest('[data-reschedule]');if(button)reschedule(button.dataset.reschedule);});
+$('refresh').addEventListener('click',loadRows);boot();
+</script></body></html>
