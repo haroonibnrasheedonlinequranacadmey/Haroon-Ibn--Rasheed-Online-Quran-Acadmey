@@ -1680,6 +1680,7 @@ async function loadFeeNotification(
       await db
         .from("student_payments")
         .select("*")
+        .eq("academy_id",window.ACTIVE_ACADEMY_ID)
         .eq(
           "student_id",
           studentId
@@ -1834,10 +1835,23 @@ async function loadDashboard(){
     const uid =
       session.user.id;
 
+    const membershipResult = await db.from('academy_members')
+      .select('academy_id,role,status')
+      .eq('user_id',uid).eq('role','student').eq('status','active');
+    if(membershipResult.error || !membershipResult.data || membershipResult.data.length!==1){
+      $("todayClass").innerHTML='<div class="no-class">Your academy membership could not be verified. Please contact your academy administrator.</div>';
+      return;
+    }
+    const academyId=membershipResult.data[0].academy_id;
+    const academyResult=await db.from('academies').select('id,status').eq('id',academyId).maybeSingle();
+    if(academyResult.error || !academyResult.data || academyResult.data.status!=='active'){
+      $("todayClass").innerHTML='<div class="no-class">Your academy is not currently active. Please contact its administrator.</div>';
+      return;
+    }
+    window.ACTIVE_ACADEMY_ID=academyId;
+
     /*
-      IMPORTANT:
-      students.teacher does NOT exist.
-      We use only real student columns here.
+      Student records are matched only inside the authenticated academy.
     */
 
     const studentResult =
@@ -1845,16 +1859,16 @@ async function loadDashboard(){
         .from("students")
         .select(`
           id,
+          academy_id,
           user_id,
+          account_id,
           full_name,
           status,
           course,
           timezone
         `)
-        .eq(
-          "user_id",
-          uid
-        )
+        .eq("academy_id",academyId)
+        .or(`user_id.eq.${uid},account_id.eq.${uid}`)
         .maybeSingle();
 
     if(studentResult.error){
@@ -1958,6 +1972,7 @@ async function loadDashboard(){
             status,
             created_at
           `)
+          .eq("academy_id",academyId)
           .eq(
             "status",
             "active"
@@ -2085,6 +2100,7 @@ async function loadDashboard(){
             active,
             schedule_timezone
           `)
+          .eq("academy_id",academyId)
           .eq(
             "student_id",
             studentId
