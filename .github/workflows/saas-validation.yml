@@ -22,6 +22,7 @@ jobs:
       - name: Check changed application scripts
         run: |
           set -e
+          node --check js/config.js
           node --check js/admin.js
           node --check js/admin-ops.js
           node --check js/portal.js
