@@ -827,6 +827,7 @@ let teachersMap = {};
 let studentsMap = {};
 let classroomsMap = {};
 let schedules = [];
+let scheduleStudentsMap = {};
 
 let allTimezones = [];
 let selectedPreviewTimezone = "";
@@ -2444,8 +2445,16 @@ async function loadSchedules(){
   schedules =
     result.data || [];
 
+  const studentIds = Array.from(new Set(schedules.map(item => item.student_id).filter(Boolean)));
+  scheduleStudentsMap = {};
+  if(studentIds.length){
+    const studentResult = await db.from("students").select("id,full_name").in("id",studentIds);
+    if(!studentResult.error){
+      (studentResult.data || []).forEach(student => { scheduleStudentsMap[student.id] = student; });
+    }
+  }
 
-  renderGrid();
+  renderTeacherGadgets();
   renderSaved();
 
 }
@@ -3166,8 +3175,6 @@ async function init(){
 
   buildTimezoneList();
 
-  buildGrid();
-
   await loadTeachers();
 
   await loadSchedules();
@@ -3181,5 +3188,5 @@ init();
 
 </script>
 
-<script src="../js/admin-theme.js?v=20261213-readable"></script></body>
+<script src="../js/admin-theme.js?v=20261213-teacher-gadgets"></script></body>
 </html>
