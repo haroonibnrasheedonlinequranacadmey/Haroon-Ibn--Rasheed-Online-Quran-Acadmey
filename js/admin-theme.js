@@ -38,6 +38,11 @@ body.hr-theme-dark .input,body.hr-theme-dark input,body.hr-theme-dark select,bod
 #hrThemeToggle{position:fixed;right:18px;bottom:18px;z-index:10021;box-shadow:0 8px 24px #0004}
 #hrThemePanel .hr-theme-actions button.secondary{background:transparent;border:1px solid var(--hr-theme-line);color:var(--hr-theme-text)}
 body.hr-theme-light .owner-header,body.hr-theme-custom .owner-header{background:var(--hr-theme-panel)!important;color:var(--hr-theme-text)!important;border-bottom:1px solid var(--hr-theme-line)}
+body.hr-theme-dark .owner-header,body.hr-theme-dark .panel,body.hr-theme-dark .stats article,body.hr-theme-custom .owner-header,body.hr-theme-custom .panel,body.hr-theme-custom .stats article{background:var(--hr-theme-panel)!important;color:var(--hr-theme-text)!important;border-color:var(--hr-theme-line)!important}
+body.hr-theme-dark .owner-header .muted,body.hr-theme-dark .muted,body.hr-theme-dark .stats span{color:var(--hr-theme-muted)!important}
+body.hr-theme-dark .section-head h2,body.hr-theme-dark .panel h3,body.hr-theme-dark .stats strong{color:var(--hr-theme-text)!important}
+body.hr-theme-dark .btn.primary,body.hr-theme-dark .btn:not(.secondary):not(.ghost){background:var(--hr-theme-accent)!important;border-color:var(--hr-theme-accent)!important;color:#fff!important}
+body.hr-theme-dark .tabs a:hover,body.hr-theme-dark .tabs a:focus{background:var(--hr-theme-accent)!important;color:#fff!important}
 body.hr-theme-light .owner-header .muted,body.hr-theme-custom .owner-header .muted{color:var(--hr-theme-muted)!important}
 body.hr-theme-light .tabs a,body.hr-theme-custom .tabs a{background:var(--hr-theme-panel)!important;color:var(--hr-theme-text)!important;border:1px solid var(--hr-theme-line)}
 body.hr-theme-light .panel,body.hr-theme-custom .panel,body.hr-theme-light .stats article,body.hr-theme-custom .stats article{background:var(--hr-theme-panel)!important;color:var(--hr-theme-text)!important;border-color:var(--hr-theme-line)!important}
