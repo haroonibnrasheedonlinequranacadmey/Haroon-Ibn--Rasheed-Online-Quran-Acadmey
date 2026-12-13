@@ -43,6 +43,7 @@ jobs:
           node --check js/admin-ops.js
           node --check js/portal.js
           node --check academy-owner/academy-owner.js
+          node --check academy-owner/panel.js
           node --check platform-admin/platform-admin.js
       - name: Check inline scripts in SaaS HTML
         run: |
@@ -53,10 +54,14 @@ jobs:
               "portal-login.html",
               "parent-portal/index.html",
               "student/fees.html",
+              "student/dashboard.html",
               "teacher/messages.html",
+              "teacher/private-chat.html",
               "academy-owner/register.html",
               "academy-owner/login.html",
               "academy-owner/dashboard.html",
+              "academy-owner/panel.html",
+              "academy-owner/messages.html",
               "platform-admin/login.html",
               "platform-admin/dashboard.html",
           ]
