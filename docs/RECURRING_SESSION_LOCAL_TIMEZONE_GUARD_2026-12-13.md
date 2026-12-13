@@ -7,3 +7,5 @@
 - Rollback-only validation generated no session whose class date was earlier than the schedule's local current date. The authenticated owner wrapper was also tested successfully and created no duplicate sessions.
 
 - Added a student-only SELECT policy for class sessions. Authenticated student rollback test now sees the student's 81 own sessions and zero other students' sessions; teacher test sees 27 own sessions and zero other teachers' sessions.
+
+- Teacher access acceptance test exposed that assigned students were linked through active class schedules rather than `students.teacher_id`. Teacher student lookup now includes students from active schedules, and the SELECT policy uses a narrowly scoped SECURITY DEFINER helper to avoid RLS recursion. Authenticated teacher test now sees exactly the one student assigned by schedule.
