@@ -43,7 +43,7 @@ async function load(id){
   ]);
   $('statStudents').textContent=sc;$('statTeachers').textContent=tc;$('statCourses').textContent=cc;$('statClasses').textContent=cl;$('statFees').textContent=fees;$('statSalaries').textContent=sals;
  }catch(e){notice('Some dashboard statistics are unavailable: '+e.message,true);}
- await Promise.all([loadStudents(),loadTeachers(),loadCourses(),loadSchedules(),loadAttendance(),loadFees(),loadSalaries(),loadLeaves()]);
+ await loadTeachers();await loadStudents();await Promise.all([loadCourses(),loadSchedules(),loadAttendance(),loadFees(),loadSalaries(),loadLeaves()]);
 }
 async function loadStudents(){
  const r=await db.from('students').select('id,full_name,email,phone,course,teacher_id,status,user_id,account_id').eq('academy_id',academyId).order('full_name');
@@ -53,9 +53,9 @@ async function loadStudents(){
  $('panelStudent').innerHTML='<option value="">Select student</option>'+students.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name||'Student')+'</option>').join('');
 }
 async function loadTeachers(){
- const r=await db.from('teachers').select('id,name,full_name,email,phone,qualification,active,status,account_id').eq('academy_id',academyId).order('name');
+ const r=await db.from('teachers').select('id,name,full_name,phone,qualification,active,status,account_id').eq('academy_id',academyId).order('name');
  if(r.error){$('teacherRows').innerHTML=empty(6,r.error.message);return;}
- teachers=r.data||[];const assigned=new Map();students.forEach(s=>{if(s.teacher_id)assigned.set(String(s.teacher_id),(assigned.get(String(s.teacher_id))||0)+1);});
+ teachers=r.data||[];const profileIds=[...new Set(teachers.map(t=>t.account_id).filter(Boolean))];if(profileIds.length){const pr=await db.from('profiles').select('id,email,full_name').in('id',profileIds);if(!pr.error){const pm=new Map((pr.data||[]).map(p=>[String(p.id),p]));teachers=teachers.map(t=>({...t,email:pm.get(String(t.account_id))?.email||'',full_name:t.full_name||pm.get(String(t.account_id))?.full_name||t.name}));}}const assigned=new Map();students.forEach(s=>{if(s.teacher_id)assigned.set(String(s.teacher_id),(assigned.get(String(s.teacher_id))||0)+1);});
  $('teacherRows').innerHTML=teachers.map(t=>'<tr><td><b>'+esc(t.full_name||t.name||'Teacher')+'</b></td><td>'+esc(t.email||'—')+'</td><td>'+esc(t.phone||'—')+'</td><td>'+esc(t.qualification||'—')+'</td><td>'+Number(assigned.get(String(t.id))||0)+'</td><td><span class="owner-pill">'+esc(t.status||((t.active===false)?'inactive':'active'))+'</span></td></tr>').join('')||empty(6,'No teachers in this academy yet.');
  $('panelTeacher').innerHTML='<option value="">Select teacher</option>'+teachers.filter(t=>t.active!==false).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.full_name||t.name||'Teacher')+'</option>').join('');
 }
@@ -72,10 +72,10 @@ async function loadSchedules(){
  $('panelScheduleRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(sm.get(String(x.student_id))||'Student')+'</td><td>'+esc(tm.get(String(x.teacher_id))||'Teacher')+'</td><td>'+esc(x.course||'Quran')+'</td><td>'+esc((x.class_days||[]).join(', '))+'</td><td>'+esc(String(x.class_time||'').slice(0,5))+'</td><td>'+esc(x.duration_minutes||30)+' min</td><td><span class="owner-pill">'+(x.active?'Active':'Paused')+'</span></td><td>'+(x.active?'<button class="btn" type="button" data-pause="'+esc(x.id)+'">Pause</button>':'—')+'</td></tr>').join('')||empty(8,'No recurring classes scheduled.');
 }
 async function loadAttendance(){
- const r=await db.from('teacher_class_sessions').select('id,teacher_id,student_id,class_date,status,course,lesson_name,session,academy_id').eq('academy_id',academyId).order('class_date',{ascending:false}).limit(100);
+ const r=await db.from('teacher_class_sessions').select('id,teacher_id,student_id,class_date,status,lesson_name,session,academy_id').eq('academy_id',academyId).order('class_date',{ascending:false}).limit(100);
  if(r.error){$('attendanceRows').innerHTML=empty(6,r.error.message);return;}
  const tm=new Map(teachers.map(t=>[String(t.id),t.full_name||t.name]));const sm=new Map(students.map(s=>[String(s.id),s.full_name]));
- $('attendanceRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(x.class_date)+'</td><td>'+esc(sm.get(String(x.student_id))||'Student')+'</td><td>'+esc(tm.get(String(x.teacher_id))||'Teacher')+'</td><td>'+esc(x.course||x.lesson_name||x.session||'Quran')+'</td><td><span class="owner-pill">'+esc(x.status||'scheduled')+'</span></td><td><select data-attendance="'+esc(x.id)+'"><option value="">Update…</option><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td></tr>').join('')||empty(6,'No class sessions recorded yet.');
+ $('attendanceRows').innerHTML=(r.data||[]).map(x=>'<tr><td>'+esc(x.class_date)+'</td><td>'+esc(sm.get(String(x.student_id))||'Student')+'</td><td>'+esc(tm.get(String(x.teacher_id))||'Teacher')+'</td><td>'+esc(x.lesson_name||x.session||'Quran')+'</td><td><span class="owner-pill">'+esc(x.status||'scheduled')+'</span></td><td><select data-attendance="'+esc(x.id)+'"><option value="">Update…</option><option value="present">Present</option><option value="absent">Absent</option><option value="late">Late</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></td></tr>').join('')||empty(6,'No class sessions recorded yet.');
 }
 async function loadFees(){
  const r=await db.from('student_payments').select('id,student_id,amount,currency,method,reference,status,payment_date,created_at').eq('academy_id',academyId).order('created_at',{ascending:false}).limit(100);
