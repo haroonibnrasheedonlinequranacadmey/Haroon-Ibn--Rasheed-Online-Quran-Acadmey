@@ -35,6 +35,9 @@ jobs:
         run: |
           set -e
           node --check js/admin.js
+          node --check js/academy-settings.js
+          node --check js/academy-private-chat.js
+          node --check js/portal.js
           node --check js/config.js
           node --check js/admin-theme.js
           node --check js/academy-settings.js
@@ -55,6 +58,7 @@ jobs:
               "parent-portal/index.html",
               "student/fees.html",
               "student/dashboard.html",
+              "student/leaves.html",
               "teacher/messages.html",
               "teacher/private-chat.html",
               "academy-owner/register.html",
@@ -77,4 +81,18 @@ jobs:
                       tmp.flush()
                       subprocess.run(["node", "--check", tmp.name], check=True)
                   print(f"Validated inline script: {name} #{index}")
+          PY
+      - name: Check tenant security migration structure
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("supabase/migrations/20261213000002_primary_admin_scope_fix.sql")
+          s = p.read_text(encoding="utf-8")
+          assert "begin;" in s.lower() and "commit;" in s.lower()
+          assert "drop policy" in s.lower()
+          assert "academy_private_student_admin_allowed" in s
+          assert "tenant_member_scope" in s
+          assert s.count("$function$") % 2 == 0
+          assert "as $\n  select" not in s
+          print("Tenant RLS migration structure checks passed")
           PY
