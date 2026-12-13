@@ -142,3 +142,11 @@ These findings are not by themselves proof of a tenant data leak; they require c
 - Health advisor returned no findings.
 - The live Pages URL remains `https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/`. The deployment action success is authoritative for GitHub Pages publishing; direct retrieval through the web reader was unavailable in this environment.
 
+
+
+## Live-site smoke verification (2026-12-13)
+
+- PR #21 added a post-deploy HTTP smoke check to the Pages workflow. The check uses the deployment action's returned URL, retries propagation, and requires a successful HTTP response containing an HTML document.
+- Latest main deployment run #49059936460 (workflow run #6) completed successfully, including the new `Verify deployed website responds` step.
+- SaaS validation run #49059936419 (run #61) completed successfully.
+- This confirms GitHub Pages published the repository root and the live URL returned HTML. It does not replace full interactive browser acceptance testing of sign-in, student/teacher/parent workflows.
