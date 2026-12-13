@@ -114,3 +114,6 @@ The multi-tenant database foundation, initial SaaS surfaces, invitation/registra
 - The Supabase project has 33 applied migrations. The latest two migrations add FK-supporting indexes only; no business data or RLS policy was changed.
 - Performance advisor reports zero unindexed foreign keys; 129 multiple-permissive-policy warnings remain.
 - The live site URL remains the original GitHub Pages URL; no custom domain has been configured.
+
+
+- The Pages workflow now includes a post-deployment HTTP smoke check. Latest run `49059936460` passed the deploy step and the `Verify deployed website responds` step; SaaS validation run `49059936419` also passed.
