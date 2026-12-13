@@ -44,7 +44,17 @@
    if(s.admin_panel_enabled==='false' && !location.pathname.endsWith('/settings.html') && !location.pathname.endsWith('/login.html')){await db.auth.signOut();location.href='login.html';return;}
    // Persistent login: rely on Supabase Auth refresh and configured token/session expiry.
  }
- window.addEventListener('load',()=>{if(window.db)enforceAdminSettings();});
+ window.addEventListener('load',async()=>{
+   if(!window.db)return;
+   const file=String(location.pathname||'').split('/').pop().toLowerCase();
+   if(!['login.html','forgot-password.html','reset-password.html'].includes(file)){
+     const {data:{session}}=await db.auth.getSession();
+     if(!session){location.href='login.html';return;}
+     const allowed=await guard();
+     if(!allowed)return;
+   }
+   await enforceAdminSettings();
+ });
 })();
 
 /* Global floating message assistant */
