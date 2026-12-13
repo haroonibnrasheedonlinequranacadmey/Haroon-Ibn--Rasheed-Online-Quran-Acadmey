@@ -3164,6 +3164,24 @@ async function teacherAttendance(g){
                 Completed
               </option>
 
+              <option
+                value="on_leave"
+                ${s.status === 'on_leave'
+                  ? 'selected'
+                  : ''}
+              >
+                On Leave
+              </option>
+
+              <option
+                value="cancelled"
+                ${s.status === 'cancelled'
+                  ? 'selected'
+                  : ''}
+              >
+                Cancelled
+              </option>
+
             </select>
           </td>
 
