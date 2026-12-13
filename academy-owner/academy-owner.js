@@ -7,7 +7,7 @@ let session=null,memberships=[],academy=null,academyId=null,subscription=null,te
 function notice(s,type='ok'){const e=$('notice');if(e){e.textContent=s;e.className='notice show '+type;}}
 async function login(){
  const form=$('ownerLogin');if(!form)return;
- form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){notice(error.message,'error');btn.disabled=false;return;}const {data:rows,error:memberError}=await db.from('academy_members').select('academy_id,role,status').eq('user_id',data.user.id).eq('status','active');if(memberError||!rows?.some(m=>['owner','admin'].includes(m.role))){await db.auth.signOut();notice('No active academy owner/admin membership was found.','error');btn.disabled=false;return;}location.href='dashboard.html';});
+ form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){notice(error.message,'error');btn.disabled=false;return;}const {data:rows,error:memberError}=await db.from('academy_members').select('academy_id,role,status').eq('user_id',data.user.id).eq('status','active');if(memberError||!rows?.some(m=>['owner','admin'].includes(m.role))){await db.auth.signOut();notice('No active academy owner/admin membership was found.','error');btn.disabled=false;return;}location.href='panel.html';});
 }
 async function guard(){
  const {data:{session:s}}=await db.auth.getSession();if(!s){location.href='login.html';return false;}session=s;
