@@ -16,7 +16,7 @@ The release is deployed, but the platform is **not yet certified as fully produc
 
 ### Multi-tenant database foundation
 
-- 30 migrations are recorded in the existing Supabase project.
+- 31 migrations are recorded in the existing Supabase project.
 - Core tenant tables cover academies, memberships, settings, subscriptions, plans, payments, invitations, usage, platform administrators, domains, global courses, teacher availability, parent links, audit logs, registration attempts, subscription events and holidays.
 - Existing operational/content tables were given `academy_id`, tenant indexes/foreign keys and tenant-scope RLS protections; existing records were backfilled to the first academy.
 - The existing Haroon Ibn Rasheed Online Quran Academy is the first tenant.
@@ -60,11 +60,12 @@ The platform dashboard includes academy/plan/subscription/payment administration
 - Private `academy-private` storage bucket and record/tenant-scoped policies are configured.
 - Student fee proof uploads use private tenant/student paths and pending payment records.
 - Database protections reject recurring teacher/student schedule overlaps, enforce configured teacher availability when windows exist, and block sessions on academy/teacher holidays.
+- Added a safe BEFORE INSERT default-tenant trigger across 33 nullable `academy_id` tables: authenticated users with one authorized active academy inherit that tenant; anonymous public inserts inherit the resolved public academy; explicit `academy_id` values are never overwritten; service-role/postgres operations are not guessed.
 
 ## Verification already performed
 
 - Supabase project identity and healthy status checked.
-- All 30 applied migration versions/names checked.
+- All 31 applied migration versions/names checked.
 - 32 tenant-owned tables were checked for null `academy_id`; none were found at the time of verification.
 - Rollback-only tenant simulation showed a second tenant owner could not read first-tenant student rows; cross-tenant branding updates affected zero rows.
 - Anonymous public academy content was checked while private student rows remained unavailable.
