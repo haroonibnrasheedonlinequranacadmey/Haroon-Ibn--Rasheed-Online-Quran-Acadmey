@@ -21,16 +21,16 @@ button{border:1px solid #47617d;border-radius:12px;padding:10px 16px;background:
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .card{background:linear-gradient(145deg,#122a47,#0c1e34);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 16px 35px #0003}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pill{border:1px solid #365472;border-radius:999px;padding:4px 10px;color:var(--gold);font-size:12px}
-.schedule{border-top:1px solid var(--line);padding:12px 0}.schedule:last-child{padding-bottom:0}.muted{color:var(--muted)}.empty{padding:28px;text-align:center}
+.schedule{border-top:1px solid var(--line);padding:12px 0}.schedule:last-child{padding-bottom:0}.muted{color:var(--muted)}.empty{padding:28px;text-align:center}.consent-card{border:1px solid #b38a42;background:linear-gradient(145deg,#26354a,#172a42);border-radius:16px;padding:18px;margin:14px 0}.consent-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.consent-actions button{min-width:110px}.consent-actions .decline{background:#3b2630;border-color:#75404d}.top-actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:600px){main{margin:22px auto}.card{padding:16px}}
 </style>
 </head>
 <body>
 <header><img src="../assets/hr-logo-round.png" alt=""><div><strong>Haroon Ibn Rasheed Online Quran Academy</strong><small>Parent & Guardian Portal</small></div></header>
 <main>
-<div class="top"><div><h1>Parent Dashboard</h1><div class="muted" id="welcome">Secure family learning overview</div></div><button id="logout">Sign out</button></div>
+<div class="top"><div><h1>Parent Dashboard</h1><div class="muted" id="welcome">Secure family learning overview</div></div><div class="top-actions"><button id="openMessages" type="button">Private Messages</button><button id="logout">Sign out</button></div></div>
 <div id="notice" role="status">Checking your secure session…</div>
-<section id="children" class="grid" aria-live="polite"></section>
+<section id="consentRequests" aria-live="polite"></section><section id="children" class="grid" aria-live="polite"></section>
 </main>
 <script>
 "use strict";
@@ -38,6 +38,7 @@ const cfg=window.SUPABASE_CONFIG||{};
 const db=window.supabase.createClient(cfg.url,cfg.anonKey);
 const notice=document.getElementById("notice");
 const target=document.getElementById("children");
+const consentHost=document.getElementById("consentRequests");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showError(m){notice.textContent=m;notice.style.color="#ffd1d1";}
 async function start(){
@@ -46,6 +47,18 @@ async function start(){
  const {data:profile}=await db.from("profiles").select("full_name,role").eq("id",session.user.id).maybeSingle();
  if(!profile||profile.role!=="parent"){showError("This account is not registered as a parent. Please contact the academy administrator.");return;}
  document.getElementById("welcome").textContent="Welcome, "+(profile.full_name||session.user.email);
+ const {data:consentData,error:consentError}=await db.rpc("get_parent_consent_requests");
+ if(consentError){showError("Could not load parent consent requests. "+consentError.message);return;}
+ const requests=Array.isArray(consentData)?consentData:[];
+ consentHost.innerHTML=requests.length?'<h2 style="margin:12px 0;color:var(--gold)">Parent consent requests</h2>'+requests.map(item=>'<article class="consent-card"><strong>'+esc(item.student_name||"Linked learner")+'</strong><div class="muted">'+esc(item.academy_name||"Academy")+' · '+esc(item.relationship||"Parent/Guardian")+'</div><p class="muted">The academy has requested permission to link this learner to your parent account and show their learning, attendance and fee information.</p><div class="consent-actions"><button type="button" data-consent="'+esc(item.id)+'" data-decision="approved">Accept link</button><button type="button" class="decline" data-consent="'+esc(item.id)+'" data-decision="declined">Decline</button></div></article>').join(""):"";
+ consentHost.querySelectorAll("[data-consent]").forEach(button=>button.addEventListener("click",async()=>{
+  const linkId=button.dataset.consent,decision=button.dataset.decision;
+  consentHost.querySelectorAll("button").forEach(b=>b.disabled=true);
+  notice.textContent=decision==="approved"?"Saving your consent…":"Recording your decision…";
+  const response=await db.rpc("respond_parent_link_consent",{p_link_id:linkId,p_decision:decision});
+  if(response.error){showError(response.error.message);consentHost.querySelectorAll("button").forEach(b=>b.disabled=false);return;}
+  await start();
+ }));
  const {data,error:rpcError}=await db.rpc("get_parent_portal_overview");
  if(rpcError){showError("Could not load the linked student information. "+rpcError.message);return;}
  const children=Array.isArray(data?.children)?data.children:[];
@@ -72,6 +85,7 @@ async function start(){
  }).join("");
 }
 document.getElementById("logout").addEventListener("click",async()=>{await db.auth.signOut();location.href="../portal-login.html";});
+document.getElementById("openMessages").addEventListener("click",()=>{location.href="messages.html";});
 start().catch(e=>showError(e.message||"Unable to load parent portal."));
 </script>
 </body>
