@@ -8,6 +8,9 @@ const slots={
  hero_kicker:{selectors:['.page-hero .eyebrow','.page-public-header .ph-kicker','.hero .eyebrow'],index:0},
  hero_title:{selectors:['main .page-hero h1','main .page-public-header h1','main h1'],index:0},
  hero_description:{selectors:['main .page-hero-content p','main .page-public-header .ph-inner p','main > section:first-of-type p'],index:0},
+ hero_image:{selectors:['main .page-hero','main .page-public-header'],index:0},
+ primary_cta_label:{selectors:['main .page-hero .buttons a','main .page-public-header a.btn'],index:0},
+ primary_cta_link:{selectors:['main .page-hero .buttons a','main .page-public-header a.btn'],index:0},
  intro_heading:{selectors:['main .heading h2'],index:0},
  intro_description:{selectors:['main .heading p'],index:0},
  secondary_heading:{selectors:['main section.light .heading h2','main section:nth-of-type(3) .heading h2','main .heading h2'],index:1},
@@ -20,6 +23,7 @@ function apply(row){
  const value=String(row.content_value??'');
  if(row.content_type==='image_url'){
   if(target.tagName==='IMG'){target.src=value;target.removeAttribute('srcset');}
+  else if(row.section_key==='hero_image'){target.style.backgroundImage='linear-gradient(90deg,rgba(4,20,39,.78),rgba(4,20,39,.38),rgba(4,20,39,.68)),url(\\"'+value.replace(/[\\"\\\\]/g,'')+'\\")';}
   else {const img=target.querySelector('img');if(img)img.src=value;}
   return;
  }
@@ -39,6 +43,7 @@ async function load(){
   const r=await db.from('site_content').select('section_key,content_value,content_type,language').eq('page_slug',slug).eq('language',language).eq('is_active',true);
   if(r.error){console.warn('Public website content could not be loaded:',r.error.message);return;}
   (r.data||[]).forEach(apply);
+  if(language==='ur'||language==='ar'){document.documentElement.dir='rtl';document.documentElement.lang=language;}
   if(language!=='en'&&!(r.data||[]).length){
    const fallback=await db.from('site_content').select('section_key,content_value,content_type').eq('page_slug',slug).eq('language','en').eq('is_active',true);
    (fallback.data||[]).forEach(apply);
