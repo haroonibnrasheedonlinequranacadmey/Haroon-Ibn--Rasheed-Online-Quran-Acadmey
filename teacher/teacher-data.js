@@ -32,12 +32,23 @@
 
   async function studentMap(ctx){
     const map=new Map();
-    const ids=ctx.ids;
+    const ids=ctx.ids||[];
+    const academyId=ctx.teacher?.academy_id||null;
+    const addRows=rows=>(rows||[]).forEach(s=>{
+      [s.id,s.user_id,s.account_id].filter(Boolean).forEach(k=>map.set(String(k),s));
+    });
     for(const tid of ids){
       const r=await db.from('students').select('id,user_id,account_id,full_name,father_name,email,phone,course,status,teacher_id,timezone').eq('teacher_id',tid);
-      if(!r.error) (r.data||[]).forEach(s=>{
-        [s.id,s.user_id,s.account_id].filter(Boolean).forEach(k=>map.set(String(k),s));
-      });
+      if(!r.error)addRows(r.data);
+    }
+    if(academyId&&ids.length){
+      const assigned=await db.from('class_schedules').select('student_id').eq('academy_id',academyId).eq('active',true).in('teacher_id',ids);
+      const studentIds=[...new Set((assigned.data||[]).map(x=>x.student_id).filter(Boolean))];
+      if(!assigned.error&&studentIds.length){
+        const scheduled=await db.from('students').select('id,user_id,account_id,full_name,father_name,email,phone,course,status,teacher_id,timezone')
+          .eq('academy_id',academyId).in('id',studentIds);
+        if(!scheduled.error)addRows(scheduled.data);
+      }
     }
     return map;
   }
