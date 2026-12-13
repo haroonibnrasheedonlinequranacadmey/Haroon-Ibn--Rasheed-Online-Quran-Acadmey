@@ -97,3 +97,12 @@ The old `account_credentials` table had two non-null password values. Its browse
 - Academy owner login: `/academy-owner/login.html`
 
 These files are on the development branch only. They will not appear on the live GitHub Pages site until a reviewed deployment/merge is performed.
+
+
+## Final advisor snapshot (2026-12-13)
+
+- Supabase health advisor: no health issues returned.
+- Remaining security warnings: four anonymous-callable SECURITY DEFINER functions are retained for public contact/chat and public academy-domain resolution; 21 authenticated-callable SECURITY DEFINER RPCs remain for signed-in app features and still require individual production review.
+- Leaked-password protection remains disabled. This is a hosted Auth configuration setting, not a SQL migration; Supabase documents it as available on Pro and above. Configure it in Authentication → Sign In / Providers → Email if the project plan supports it.
+- Remaining performance warnings: 128 multiple-permissive-policy findings across legacy and new tables. Tenant-scope restrictive policies remain in place; these warnings are a query-planning cleanup task, not proof of cross-tenant access.
+- Outbound email reminders, SMTP sender verification, custom-domain DNS/SSL verification, two-real-account end-to-end testing, and the legacy account-link anomalies listed above remain production-readiness items.
