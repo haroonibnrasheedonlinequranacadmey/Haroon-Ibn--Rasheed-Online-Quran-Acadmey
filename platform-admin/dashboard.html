@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Super Admin Dashboard | Quran Academy SaaS</title>
+<link rel="stylesheet" href="platform-admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/config.js"></script>
+<script defer src="platform-admin.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<div class="sidebar-brand"><span class="brand-mark small">HR</span><div><b>Academy SaaS</b><small>Platform Control</small></div></div>
+<nav>
+<a href="#overview" class="active">Overview</a>
+<a href="#academies">Academies</a>
+<a href="#plans">Subscription plans</a>
+<a href="#payments">Payment review</a>
+<a href="#subscriptions">Subscriptions</a>
+<a href="#audit">Audit activity</a>
+</nav>
+<div class="sidebar-bottom"><span id="adminEmail">Checking access…</span><button id="logoutBtn" class="btn ghost">Sign out</button></div>
+</aside>
+<main class="main-content">
+<header class="topbar"><div><p class="eyebrow">PLATFORM CONTROL CENTER</p><h1>Super Admin Dashboard</h1><p class="muted">Central management for independent Quran academies.</p></div><button id="refreshBtn" class="btn secondary">↻ Refresh</button></header>
+<div id="notice" class="notice" role="status"></div>
+<section id="overview" class="section">
+<div class="section-heading"><div><h2>Platform overview</h2><p class="muted">Live figures from the connected Supabase project.</p></div><span class="live-pill">Database connected</span></div>
+<div class="stats-grid">
+<article class="stat-card"><span>Total academies</span><strong id="statAcademies">—</strong></article>
+<article class="stat-card"><span>Active academies</span><strong id="statActive">—</strong></article>
+<article class="stat-card"><span>Suspended academies</span><strong id="statSuspended">—</strong></article>
+<article class="stat-card"><span>Registered students</span><strong id="statStudents">—</strong></article>
+<article class="stat-card"><span>Registered teachers</span><strong id="statTeachers">—</strong></article>
+<article class="stat-card"><span>Active subscriptions</span><strong id="statSubscriptions">—</strong></article>
+<article class="stat-card"><span>Pending payments</span><strong id="statPayments">—</strong></article>
+<article class="stat-card"><span>Verified payments (PKR)</span><strong id="statRevenue">—</strong></article>
+</div>
+</section>
+<section id="academies" class="section panel">
+<div class="section-heading"><div><h2>Academy management</h2><p class="muted">Create tenants and control their platform status.</p></div></div>
+<form id="academyForm" class="form-grid">
+<label>Academy name<input id="academyName" required maxlength="120" placeholder="Example Quran Academy"></label>
+<label>Owner email<input id="ownerEmail" type="email" required placeholder="owner@example.com"></label>
+<label>Unique URL slug<input id="academySlug" required maxlength="80" placeholder="example-quran-academy"></label>
+<label>Initial status<select id="academyStatus"><option value="trial">Trial</option><option value="active">Active</option></select></label>
+<div class="form-actions"><button class="btn primary" type="submit">Create academy</button><small>Owner invitation and account activation are a separate secure step.</small></div>
+</form>
+<div class="table-wrap"><table><thead><tr><th>Academy</th><th>Owner email</th><th>Status</th><th>Created</th><th>Action</th></tr></thead><tbody id="academyRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+</section>
+<section id="plans" class="section panel">
+<div class="section-heading"><div><h2>Subscription plans</h2><p class="muted">Prices and limits are configurable; nothing is hardcoded as a universal fee.</p></div></div>
+<form id="planForm" class="form-grid">
+<label>Plan name<input id="planName" required maxlength="60" placeholder="Starter / Standard / Professional"></label>
+<label>Monthly price (PKR)<input id="planMonthly" type="number" min="0" step="0.01" required value="0"></label>
+<label>Yearly price (PKR)<input id="planYearly" type="number" min="0" step="0.01" placeholder="Optional"></label>
+<label>Maximum students<input id="planStudents" type="number" min="0" placeholder="Leave blank for unlimited"></label>
+<label>Maximum teachers<input id="planTeachers" type="number" min="0" placeholder="Leave blank for unlimited"></label>
+<label>Maximum administrators<input id="planAdmins" type="number" min="0" placeholder="Leave blank for unlimited"></label>
+<label>Storage limit (MB)<input id="planStorage" type="number" min="0" placeholder="Leave blank for unlimited"></label>
+<label>Duration (days)<input id="planDuration" type="number" min="1" value="30" required></label>
+<label>Grace period (days)<input id="planGrace" type="number" min="0" value="7" required></label>
+<label class="check-label"><input id="planPublic" type="checkbox" checked> Show on public registration</label>
+<div class="form-actions"><button class="btn primary" type="submit">Save subscription plan</button></div>
+</form>
+<div class="table-wrap"><table><thead><tr><th>Plan</th><th>Monthly</th><th>Yearly</th><th>Students</th><th>Teachers</th><th>Status</th></tr></thead><tbody id="planRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+</section>
+<section id="subscriptions" class="section panel">
+<div class="section-heading"><div><h2>Assign a subscription</h2><p class="muted">Assign a plan to an existing academy. Payment activation remains subject to review.</p></div></div>
+<form id="subscriptionForm" class="form-grid">
+<label>Academy<select id="subscriptionAcademy" required></select></label>
+<label>Plan<select id="subscriptionPlan" required></select></label>
+<label>Initial status<select id="subscriptionStatus"><option value="trial">Trial</option><option value="pending_payment">Pending payment</option><option value="active">Active (platform approval)</option></select></label>
+<label>Custom student limit (optional)<input id="customStudents" type="number" min="0"></label>
+<label>Custom teacher limit (optional)<input id="customTeachers" type="number" min="0"></label>
+<div class="form-actions"><button class="btn primary" type="submit">Assign subscription</button></div>
+</form>
+<div class="table-wrap"><table><thead><tr><th>Academy</th><th>Plan</th><th>Status</th><th>Period ends</th></tr></thead><tbody id="subscriptionRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+</section>
+<section id="payments" class="section panel">
+<div class="section-heading"><div><h2>Manual payment review</h2><p class="muted">Only verified payments are counted as received. Pending submissions never activate themselves.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Academy</th><th>Amount</th><th>Reference</th><th>Payment date</th><th>Status</th><th>Review</th></tr></thead><tbody id="paymentRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+</section>
+<section id="audit" class="section panel">
+<div class="section-heading"><div><h2>Recent audit activity</h2><p class="muted">Important platform and subscription actions.</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>Academy</th><th>Action</th><th>Entity</th><th>Actor</th></tr></thead><tbody id="auditRows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+</section>
+<footer class="footer">Private platform administration • Existing academy website and main branch remain unchanged.</footer>
+</main>
+</div>
+</body>
+</html>
