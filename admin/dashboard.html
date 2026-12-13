@@ -131,6 +131,29 @@ body.dashboard-home-app .main>.card:has(#managementCenterGrid.app-launcher-grid)
 }
 @media(max-width:360px){body.dashboard-home-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){body.dashboard-home-app #managementCenterGrid .quick-btn{transition:none}}
+
+/* Management Center has its own launcher state, independent of the upper dashboard. */
+body.dashboard-management-app:after{background:linear-gradient(135deg,rgba(3,10,25,.22),rgba(5,18,42,.30))}
+body.dashboard-management-app .main>.card:has(#managementCenterGrid.app-launcher-grid){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:12px 0!important;margin:0!important}
+body.dashboard-management-app .main>.card:has(#managementCenterGrid.app-launcher-grid) .section-head{background:rgba(5,20,48,.28);border:1px solid rgba(164,211,255,.14);border-radius:15px;padding:12px 15px;backdrop-filter:blur(7px)}
+body.dashboard-management-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px}
+body.dashboard-management-app #managementCenterGrid.app-launcher-grid .quick-btn{min-height:132px;padding:8px 4px 10px;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;border-radius:0!important;gap:8px;justify-content:flex-start}
+body.dashboard-management-app #managementCenterGrid.app-launcher-grid .quick-btn:hover{transform:translateY(-4px);background:transparent!important;border:0!important;box-shadow:none!important}
+body.dashboard-management-app #managementCenterGrid .app-icon{width:76px;height:76px;flex-basis:76px;border-radius:23px;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.35)}
+body.dashboard-management-app #managementCenterGrid .app-icon svg{width:39px;height:39px}
+body.dashboard-management-app #managementCenterGrid .quick-label{font-size:13px;text-shadow:0 2px 5px rgba(0,0,0,.85);color:#fff;max-width:125px}
+body.dashboard-management-app #managementCenterGrid .app-open{display:none!important}
+body.dashboard-management-app .main>.card:has(#managementCenterGrid.app-launcher-grid) .management-heading .muted{color:#d9eaff}
+@media(min-width:1450px){body.dashboard-management-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:18px 12px}body.dashboard-management-app #managementCenterGrid .app-icon{width:82px;height:82px;flex-basis:82px}}
+@media(max-width:1100px){body.dashboard-management-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){
+ body.dashboard-management-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 4px}
+ body.dashboard-management-app #managementCenterGrid.app-launcher-grid .quick-btn{min-height:108px;padding:5px 1px}
+ body.dashboard-management-app #managementCenterGrid .app-icon{width:58px;height:58px;flex-basis:58px;border-radius:17px}
+ body.dashboard-management-app #managementCenterGrid .app-icon svg{width:30px;height:30px}
+ body.dashboard-management-app #managementCenterGrid .quick-label{font-size:10px;line-height:1.15;max-width:82px}
+}
+@media(max-width:360px){body.dashboard-management-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script src="../js/academy-settings.js"></script></head>
 <body>
@@ -266,6 +289,7 @@ body.dashboard-home-app .main>.card:has(#managementCenterGrid.app-launcher-grid)
  function renderGrid(theme){
   if(!grid)return;
   const app=theme==='app';
+  document.body.classList.toggle('dashboard-management-app',app);
   grid.classList.toggle('app-launcher-grid',app);
   grid.classList.toggle('quick-grid',!app);
   grid.querySelectorAll('.quick-btn').forEach((link,index)=>{
