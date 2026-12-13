@@ -97,7 +97,11 @@ function forms(){
   await db.from('academy_settings').insert({academy_id:data.id,branding:{academy_name:name,website_title:name,primary_color:'#142b4a',secondary_color:'#c8a45d'},operational:{timezone:'Asia/Karachi',currency:'PKR'}});
   await db.from('academy_usage').insert({academy_id:data.id});
   await db.from('audit_logs').insert({academy_id:data.id,action:'academy_created',entity_type:'academy',entity_id:data.id,metadata:{name,owner_email:email}});
-  e.target.reset();notice('Academy created. Owner authentication/invitation is not yet sent; do not share a login until the secure invitation workflow is enabled.');await refresh();
+  const {data:inviteData,error:inviteError}=await db.functions.invoke('platform-invite-owner',{body:{academy_id:data.id,email,full_name:name+' Owner'}});
+  e.target.reset();
+  if(inviteError||inviteData?.error){notice('Academy created, but owner invitation failed: '+(inviteData?.error||inviteError?.message||'Unknown error')+'. Retry the invitation after checking the email address.','error');}
+  else{notice('Academy created and owner invitation sent to '+email+'. The invited owner must accept the email and set a password.');}
+  await refresh();
  });
  $('planForm')?.addEventListener('submit',async e=>{
   e.preventDefault();const val=id=>$(id).value.trim();
