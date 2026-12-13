@@ -2351,273 +2351,52 @@ document
   );
 
 
-/* =========================================================
-   BUILD GRID
-========================================================= */
-
-function buildGrid(){
-
-  const amGrid =
-    document.getElementById(
-      "amGrid"
-    );
-
-  const pmGrid =
-    document.getElementById(
-      "pmGrid"
-    );
-
-  amGrid.innerHTML = "";
-  pmGrid.innerHTML = "";
-
-
-  for(
-    let minutes=0;
-    minutes<720;
-    minutes+=30
-  ){
-
-    amGrid.insertAdjacentHTML(
-      "beforeend",
-      makeGridRow(minutes)
-    );
-
+/* One horizontal timetable gadget per teacher */
+function scheduleDays(schedule){
+ const raw=Array.isArray(schedule.class_days)?schedule.class_days:[schedule.class_days];
+ const aliases={mon:"monday",tue:"tuesday",tues:"tuesday",wed:"wednesday",thu:"thursday",thur:"thursday",thurs:"thursday",fri:"friday",sat:"saturday",sun:"sunday"};
+ return raw.map(value=>String(value||"").trim().toLowerCase()).map(day=>aliases[day]||day).filter(day=>DAYS.some(valid=>valid.toLowerCase()===day));
+}
+function renderTeacherGadgets(){
+ const track=document.getElementById("teacherGadgetsTrack");
+ if(!track)return;
+ const teachers=Object.values(teachersMap).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
+ if(!teachers.length){track.innerHTML='<div class="teacher-gadgets-empty">No active teachers found.</div>';return;}
+ track.innerHTML=teachers.map(teacher=>{
+  const own=schedules.filter(item=>String(item.teacher_id)===String(teacher.id));
+  let body="";
+  if(!own.length){body='<div class="teacher-gadget-empty">No weekly classes assigned to this teacher yet.</div>';}
+  else{
+   const dayRows={};
+   own.forEach(item=>scheduleDays(item).forEach(day=>{(dayRows[day]||(dayRows[day]=[])).push(item);}));
+   body=DAYS.filter(day=>dayRows[day.toLowerCase()]).map(day=>{
+    const items=dayRows[day.toLowerCase()].slice().sort((a,b)=>timeToMinutes(a.class_time)-timeToMinutes(b.class_time));
+    return '<section class="teacher-gadget-day"><div class="teacher-gadget-day-title">'+safe(day)+'</div>'+
+     items.map(item=>{
+      const student=scheduleStudentsMap[item.student_id]||studentsMap[item.student_id];
+      const studentName=student?.full_name||student?.name||"Student";
+      const active=item.active!==false;
+      return '<article class="teacher-gadget-class"><div class="teacher-gadget-time">'+safe(formatTime12(item.class_time))+' · '+safe(item.duration_minutes||30)+' min</div>'+
+       '<div class="teacher-gadget-student">'+safe(studentName)+'</div>'+
+       '<div class="teacher-gadget-detail">'+safe(item.course||"Quran Class")+(item.classroom_code?' · '+safe(item.classroom_code):"")+'</div>'+
+       '<span class="teacher-gadget-status '+(active?'':'inactive')+'">'+(active?'Active':'Inactive')+'</span></article>';
+     }).join("")+'</section>';
+   }).join("");
+   if(!body)body='<div class="teacher-gadget-empty">No class days are configured.</div>';
   }
-
-
-  for(
-    let minutes=720;
-    minutes<1440;
-    minutes+=30
-  ){
-
-    pmGrid.insertAdjacentHTML(
-      "beforeend",
-      makeGridRow(minutes)
-    );
-
-  }
-
+  return '<article class="teacher-gadget-card"><header class="teacher-gadget-head"><div class="teacher-gadget-name">'+safe(teacher.name||"Teacher")+'</div>'+
+   '<div class="teacher-gadget-meta">'+safe(teacher.timezone||ADMIN_SCHEDULE_TIMEZONE)+'</div>'+
+   '<span class="teacher-gadget-count">'+own.length+' weekly '+(own.length===1?'class':'classes')+'</span></header><div class="teacher-gadget-body">'+body+'</div></article>';
+ }).join("");
 }
-
-
-/* =========================================================
-   GRID ROW
-========================================================= */
-
-function makeGridRow(minutes){
-
-  const start =
-    minutesToTime(minutes);
-
-  const end =
-    minutesToTime(
-      minutes + 30
-    );
-
-
-  let html = `
-    <tr>
-
-      <td class="time-col">
-        ${safe(
-          formatTime12(start)
-          + " - "
-          + formatTime12(end)
-        )}
-      </td>
-  `;
-
-
-  DAYS.forEach(day => {
-
-    html += `
-      <td
-        class="slot"
-        data-day="${safe(day)}"
-        data-start="${safe(start)}">
-      </td>
-    `;
-
-  });
-
-
-  html += "</tr>";
-
-  return html;
-
+function scrollTeacherGadgets(direction){
+ const track=document.getElementById("teacherGadgetsTrack");
+ if(!track)return;
+ const card=track.querySelector(".teacher-gadget-card");
+ track.scrollBy({left:direction*(card?card.getBoundingClientRect().width+16:360),behavior:"smooth"});
 }
-
-
-/* =========================================================
-   RENDER GRID
-========================================================= */
-
-function renderGrid(){
-
-  document
-    .querySelectorAll(".slot")
-    .forEach(cell => {
-
-      cell.className =
-        "slot";
-
-      cell.innerHTML =
-        "";
-
-    });
-
-
-  schedules.forEach(
-    schedule => {
-
-      const start =
-        timeToMinutes(
-          schedule.class_time
-        );
-
-      const duration =
-        parseInt(
-          schedule.duration_minutes,
-          10
-        ) || 30;
-
-
-      const numberOfSlots =
-        Math.ceil(
-          duration / 30
-        );
-
-
-      const studentName =
-        studentsMap[
-          schedule.student_id
-        ]?.full_name ||
-        schedule.student_id ||
-        "Student";
-
-
-      const teacherName =
-        teachersMap[
-          schedule.teacher_id
-        ]?.name ||
-        "Teacher";
-
-
-      const days =
-        Array.isArray(
-          schedule.class_days
-        )
-          ? schedule.class_days
-          : [];
-
-
-      days.forEach(day => {
-
-        for(
-          let i=0;
-          i<numberOfSlots;
-          i++
-        ){
-
-          const slotMinutes =
-            start +
-            (i * 30);
-
-
-          if(
-            slotMinutes >= 1440
-          ){
-
-            continue;
-
-          }
-
-
-          const slotTime =
-            minutesToTime(
-              slotMinutes
-            );
-
-
-          const selector =
-            `.slot[data-day="${day}"][data-start="${slotTime}"]`;
-
-
-          const cell =
-            document.querySelector(
-              selector
-            );
-
-
-          if(!cell){
-            continue;
-          }
-
-
-          cell.classList.add(
-            "has-class"
-          );
-
-
-          if(
-            !schedule.active
-          ){
-
-            cell.classList.add(
-              "inactive"
-            );
-
-          }
-
-
-          cell.title =
-            studentName +
-            " | " +
-            teacherName +
-            " | " +
-            formatTime12(
-              schedule.class_time
-            );
-
-
-          cell.innerHTML = `
-
-            <div class="class-name">
-              ${safe(studentName)}
-            </div>
-
-            ${
-              schedule.course
-                ? `
-                  <div class="class-course">
-                    ${safe(schedule.course)}
-                  </div>
-                `
-                : ""
-            }
-
-            ${
-              i === 0
-                ? `
-                  <div class="class-duration">
-                    ${safe(duration)} min
-                  </div>
-                `
-                : ""
-            }
-
-          `;
-
-        }
-
-      });
-
-    }
-  );
-
-}
-
+document.getElementById("teacherGadgetsPrev")?.addEventListener("click",()=>scrollTeacherGadgets(-1));
+document.getElementById("teacherGadgetsNext")?.addEventListener("click",()=>scrollTeacherGadgets(1));
 
 /* =========================================================
    LOAD SCHEDULES
