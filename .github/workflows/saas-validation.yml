@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feat/multi-academy-saas
+      - feat/academy-owner-branding-and-portal-white-label
       - fix/saas-validation-jsonld-regex
       - fix/saas-release-validation-and-status
   pull_request:
@@ -35,6 +36,9 @@ jobs:
           set -e
           node --check js/admin.js
           node --check js/config.js
+          node --check js/admin-theme.js
+          node --check js/academy-settings.js
+          node --check js/academy-private-chat.js
           node --check teacher/teacher-data.js
           node --check js/admin-ops.js
           node --check js/portal.js
@@ -49,6 +53,7 @@ jobs:
               "portal-login.html",
               "parent-portal/index.html",
               "student/fees.html",
+              "teacher/messages.html",
               "academy-owner/register.html",
               "academy-owner/login.html",
               "academy-owner/dashboard.html",

@@ -230,12 +230,43 @@ async function guard(role){
 
   window.ACTIVE_ACADEMY_ID = memberships[0].academy_id;
   window.ACTIVE_ACADEMY_ROLE = memberships[0].role;
+  window.ACTIVE_TEACHER_IDS = [];
+  window.ACTIVE_STUDENT_IDS = [];
+
+  if(requiredRole === 'teacher'){
+    const teacherResult = await db.from('teachers').select('id,account_id,academy_id,timezone')
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .or(`id.eq.${s.user.id},account_id.eq.${s.user.id}`).maybeSingle();
+    if(teacherResult.error || !teacherResult.data){
+      console.error('Teacher record is not linked to the active academy:',teacherResult.error);
+      await db.auth.signOut();location.href='../portal-login.html';return null;
+    }
+    window.ACTIVE_TEACHER_RECORD = teacherResult.data;
+    window.ACTIVE_TEACHER_IDS = [...new Set([s.user.id,teacherResult.data.id,teacherResult.data.account_id].filter(Boolean))];
+  }
+
+  if(requiredRole === 'student'){
+    const studentResult = await db.from('students').select('id,user_id,account_id,academy_id,timezone')
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .or(`id.eq.${s.user.id},user_id.eq.${s.user.id},account_id.eq.${s.user.id}`).maybeSingle();
+    if(studentResult.error || !studentResult.data){
+      console.error('Student record is not linked to the active academy:',studentResult.error);
+      await db.auth.signOut();location.href='../portal-login.html';return null;
+    }
+    window.ACTIVE_STUDENT_RECORD = studentResult.data;
+    window.ACTIVE_STUDENT_IDS = [...new Set([s.user.id,studentResult.data.id,studentResult.data.user_id,studentResult.data.account_id].filter(Boolean))];
+  }
 
   try {
     const academyResult = await db.from('academies')
-      .select('id,name,website_title,logo_url,favicon_url,primary_color,secondary_color,website_description,footer_content,whatsapp')
+      .select('id,status,name,website_title,logo_url,favicon_url,primary_color,secondary_color,website_description,footer_content,whatsapp,phone,contact_email,address,social_links')
       .eq('id', window.ACTIVE_ACADEMY_ID).maybeSingle();
-    if (academyResult.data) window.applyAcademyBranding?.(academyResult.data);
+    if (academyResult.error || !academyResult.data || academyResult.data.status !== 'active') {
+      await db.auth.signOut();
+      location.href = '../portal-login.html';
+      return null;
+    }
+    window.applyAcademyBranding?.(academyResult.data);
   } catch (brandingError) {
     console.warn('Academy branding could not be loaded:', brandingError);
   }
@@ -1046,14 +1077,9 @@ async function getTodaySessions(
         class_time,
         schedule_timezone
       `)
-      .eq(
-        'teacher_id',
-        teacherId
-      )
-      .eq(
-        'active',
-        true
-      );
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[teacherId])
+      .eq('active',true);
 
 
   if(scheduleResult.error)
@@ -1104,14 +1130,9 @@ async function getTodaySessions(
       await db
         .from('teacher_class_sessions')
         .select('*')
-        .eq(
-          'teacher_id',
-          teacherId
-        )
-        .eq(
-          'class_date',
-          baseDate
-        );
+        .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+        .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[teacherId])
+        .eq('class_date',baseDate);
 
 
     if(!r.error)
@@ -1238,14 +1259,9 @@ async function loadTeacherDashboard(g){
         active,
         schedule_timezone
       `)
-      .eq(
-        'teacher_id',
-        uid
-      )
-      .eq(
-        'active',
-        true
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
+      .eq('active',true)
       .order(
         'class_time',
         {
@@ -1303,13 +1319,9 @@ async function loadTeacherDashboard(g){
     const sr =
       await db
         .from('students')
-        .select(
-          'id,user_id,full_name,teacher_id,status,timezone'
-        )
-        .in(
-          'id',
-          studentIds
-        );
+        .select('id,user_id,account_id,full_name,teacher_id,status,timezone')
+        .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+        .in('id',studentIds);
 
     if(!sr.error)
       students =
@@ -1413,8 +1425,9 @@ async function loadTeacherDashboard(g){
       await db
         .from('teacher_class_sessions')
         .select('*')
+        .eq('academy_id',window.ACTIVE_ACADEMY_ID)
         .eq('schedule_id', schedule.id)
-        .eq('teacher_id', uid)
+        .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
         .eq('class_date', occurrence.baseDate)
         .maybeSingle();
 
@@ -1727,10 +1740,8 @@ async function loadTeacherDashboard(g){
       .select(
         'amount,currency'
       )
-      .eq(
-        'teacher_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
       .order(
         'created_at',
         {
@@ -2166,10 +2177,8 @@ async function teacherStudents(g){
         teacher_id,
         timezone
       `)
-      .eq(
-        'teacher_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
       .order(
         'full_name',
         {
@@ -2303,14 +2312,9 @@ async function teacherClasses(g){
         active,
         schedule_timezone
       `)
-      .eq(
-        'teacher_id',
-        uid
-      )
-      .eq(
-        'active',
-        true
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
+      .eq('active',true)
       .order(
         'class_time',
         {
@@ -2749,9 +2753,10 @@ async function teacherSchedule(g){
         active,
         schedule_timezone
       `)
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
       .in(
         'teacher_id',
-        [...new Set(teacherIds)]
+        [...new Set([...(window.ACTIVE_TEACHER_IDS||[]),...teacherIds])]
       )
       .order(
         'class_time',
@@ -3007,10 +3012,8 @@ async function teacherAttendance(g){
         started_at,
         completed_at
       `)
-      .eq(
-        'teacher_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
       .order(
         'class_date',
         {
@@ -3265,14 +3268,9 @@ async function teacherAttendance(g){
                       select.value
                   }
                 )
-                .eq(
-                  'id',
-                  id
-                )
-                .eq(
-                  'teacher_id',
-                  uid
-                );
+                .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+                .eq('id',id)
+                .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid]);
 
 
             if(result.error){
@@ -3409,14 +3407,9 @@ async function loadStudentDashboard(g){
         active,
         schedule_timezone
       `)
-      .eq(
-        'student_id',
-        uid
-      )
-      .eq(
-        'active',
-        true
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
+      .eq('active',true)
       .order(
         'class_time',
         {
@@ -3624,14 +3617,9 @@ async function studentClasses(g){
         active,
         schedule_timezone
       `)
-      .eq(
-        'student_id',
-        uid
-      )
-      .eq(
-        'active',
-        true
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
+      .eq('active',true)
       .order(
         'class_time',
         {
@@ -3852,10 +3840,8 @@ async function studentAttendance(g){
         started_at,
         completed_at
       `)
-      .eq(
-        'student_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
       .order(
         'class_date',
         {
@@ -3972,10 +3958,8 @@ async function studentCourses(g){
     await db
       .from('student_courses')
       .select('*')
-      .eq(
-        'student_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
       .order(
         'created_at',
         {
@@ -4082,10 +4066,8 @@ async function studentLeaves(g){
     await db
       .from('leave_requests')
       .select('*')
-      .eq(
-        'student_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('student_id',window.ACTIVE_STUDENT_IDS?.length?window.ACTIVE_STUDENT_IDS:[uid])
       .order(
         'created_at',
         {
@@ -4201,10 +4183,8 @@ async function teacherLeaves(g){
     await db
       .from('leave_requests')
       .select('*')
-      .eq(
-        'teacher_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .in('teacher_id',window.ACTIVE_TEACHER_IDS?.length?window.ACTIVE_TEACHER_IDS:[uid])
       .order(
         'created_at',
         {
@@ -4440,10 +4420,8 @@ async function loadNotifications(g){
     await db
       .from('notifications')
       .select('*')
-      .eq(
-        'user_id',
-        uid
-      )
+      .eq('academy_id',window.ACTIVE_ACADEMY_ID)
+      .eq('user_id',uid)
       .order(
         'created_at',
         {

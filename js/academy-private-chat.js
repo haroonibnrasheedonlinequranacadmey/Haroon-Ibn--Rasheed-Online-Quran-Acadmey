@@ -62,7 +62,7 @@ async function loadContacts(){
 }
 async function openContact(uid){
  const c=contacts.find(x=>x.user_id===uid);if(!c)return;
- current=c;$('chatTitle').textContent=c.display_name;$('chatSubtitle').textContent=c.user_role==='teacher'?'Your assigned teacher':c.user_role==='admin'?'Academy Admin':'Assigned student';
+ current=c;$('chatTitle').textContent=c.display_name;$('chatSubtitle').textContent=['owner','admin'].includes(String(c.user_role||'').toLowerCase())?'Academy Admin':c.user_role==='teacher'?'Your assigned teacher':'Assigned student';
  $('messageInput').disabled=false;$('sendButton').disabled=false;
  const r=await db.rpc('academy_open_private_conversation',{p_other_user:uid});
  if(r.error){notice(r.error.message,true);return;}
@@ -75,7 +75,7 @@ async function openContact(uid){
 }
 async function loadMessages(){
  if(!current?.conversation_id)return;
- const r=await db.from('academy_private_messages').select('id,sender_id,body,created_at,read_at').eq('conversation_id',current.conversation_id).order('created_at',{ascending:true}).limit(300);
+ const r=await db.from('academy_private_messages').select('id,sender_id,body,created_at,read_at').eq('conversation_id',current.conversation_id).eq('academy_id',me.academyId).order('created_at',{ascending:true}).limit(300);
  if(r.error){notice(r.error.message,true);return;}
  const host=$('messageList');
  host.innerHTML=(r.data||[]).map(m=>`<div class="bubble ${m.sender_id===me.id?'mine':'theirs'}"><div>${esc(m.body).replace(/\n/g,'<br>')}</div><small>${new Date(m.created_at).toLocaleString()}${m.sender_id===me.id?(m.read_at?' · Read':' · Sent'):''}</small></div>`).join('')||'<div class="empty-chat">No messages yet. Send the first message.</div>';
@@ -85,7 +85,7 @@ async function loadMessages(){
 async function sendMessage(){
  const body=$('messageInput').value.trim();if(!body||!current?.conversation_id)return;
  $('sendButton').disabled=true;
- const r=await db.from('academy_private_messages').insert({conversation_id:current.conversation_id,sender_id:me.id,body});
+ const r=await db.from('academy_private_messages').insert({conversation_id:current.conversation_id,academy_id:me.academyId,sender_id:me.id,body});
  $('sendButton').disabled=false;
  if(r.error){notice(r.error.message,true);return;}
  $('messageInput').value='';await loadMessages();
@@ -93,9 +93,15 @@ async function sendMessage(){
 async function init(){
  if(!db){notice('Supabase configuration could not be loaded.',true);return;}
  const s=await db.auth.getSession();me=s.data?.session?.user;
- if(!me){location.href=role==='admin'?'../login.html':'../portal-login.html';return;}
+ if(!me){location.href=role==='owner'?'login.html':role==='admin'?'../login.html':'../portal-login.html';return;}
  const p=await db.from('profiles').select('role,full_name').eq('id',me.id).single();
- if(p.error||p.data?.role!==role){notice('This page is not available for your account role.',true);return;}
+ if(p.error||!(role==='owner'?['admin','owner'].includes(String(p.data?.role||'').toLowerCase()):p.data?.role===role)){notice('This page is not available for your account role.',true);return;}
+ const membership=await db.from('academy_members').select('academy_id,role,status').eq('user_id',me.id).in('role',role==='owner'?['owner','admin']:[role]).eq('status','active');
+ if(membership.error||!membership.data||membership.data.length!==1){notice('No single active academy membership was found. Contact your Academy Admin.',true);return;}
+ const academy=await db.from('academies').select('id,status,name,website_title,logo_url,favicon_url,primary_color,secondary_color,phone,whatsapp,contact_email,address,social_links,footer_content').eq('id',membership.data[0].academy_id).maybeSingle();
+ if(academy.error||!academy.data||academy.data.status!=='active'){notice('Your academy is not currently active.',true);return;}
+ me.academyId=academy.data.id;
+ window.ACTIVE_ACADEMY_ID=me.academyId;window.ACTIVE_ACADEMY_ROLE=role;window.applyAcademyBranding?.(academy.data);
  $('signedInAs').textContent=p.data.full_name||me.email||'Account';
  $('sendButton').onclick=sendMessage;
  $('messageForm').onsubmit=e=>{e.preventDefault();sendMessage();};
