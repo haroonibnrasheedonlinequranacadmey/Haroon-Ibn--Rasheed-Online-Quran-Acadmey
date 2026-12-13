@@ -897,7 +897,7 @@ async function loadStudents() {
 }
 
 
-async function loadInvoicesForStudent(){
+async function loadInvoicesForStudent(includeInvoiceId){
   const select=document.getElementById("studentId");
   const option=select.options[select.selectedIndex];
   const studentRecordId=option?.dataset?.studentRecordId;
@@ -907,10 +907,9 @@ async function loadInvoicesForStudent(){
   const result=await db.from("academy_student_invoices")
     .select("id,billing_period,due_date,amount,paid_amount,currency,status")
     .eq("student_id",studentRecordId)
-    .in("status",["unpaid","partially_paid"])
     .order("billing_period",{ascending:false});
   if(result.error){showMessage(result.error.message,true);return;}
-  (result.data||[]).forEach(invoice=>{
+  (result.data||[]).filter(invoice=>["unpaid","partially_paid"].includes(invoice.status)||invoice.id===includeInvoiceId).forEach(invoice=>{
     const balance=Math.max(Number(invoice.amount)-Number(invoice.paid_amount||0),0);
     const opt=document.createElement("option");
     opt.value=invoice.id;
@@ -1767,7 +1766,7 @@ async function editPayment(id) {
   ).value =
     payment.student_id;
 
-  await loadInvoicesForStudent();
+  await loadInvoicesForStudent(payment.invoice_id);
   document.getElementById("invoiceId").value=payment.invoice_id||"";
 
 
