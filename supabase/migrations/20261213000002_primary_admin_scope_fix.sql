@@ -463,18 +463,22 @@ using ((active is true or is_active is true)
   and (academy_id=public.public_academy_id()
        or (auth.uid() is not null and public.has_academy_role(academy_id,null))));
 
+alter table public.testimonials alter column active set default false;
+alter table public.testimonials alter column is_active set default false;
 drop policy if exists testimonials_public_submit on public.testimonials;
 create policy testimonials_public_submit on public.testimonials for insert to anon,authenticated
 with check (academy_id=public.public_academy_id()
   and active is false
+  and is_active is false
   and rating between 1 and 5
   and char_length(trim(student_name)) between 1 and 120
   and char_length(trim(review)) between 1 and 3000);
 
 drop policy if exists admissions_public_insert on public.admissions;
 create policy admissions_public_insert on public.admissions for insert to anon,authenticated
-with check (academy_id=public.public_academy_id()
-  or (auth.uid() is not null and public.has_academy_role(academy_id,null)));
+with check ((academy_id=public.public_academy_id()
+  or (auth.uid() is not null and public.has_academy_role(academy_id,null)))
+  and status='pending' and admin_notes is null);
 
 drop policy if exists "Public can add video comments" on public.video_comments;
 create policy "Public can add video comments" on public.video_comments for insert to anon,authenticated
