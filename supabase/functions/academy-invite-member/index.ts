@@ -29,13 +29,16 @@ Deno.serve(async(req:Request)=>{
   const fullName=String(body.full_name||"").trim().slice(0,120);
   const role=String(body.role||"").trim().toLowerCase();
   const timezone=String(body.timezone||"Asia/Karachi").trim();
+  const studentId=String(body.student_id||"").trim();
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(academyId))return reply({error:"A valid academy ID is required."},400,origin);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return reply({error:"A valid email address is required."},400,origin);
   if(!fullName)return reply({error:"Full name is required."},400,origin);
-  if(!["teacher","student"].includes(role))return reply({error:"Only teacher and student invitations are currently supported."},400,origin);
+  if(!["teacher","student","parent"].includes(role))return reply({error:"Only teacher, student and parent invitations are supported."},400,origin);
+  if(role==="parent"&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(studentId))return reply({error:"A valid student_id is required for a parent invitation."},400,origin);
 
   const {data:membership}=await admin.from("academy_members").select("role").eq("academy_id",academyId).eq("user_id",userData.user.id).eq("status","active").maybeSingle();
   if(!membership||!["owner","admin"].includes(membership.role))return reply({error:"Academy owner/admin permission required."},403,origin);
+  if(role==="parent"){const {data:linkedStudent,error:studentLookupError}=await admin.from("students").select("id").eq("id",studentId).eq("academy_id",academyId).maybeSingle();if(studentLookupError||!linkedStudent)return reply({error:"The selected student does not belong to this academy."},404,origin);}
   const {data:academy,error:academyError}=await admin.from("academies").select("id,name,slug,status").eq("id",academyId).maybeSingle();
   if(academyError||!academy)return reply({error:"Academy not found."},404,origin);
   if(["suspended","cancelled","archived"].includes(academy.status))return reply({error:"This academy is not currently allowed to add portal accounts."},403,origin);
@@ -71,12 +74,19 @@ Deno.serve(async(req:Request)=>{
     const {error:teacherError}=await admin.from("teachers").insert({academy_id:academyId,name:fullName,account_id:userId,active:true,timezone});
     if(teacherError)recordError=teacherError;
    }
-  }else{
+  }else if(role==="student"){
    const {error}=await admin.from("profiles").update({full_name:fullName}).eq("id",userId);
    if(error)recordError=error;
    if(!recordError){
     const {error:studentError}=await admin.from("students").insert({academy_id:academyId,full_name:fullName,user_id:userId,status:"active",timezone});
     if(studentError)recordError=studentError;
+   }
+  }else{
+   const {error}=await admin.from("profiles").update({role:"parent",full_name:fullName}).eq("id",userId);
+   if(error)recordError=error;
+   if(!recordError){
+    const {error:linkError}=await admin.from("academy_parent_links").insert({academy_id:academyId,parent_user_id:userId,student_id:studentId,relationship:"parent"});
+    if(linkError)recordError=linkError;
    }
   }
   if(recordError){
