@@ -44,6 +44,26 @@ window.applyAcademyBranding = function (academy) {
     if (number) el.href = 'https://wa.me/' + number.replace(/^\+/, '');
   });
   if (title) document.title = title + (document.title.includes(' | ') ? ' | ' + document.title.split(' | ').slice(1).join(' | ') : '');
+  const socialLinks = academy.social_links && typeof academy.social_links === 'object' ? academy.social_links : {};
+  const iconText = {facebook:'f',instagram:'◎',youtube:'▶',tiktok:'♪'};
+  document.querySelectorAll('.student-footer-social, .tf-social').forEach(container => {
+    container.replaceChildren();
+    Object.entries(iconText).forEach(([key,label]) => {
+      const href = String(socialLinks[key] || '').trim();
+      if (!/^https:\/\//i.test(href)) return;
+      const a = document.createElement('a');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.setAttribute('aria-label', key); a.title = key.charAt(0).toUpperCase()+key.slice(1);
+      a.textContent = label; container.appendChild(a);
+    });
+    container.hidden = !container.children.length;
+  });
+  document.querySelectorAll('[data-academy-contact-phone]').forEach(el => { el.textContent = academy.phone || ''; });
+  document.querySelectorAll('[data-academy-contact-email]').forEach(el => { el.textContent = academy.contact_email || ''; });
+  document.querySelectorAll('[data-academy-contact-address]').forEach(el => { el.textContent = academy.address || ''; });
+  document.querySelectorAll('.student-footer-copy').forEach(el => {
+    el.textContent = academy.footer_content || ('© ' + new Date().getFullYear() + ' ' + name + '. All Rights Reserved.');
+  });
 };
 
 
