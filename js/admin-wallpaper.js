@@ -4,7 +4,7 @@
  const DB='hir-admin-dashboard-preferences',STORE='preferences',KEY='dashboard-background';
  const style=`
  html{min-height:100%;background:#07142d}
- body{min-height:100vh!important;position:relative!important;isolation:isolate;background:transparent!important}
+ body,html[data-admin-theme] body{min-height:100vh!important;position:relative!important;isolation:isolate;background:transparent!important}
  body:before{content:"";position:fixed;inset:0;z-index:-2;background-image:var(--hr-admin-wallpaper,none);background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:fixed;pointer-events:none}
  body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(135deg,rgba(3,10,25,.48),rgba(5,18,42,.56));pointer-events:none}
  `;
