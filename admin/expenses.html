@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Academy Expenses | Admin</title><link rel="stylesheet" href="../css/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script><script src="../js/admin-ops.js"></script><script src="../js/academy-settings.js"></script>
+<style>.expense-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.expense-form label{display:grid;gap:6px;font-weight:700}.expense-form input,.expense-form select,.expense-form textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #d7e1e9;border-radius:9px;font:inherit}.muted-note{color:#64748b;font-size:13px;line-height:1.5}.status{font-weight:800;text-transform:capitalize}</style></head>
+<body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="parents.html">Parents & Guardians</a><a href="invoices.html">Invoices</a><a href="payments.html">Payments</a><a class="active" href="expenses.html">Expenses</a><a href="financial-reports.html">Financial Reports</a><a href="salaries.html">Teacher Salaries</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a></nav></aside>
+<main class="main"><div class="top"><div><h1>Academy Expenses</h1><p class="muted-note">Record real academy operating expenses. Voided entries remain in the audit trail and are excluded from reports.</p></div><button class="btn" type="button" onclick="loadPage()">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<section class="card"><h2>Record Expense</h2><form id="expenseForm" class="expense-form">
+<label>Expense Date<input id="expenseDate" type="date" required></label><label>Category<input id="category" maxlength="80" required placeholder="Internet, software, rent…"></label><label>Description<input id="description" maxlength="250" required></label><label>Amount<input id="amount" type="number" min="0.01" step="0.01" required></label><label>Currency<select id="currency" required><option value="">Select currency…</option><option>PKR</option><option>USD</option><option>GBP</option><option>EUR</option><option>AED</option><option>CAD</option></select></label><label>Payment Method<input id="method" maxlength="80" placeholder="Bank, cash, card…"></label><label>Reference<input id="reference" maxlength="120"></label><div style="display:flex;align-items:end"><button class="btn" type="submit">Save Expense</button></div></form></section>
+<section class="card"><h2>Expense Register</h2><div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Method</th><th>Status</th><th>Action</th></tr></thead><tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db=window.adminDB||window.academyDB||window.supabase.createClient((window.SUPABASE_CONFIG||{}).url,(window.SUPABASE_CONFIG||{}).anonKey);window.academyDB=db;
+let academyId=null,expenses=[];
+function message(t,error=false){$('msg').textContent=t;$('msg').style.color=error?'#b91c1c':'#166534';}
+async function loadPage(){
+ if(!(await adminGuardLocal()))return;
+ const auth=await db.auth.getUser();academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){const m=await db.from('academy_members').select('academy_id').eq('user_id',auth.data?.user?.id).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();academyId=m.data?.academy_id||null;}
+ if(!academyId){message('No active academy owner/admin membership was found.',true);return;}
+ await loadExpenses();
+}
+async function loadExpenses(){
+ const r=await db.from('academy_expenses').select('id,expense_date,category,description,amount,currency,payment_method,reference,status').eq('academy_id',academyId).order('expense_date',{ascending:false}).limit(300);
+ if(r.error){message(r.error.message,true);return;}expenses=r.data||[];renderRows();
+}
+function renderRows(){
+ $('rows').innerHTML=expenses.length?expenses.map(x=>'<tr><td>'+safe(x.expense_date)+'</td><td>'+safe(x.category)+'</td><td>'+safe(x.description)+'</td><td>'+safe(x.currency)+' '+Number(x.amount).toFixed(2)+'</td><td>'+safe(x.payment_method||'—')+'</td><td><span class="status">'+safe(x.status)+'</span></td><td>'+(x.status==='recorded'?'<button class="btn" onclick="voidExpense(\''+x.id+'\')">Void</button>':'—')+'</td></tr>').join(''):'<tr><td colspan="7">No expenses recorded yet.</td></tr>';
+}
+$('expenseForm').addEventListener('submit',async e=>{
+ e.preventDefault();const amount=Number($('amount').value),currency=$('currency').value;
+ if(!Number.isFinite(amount)||amount<=0||!currency){message('Enter a valid amount and currency.',true);return;}
+ const auth=await db.auth.getUser();const payload={academy_id:academyId,expense_date:$('expenseDate').value,category:$('category').value.trim(),description:$('description').value.trim(),amount,currency,payment_method:$('method').value.trim()||null,reference:$('reference').value.trim()||null,created_by:auth.data?.user?.id||null};
+ const button=$('expenseForm').querySelector('button[type="submit"]');button.disabled=true;
+ const r=await db.from('academy_expenses').insert(payload);button.disabled=false;
+ if(r.error){message(r.error.message,true);return;}$('expenseForm').reset();message('Expense recorded.');await loadExpenses();
+});
+async function voidExpense(id){
+ if(!confirm('Void this expense record? It will remain visible for audit and be excluded from reports.'))return;
+ const r=await db.from('academy_expenses').update({status:'void'}).eq('id',id).eq('status','recorded');
+ if(r.error){message(r.error.message,true);return;}message('Expense voided.');await loadExpenses();
+}
+loadPage();
+</script></body></html>
