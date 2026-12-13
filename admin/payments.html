@@ -913,6 +913,7 @@ async function loadInvoicesForStudent(includeInvoiceId){
     const balance=Math.max(Number(invoice.amount)-Number(invoice.paid_amount||0),0);
     const opt=document.createElement("option");
     opt.value=invoice.id;
+    opt.dataset.currency=invoice.currency;
     opt.textContent=invoice.billing_period+" · "+invoice.currency+" "+balance.toFixed(2)+" due";
     invoiceSelect.appendChild(opt);
   });
@@ -2163,6 +2164,7 @@ function resetFilters() {
 ===================================================== */
 
 document.getElementById("studentId").addEventListener("change",loadInvoicesForStudent);
+document.getElementById("invoiceId").addEventListener("change",()=>{const option=document.getElementById("invoiceId").selectedOptions[0];if(option?.dataset?.currency)document.getElementById("currency").value=option.dataset.currency;});
 load();
 
 </script>
