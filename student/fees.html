@@ -781,7 +781,7 @@ Payment History
 <tr>
 
 <td
-  colspan="5"
+  colspan="6"
   style="text-align:center;padding:25px">
 
 Loading payments...
@@ -812,7 +812,7 @@ Loading payments...
 'use strict';
 
 
-let currentStudentId = null;
+let currentStudentId = null;\nlet currentStudentRecordId = null;\nlet currentAcademyId = null;
 
 
 /* =========================================================
@@ -991,29 +991,27 @@ async function getCurrentUser(){
 
 async function loadStudent(){
 
-  const user =
-    await getCurrentUser();
-
+  const user = await getCurrentUser();
 
   if(!user){
-
-    showError(
-      'Please login again to view your fees.'
-    );
-
+    showError('Please login again to view your fees.');
     return null;
-
   }
 
+  const link = await supabaseClient
+    .from('students')
+    .select('id,academy_id,user_id,account_id')
+    .or('user_id.eq.'+user.id+',account_id.eq.'+user.id)
+    .maybeSingle();
 
-  /*
-   * Student portal is linked to the logged-in
-   * Supabase Auth user.
-   */
+  if(link.error || !link.data || !link.data.academy_id){
+    showError('Your student record is not linked to an active academy. Please contact the academy administrator.');
+    return null;
+  }
 
-  currentStudentId =
-    user.id;
-
+  currentStudentId = user.id;
+  currentStudentRecordId = link.data.id;
+  currentAcademyId = link.data.academy_id;
 
   return user;
 
@@ -1313,90 +1311,35 @@ async function loadPayments(){
     }
 
 
-    rows.innerHTML =
-      payments.map(function(payment){
+    const rendered = await Promise.all(payments.map(async function(payment){
 
-        const amount =
-          payment.amount || 0;
+        const amount = payment.amount || 0;
+        const currency = payment.currency || 'USD';
+        const method = payment.method || payment.payment_method || '-';
+        const status = payment.status || 'pending';
+        const reference = payment.reference || payment.transaction_id || payment.transaction_reference || '';
+        const date = payment.payment_date || payment.created_at || payment.paid_at;
+        let proof = '-';
 
-
-        const currency =
-          payment.currency ||
-          'USD';
-
-
-        const method =
-          payment.method ||
-          payment.payment_method ||
-          '-';
-
-
-        const status =
-          payment.status ||
-          'pending';
-
-
-        const reference =
-          payment.reference ||
-          payment.transaction_id ||
-          payment.transaction_reference ||
-          '';
-
-
-        const date =
-          payment.created_at ||
-          payment.paid_at;
-
+        if(payment.proof_url){
+          const signed = await supabaseClient.storage.from('academy-private').createSignedUrl(payment.proof_url,300);
+          if(signed.data?.signedUrl){
+            proof = '<a href="'+escapeHTML(signed.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">View receipt</a>';
+          }
+        }
 
         return `
-
           <tr>
-
-            <td>
-              <strong>
-                ${escapeHTML(
-                  formatMoney(
-                    amount,
-                    currency
-                  )
-                )}
-              </strong>
-            </td>
-
-            <td>
-              ${escapeHTML(method)}
-            </td>
-
-            <td>
-
-              <span
-                class="payment-status ${statusClass(status)}">
-
-                ${escapeHTML(
-                  statusText(status)
-                )}
-
-              </span>
-
-            </td>
-
-            <td>
-              ${escapeHTML(
-                reference || '-'
-              )}
-            </td>
-
-            <td>
-              ${escapeHTML(
-                formatDate(date)
-              )}
-            </td>
-
+            <td><strong>${escapeHTML(formatMoney(amount,currency))}</strong></td>
+            <td>${escapeHTML(method)}</td>
+            <td><span class="payment-status ${statusClass(status)}">${escapeHTML(statusText(status))}</span></td>
+            <td>${escapeHTML(reference || '-')}</td>
+            <td>${proof}</td>
+            <td>${escapeHTML(formatDate(date))}</td>
           </tr>
-
         `;
-
-      }).join('');
+      }));
+      rows.innerHTML = rendered.join('');
 
 
   }catch(error){
@@ -1484,16 +1427,15 @@ document
         );
 
 
-      const proofUrl =
-        String(
-          form.get('proof_url') || ''
-        );
+      const proofFile = form.get('proof_file');
 
+      const note = String(form.get('note') || '');
 
-      const note =
-        String(
-          form.get('note') || ''
-        );
+      const allowedTypes = ['image/jpeg','image/png','image/webp','application/pdf'];
+      if(!proofFile || !allowedTypes.includes(proofFile.type) || proofFile.size > 10*1024*1024){
+        showError('Attach a JPG, PNG, WebP or PDF receipt up to 10 MB.');
+        return;
+      }
 
 
       if(
@@ -1532,58 +1474,41 @@ document
        * status to "paid"/"verified".
        */
 
-      const paymentData = {
-
-        student_id:
-          currentStudentId,
-
-        amount:
-          amount,
-
-        currency:
-          'USD',
-
-        method:
-          method,
-
-        status:
-          'submitted',
-
-        reference:
-          reference,
-
-        proof_url:
-          proofUrl,
-
-        note:
-          note
-
-      };
-
+      const safeName = proofFile.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90) || 'receipt';
+      const proofPath = currentAcademyId+'/'+currentStudentRecordId+'/fee-'+crypto.randomUUID()+'-'+safeName;
 
       try{
 
-        const result =
-          await supabaseClient
-            .from('student_payments')
-            .insert(
-              paymentData
-            );
+        const upload = await supabaseClient.storage
+          .from('academy-private')
+          .upload(proofPath,proofFile,{upsert:false,contentType:proofFile.type});
 
+        if(upload.error){
+          showError('Receipt upload failed: '+upload.error.message);
+          return;
+        }
+
+        const paymentData = {
+          academy_id:currentAcademyId,
+          student_id:currentStudentId,
+          amount:amount,
+          currency:'USD',
+          method:method,
+          status:'pending',
+          reference:reference,
+          proof_url:proofPath,
+          notes:note
+        };
+
+        const result = await supabaseClient
+          .from('student_payments')
+          .insert(paymentData);
 
         if(result.error){
-
-          console.error(
-            result.error
-          );
-
-
-          showError(
-            result.error.message
-          );
-
+          await supabaseClient.storage.from('academy-private').remove([proofPath]);
+          console.error(result.error);
+          showError(result.error.message);
           return;
-
         }
 
 
