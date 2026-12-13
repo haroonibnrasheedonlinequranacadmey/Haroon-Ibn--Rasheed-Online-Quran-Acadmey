@@ -312,6 +312,32 @@
 
 }
 
+
+/* Separate teacher timetable gadgets arranged horizontally */
+.teacher-gadgets-section{min-width:0;overflow:hidden}
+.teacher-gadgets-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px}
+.teacher-gadgets-heading h2{margin:0}
+.teacher-gadget-controls{display:flex;gap:8px;flex:0 0 auto}
+.teacher-gadget-controls button{min-width:42px;font-size:22px;line-height:1}
+.teacher-gadgets-track{display:flex;align-items:stretch;gap:16px;width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 2px 16px;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-inline:contain}
+.teacher-gadget-card{flex:0 0 clamp(300px,38vw,430px);width:clamp(300px,38vw,430px);min-width:0;max-height:620px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--at-line,#36527b);border-radius:14px;background:var(--at-card,#10264c);color:var(--at-text,#fff);scroll-snap-align:start;box-shadow:0 5px 18px rgba(0,0,0,.13)}
+.teacher-gadget-head{padding:14px 16px;background:var(--at-card2,#142f5b);border-bottom:1px solid var(--at-line,#36527b)}
+.teacher-gadget-name{font-size:17px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.teacher-gadget-meta{font-size:12px;color:var(--at-muted,#bdcbe0);margin-top:5px}
+.teacher-gadget-count{display:inline-flex;margin-top:8px;padding:4px 9px;border-radius:20px;background:var(--at-accent,#159fe6);color:#fff;font-size:11px;font-weight:800}
+.teacher-gadget-body{padding:10px 12px;overflow:auto;min-height:130px}
+.teacher-gadget-day{margin:0 0 12px}
+.teacher-gadget-day:last-child{margin-bottom:0}
+.teacher-gadget-day-title{font-size:12px;font-weight:800;letter-spacing:.04em;padding:7px 9px;border-radius:7px;background:var(--at-soft,#19365f);color:var(--at-text,#fff);margin-bottom:7px}
+.teacher-gadget-class{padding:9px 10px;margin:6px 0;border:1px solid var(--at-line,#36527b);border-radius:8px;background:var(--at-card2,#142f5b);color:var(--at-text,#fff);min-width:0}
+.teacher-gadget-time{font-size:13px;font-weight:800;color:var(--at-accent,#159fe6)}
+.teacher-gadget-student{font-size:13px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}
+.teacher-gadget-detail{font-size:11px;color:var(--at-muted,#bdcbe0);margin-top:3px;overflow-wrap:anywhere}
+.teacher-gadget-status{display:inline-block;margin-top:6px;font-size:10px;font-weight:800;text-transform:uppercase}
+.teacher-gadget-status.inactive{color:#fca5a5}
+.teacher-gadget-empty{padding:30px 16px;text-align:center;color:var(--at-muted,#bdcbe0);border:1px dashed var(--at-line,#36527b);border-radius:10px}
+@media(max-width:700px){.teacher-gadget-card{flex-basis:min(88vw,360px);width:min(88vw,360px)}.teacher-gadgets-heading{align-items:flex-start}.teacher-gadgets-heading .small-note{max-width:240px}}
+
 </style>
 <script src="../js/academy-settings.js"></script></head>
 
@@ -720,91 +746,13 @@ Save Weekly Class
 </div>
 
 
-<!-- ======================================================
-     AM GRID
-====================================================== -->
-
-<div class="card schedule-section">
-
-<div class="schedule-title">
-Night AM — 12:00 AM to 11:30 AM
+<div class="card schedule-section teacher-gadgets-section">
+ <div class="teacher-gadgets-heading">
+  <div><h2>Teacher Weekly Timetables</h2><p class="small-note">Each teacher has a separate timetable. Scroll horizontally to view the next teacher.</p></div>
+  <div class="teacher-gadget-controls"><button type="button" class="btn secondary" id="teacherGadgetsPrev" aria-label="Previous teacher">‹</button><button type="button" class="btn" id="teacherGadgetsNext" aria-label="Next teacher">›</button></div>
+ </div>
+ <div id="teacherGadgetsTrack" class="teacher-gadgets-track" aria-label="Teacher timetables"><div class="teacher-gadgets-empty">Loading teacher timetables…</div></div>
 </div>
-
-<div class="weekly-wrap">
-
-<table class="weekly-grid">
-
-<thead>
-
-<tr>
-
-<th class="time-col">
-Night AM
-</th>
-
-<th>MONDAY</th>
-<th>TUESDAY</th>
-<th>WEDNESDAY</th>
-<th>THURSDAY</th>
-<th>FRIDAY</th>
-<th>SATURDAY</th>
-<th>SUNDAY</th>
-
-</tr>
-
-</thead>
-
-<tbody id="amGrid"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
-
-<!-- ======================================================
-     PM GRID
-====================================================== -->
-
-<div class="card schedule-section">
-
-<div class="schedule-title">
-Afternoon PM — 12:00 PM to 11:30 PM
-</div>
-
-<div class="weekly-wrap">
-
-<table class="weekly-grid">
-
-<thead>
-
-<tr>
-
-<th class="time-col">
-Afternoon PM
-</th>
-
-<th>MONDAY</th>
-<th>TUESDAY</th>
-<th>WEDNESDAY</th>
-<th>THURSDAY</th>
-<th>FRIDAY</th>
-<th>SATURDAY</th>
-<th>SUNDAY</th>
-
-</tr>
-
-</thead>
-
-<tbody id="pmGrid"></tbody>
-
-</table>
-
-</div>
-
-</div>
-
 
 <!-- ======================================================
      SAVED
