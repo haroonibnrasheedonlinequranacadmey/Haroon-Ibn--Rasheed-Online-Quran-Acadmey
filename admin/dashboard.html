@@ -183,6 +183,45 @@ body.dashboard-management-app .main>.card:has(#managementCenterGrid.app-launcher
  body.dashboard-management-app #managementCenterGrid .quick-label{font-size:10px;line-height:1.15;max-width:82px}
 }
 @media(max-width:360px){body.dashboard-management-app #managementCenterGrid.app-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Academy dashboard: thin, crisp animated color rails around key panels and launcher apps. */
+@keyframes academyOrbitBorder{to{transform:rotate(360deg)}}
+@keyframes academyBorderPulse{0%,100%{opacity:.62}50%{opacity:1}}
+.dashboard-grid .card.stat,
+.visual-grid .chart-card,
+.dashboard-two>.card{
+ position:relative;isolation:isolate;
+ border:1px solid rgba(111,190,255,.24);
+}
+.dashboard-grid .card.stat::before,
+.visual-grid .chart-card::before,
+.dashboard-two>.card::before{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.35px;
+ background:conic-gradient(from 0deg,transparent 0deg,rgba(25,194,255,.95) 48deg,transparent 92deg,rgba(39,255,174,.9) 158deg,transparent 205deg,rgba(180,105,255,.95) 265deg,transparent 310deg,rgba(255,190,66,.9) 344deg,transparent 360deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ pointer-events:none;z-index:2;animation:academyOrbitBorder 5.5s linear infinite,academyBorderPulse 2.2s ease-in-out infinite;
+}
+.dashboard-grid .card.stat>*,
+.visual-grid .chart-card>*,
+.dashboard-two>.card>*{position:relative;z-index:1}
+#managementCenterGrid.app-launcher-grid .quick-btn{
+ position:relative;isolation:isolate;overflow:hidden;
+}
+#managementCenterGrid.app-launcher-grid .quick-btn::before{
+ content:"";position:absolute;inset:1px;border-radius:inherit;padding:1.2px;
+ background:conic-gradient(from 0deg,transparent 0deg,rgba(22,198,255,.98) 55deg,transparent 105deg,rgba(39,255,170,.95) 165deg,transparent 215deg,rgba(183,103,255,.98) 275deg,transparent 320deg,rgba(255,181,57,.95) 350deg,transparent 360deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ pointer-events:none;z-index:0;animation:academyOrbitBorder 4.8s linear infinite,academyBorderPulse 1.9s ease-in-out infinite;
+}
+#managementCenterGrid.app-launcher-grid .quick-btn:nth-child(2n)::before{animation-duration:6.2s,2.4s;animation-direction:reverse,alternate}
+#managementCenterGrid.app-launcher-grid .quick-btn>*{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){
+ .dashboard-grid .card.stat::before,.visual-grid .chart-card::before,.dashboard-two>.card::before,
+ #managementCenterGrid.app-launcher-grid .quick-btn::before{animation:none;opacity:.8}
+}
+
 </style>
 <script src="../js/academy-settings.js"></script></head>
 <body>
