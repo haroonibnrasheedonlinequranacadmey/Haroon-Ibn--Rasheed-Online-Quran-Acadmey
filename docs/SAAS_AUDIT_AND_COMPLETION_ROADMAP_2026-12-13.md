@@ -126,3 +126,19 @@ These findings are not by themselves proof of a tenant data leak; they require c
 - Explicit tenant IDs are never overwritten. Service-role, postgres and SQL-editor operations are deliberately left unchanged.
 - Verified in rollback-only tests: an authenticated owner inserting a course without `academy_id` received the owner's academy ID; a separate temporary-table test verified authenticated and anonymous resolution. No test rows were committed.
 - This is a safe default for legacy insert paths, not a replacement for RLS. Cross-tenant values remain subject to existing restrictive tenant policies.
+
+
+## Latest implementation and verification snapshot (2026-12-13, 03:10 UTC)
+
+- GitHub PR #16 added `.github/workflows/deploy-pages.yml` and was merged. The workflow deploys the repository root on every push to `main`, supports manual dispatch, uses the official Pages configure/upload/deploy actions, and serializes deployments with a single concurrency group.
+- Pages deployment run #49059674441 (workflow run #1) completed successfully. Checkout, Configure Pages, Upload Pages Artifact and Deploy Pages all passed.
+- After subsequent database/performance commits, Pages deployment run #49059810327 (workflow run #3) completed successfully. Checkout, Configure Pages, Upload Pages Artifact and Deploy Pages all passed.
+- GitHub Actions SaaS validation run #49059810300 (run #54) completed successfully for the latest main commit `af7e27a2d523fb95a18997b49ca0381e94548e2e`.
+- PR #17 added the FK-index migration `20261213032000_index_uncovered_foreign_keys`; it was merged and applied to the existing Supabase project.
+- PR #18 added `20261213033000_index_private_conversation_user_two`; it was merged and applied to the same project.
+- Supabase now records 33 applied migrations. The two additive index migrations do not change application rows, constraints or RLS policies.
+- Re-running the Supabase performance advisor after both index migrations returned zero `unindexed_foreign_keys` findings (down from 31). The advisor still reports 129 multiple-permissive-policy findings and informational unused-index notices; do not drop indexes based only on short-term unused status.
+- Security advisor remains at 4 anonymous-callable SECURITY DEFINER functions, 21 authenticated-callable SECURITY DEFINER functions, 2 RLS-enabled/no-policy informational findings, and leaked-password protection disabled. These require individual function/policy and hosted Auth configuration review; no blanket grant revocations were applied.
+- Health advisor returned no findings.
+- The live Pages URL remains `https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/`. The deployment action success is authoritative for GitHub Pages publishing; direct retrieval through the web reader was unavailable in this environment.
+
