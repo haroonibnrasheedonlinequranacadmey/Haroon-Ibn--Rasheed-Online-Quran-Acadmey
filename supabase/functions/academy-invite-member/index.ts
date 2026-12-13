@@ -51,7 +51,7 @@ Deno.serve(async(req:Request)=>{
   if(!sub&&!legacy)return reply({error:"An active trial or subscription is required before adding portal accounts."},403,origin);
   if(sub&&!["trial","active","grace_period"].includes(sub.status))return reply({error:"Subscription is not active for adding portal accounts."},403,origin);
 
-  if(sub){
+  if(sub && role!=="parent"){
    const table=role==="teacher"?"teachers":"students";
    const {count,error:countError}=await admin.from(table).select("id",{count:"exact",head:true}).eq("academy_id",academyId);
    if(countError)return reply({error:"Could not verify subscription usage."},500,origin);
