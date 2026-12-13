@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Storage Usage | Admin</title><link rel="stylesheet" href="../css/admin.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../js/config.js"></script><script src="../js/admin-ops.js"></script><script src="../js/academy-settings.js"></script>
+<style>.usage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.usage-card{background:#fff;border:1px solid #e1e7ed;border-radius:12px;padding:18px}.usage-card small{color:#64748b}.usage-card strong{display:block;font-size:24px;margin:8px 0;color:#12334d}.usage-bar{height:14px;background:#e7edf2;border-radius:999px;overflow:hidden;margin:14px 0}.usage-fill{height:100%;width:0;background:#1d8a66;border-radius:999px;transition:width .2s}.usage-fill.warn{background:#c58b24}.usage-fill.danger{background:#b33b3b}.note{color:#64748b;font-size:13px;line-height:1.6}.usage-status{font-weight:800}</style></head>
+<body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a href="parents.html">Parents & Guardians</a><a href="invoices.html">Invoices</a><a href="payments.html">Payments</a><a href="expenses.html">Expenses</a><a href="financial-reports.html">Financial Reports</a><a class="active" href="storage-usage.html">Storage Usage</a><a href="salaries.html">Teacher Salaries</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a></nav></aside>
+<main class="main"><div class="top"><div><h1>Academy Storage Usage</h1><p class="note">Live usage of private academy uploads, calculated from stored file metadata and the active subscription plan.</p></div><button class="btn" id="refresh" type="button">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
+<section class="usage-grid"><article class="usage-card"><small>Current Plan</small><strong id="planName">—</strong><div class="note" id="planMode">Loading subscription…</div></article><article class="usage-card"><small>Storage Used</small><strong id="used">—</strong><div class="note" id="usedBytes"></div></article><article class="usage-card"><small>Total Storage Limit</small><strong id="limit">—</strong><div class="note" id="remaining"></div></article><article class="usage-card"><small>Maximum Single File</small><strong>10 MB</strong><div class="note">JPEG, PNG, WebP and PDF only.</div></article></section>
+<section class="card"><h2>Storage Quota</h2><div class="usage-bar"><div id="fill" class="usage-fill"></div></div><div class="note" id="percent">—</div><p class="note">Uploads are checked on the database side before storage accepts them. A user cannot bypass the academy's total quota by calling the upload API directly. Deleting files releases used storage. Legacy unlimited subscriptions do not have a total storage cap, but the 10 MB per-file limit still applies.</p></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),db=window.adminDB||window.academyDB||window.supabase.createClient((window.SUPABASE_CONFIG||{}).url,(window.SUPABASE_CONFIG||{}).anonKey);window.academyDB=db;
+let academyId=null;
+function bytes(n){n=Number(n||0);if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(2)+' KB';return (n/1048576).toFixed(2)+' MB';}
+function msg(t,error=false){$('msg').textContent=t;$('msg').style.color=error?'#b91c1c':'#166534';}
+async function load(){
+ if(!(await adminGuardLocal()))return;
+ const auth=await db.auth.getUser();academyId=window.ACTIVE_ACADEMY_ID||null;
+ if(!academyId){const m=await db.from('academy_members').select('academy_id').eq('user_id',auth.data?.user?.id).eq('status','active').in('role',['owner','admin']).limit(1).maybeSingle();academyId=m.data?.academy_id||null;}
+ if(!academyId){msg('No active academy owner/admin membership was found.',true);return;}
+ msg('Calculating current storage usage…');
+ const r=await db.rpc('get_academy_storage_usage',{p_academy_id:academyId});
+ if(r.error){msg(r.error.message,true);return;}
+ const x=r.data||{},unlimited=!!x.is_unlimited,used=Number(x.storage_used_bytes||0),limit=Number(x.storage_limit_bytes||0),pct=Number(x.usage_percent||0);
+ $('planName').textContent=x.plan_name||'Active subscription';
+ $('planMode').textContent=unlimited?'Unlimited total storage (legacy plan)':'Quota enforced by active plan';
+ $('used').textContent=bytes(used);$('usedBytes').textContent=used.toLocaleString()+' bytes used';
+ $('limit').textContent=unlimited?'Unlimited':Number(x.storage_limit_mb||0)+' MB';
+ $('remaining').textContent=unlimited?'No total storage cap':bytes(Math.max(limit-used,0))+' remaining';
+ $('fill').style.width=unlimited?'0%':Math.min(pct,100)+'%';
+ $('fill').className='usage-fill'+(pct>=95?' danger':pct>=80?' warn':'');
+ $('percent').textContent=unlimited?'Total quota: Unlimited · Single file maximum: '+bytes(x.file_size_limit_bytes):pct.toFixed(2)+'% used · '+bytes(used)+' of '+bytes(limit)+' · Single file maximum: '+bytes(x.file_size_limit_bytes);
+ msg('Storage usage updated.');
+}
+$('refresh').addEventListener('click',load);load();
+</script></body></html>
