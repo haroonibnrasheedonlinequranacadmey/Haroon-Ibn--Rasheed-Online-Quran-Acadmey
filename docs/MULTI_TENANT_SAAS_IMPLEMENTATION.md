@@ -4,10 +4,10 @@
 
 - Repository: `haroonibnrasheedonlinequranacadmey/Haroon-Ibn--Rasheed-Online-Quran-Acadmey`
 - Production branch: `main`
-- Latest verified SaaS release commit: `d4a20da2ced4bd166e0cfcb87304d5265a03a497`
+- Latest verified main commit at this status update: `f5c731b1cad048d5531a20e9bd9d2a3d8c86bbb1`
 - Existing Supabase project: `olxytsmwqkrrnutsegtr` (region `ap-southeast-1`, status `ACTIVE_HEALTHY`)
 - No new Supabase project was created; the separate Kawish Iqbal project was not used.
-- GitHub Pages deployment run `49054323710`: build, status-report and deploy jobs all completed successfully.
+- GitHub Pages deployment run `49059810327`: checkout, Pages configuration, artifact upload and deploy jobs all completed successfully.
 - Public site: https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/
 
 The release is deployed, but the platform is **not yet certified as fully production-ready**. The remaining items below are explicit acceptance-test and product-completion work, not hidden assumptions.
@@ -16,7 +16,7 @@ The release is deployed, but the platform is **not yet certified as fully produc
 
 ### Multi-tenant database foundation
 
-- 31 migrations are recorded in the existing Supabase project.
+- 33 migrations are recorded in the existing Supabase project.
 - Core tenant tables cover academies, memberships, settings, subscriptions, plans, payments, invitations, usage, platform administrators, domains, global courses, teacher availability, parent links, audit logs, registration attempts, subscription events and holidays.
 - Existing operational/content tables were given `academy_id`, tenant indexes/foreign keys and tenant-scope RLS protections; existing records were backfilled to the first academy.
 - The existing Haroon Ibn Rasheed Online Quran Academy is the first tenant.
@@ -65,13 +65,13 @@ The platform dashboard includes academy/plan/subscription/payment administration
 ## Verification already performed
 
 - Supabase project identity and healthy status checked.
-- All 31 applied migration versions/names checked.
+- All 33 applied migration versions/names checked.
 - 32 tenant-owned tables were checked for null `academy_id`; none were found at the time of verification.
 - Rollback-only tenant simulation showed a second tenant owner could not read first-tenant student rows; cross-tenant branding updates affected zero rows.
 - Anonymous public academy content was checked while private student rows remained unavailable.
 - Role escalation, membership write restrictions, legacy credential access, payment review permissions and private storage path isolation were tested.
 - Schedule availability/overlap/holiday database checks passed in rollback-safe tests.
-- GitHub Pages build and deployment jobs for run `49054323710` all succeeded.
+- GitHub Pages deployment run `49059810327` completed successfully.
 
 These database simulations are not a substitute for full browser end-to-end testing with two independent real academy accounts.
 
@@ -90,7 +90,7 @@ These database simulations are not a substitute for full browser end-to-end test
 
 ## Current Supabase advisor observations
 
-At the latest check, health checks completed without health issues. Warnings remain for authenticated-callable SECURITY DEFINER RPCs and multiple permissive RLS policies. These warnings require function-by-function and policy-by-policy review; they must not be hidden by disabling the advisor.
+At the latest check, health checks completed without health issues. The performance advisor now reports zero unindexed foreign keys after additive index migrations; 129 multiple-permissive-policy findings remain. Security advisor still reports 4 anonymous-callable and 21 authenticated-callable SECURITY DEFINER functions, plus leaked-password protection disabled. These require function-by-function and policy-by-policy review; they must not be hidden by disabling the advisor.
 
 Leaked-password protection remains a hosted Auth setting and was reported disabled. Availability depends on the Supabase plan; configure it in Authentication → Sign In / Providers → Email if supported.
 
@@ -105,3 +105,12 @@ Leaked-password protection remains a hosted Auth setting and was reported disabl
 ## Honest completion statement
 
 The multi-tenant database foundation, initial SaaS surfaces, invitation/registration functions, subscription lifecycle foundation, tenant-scoped storage and deployment are implemented. The full white-label conversion of every legacy portal, complete scheduling experience, email delivery, custom-domain routing and real-account end-to-end acceptance suite are still outstanding. Do not describe the whole MASTER PROMPT as 100% complete until those items pass their acceptance tests.
+
+
+## Latest release verification
+
+- Automatic GitHub Pages deployment is configured by `.github/workflows/deploy-pages.yml` and succeeded on main in run `49059810327`.
+- SaaS validation for the same main revision succeeded in run `49059810300`.
+- The Supabase project has 33 applied migrations. The latest two migrations add FK-supporting indexes only; no business data or RLS policy was changed.
+- Performance advisor reports zero unindexed foreign keys; 129 multiple-permissive-policy warnings remain.
+- The live site URL remains the original GitHub Pages URL; no custom domain has been configured.
