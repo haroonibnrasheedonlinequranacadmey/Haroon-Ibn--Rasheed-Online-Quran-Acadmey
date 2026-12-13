@@ -19,3 +19,28 @@
 
 /* Global floating message assistant */
 (function(){try{var base=document.currentScript&&document.currentScript.src; if(!base)return; var u=new URL("floating-messages.js",base); if(!document.querySelector("script[data-hr-floating-loader]")){var x=document.createElement("script");x.src=u.href;x.dataset.hrFloatingLoader="1";document.head.appendChild(x);}}catch(e){}})();
+
+
+/* Global admin theme bootstrap. Runs on every page using admin.js. */
+(function(){
+  const KEY='hr-admin-theme-v1';
+  const allowed=['dark','light','blue'];
+  function applyAdminTheme(theme){
+    const safe=allowed.includes(theme)?theme:'dark';
+    document.documentElement.setAttribute('data-admin-theme',safe);
+    try{localStorage.setItem(KEY,safe)}catch(e){}
+    document.querySelectorAll('[data-admin-theme-choice]').forEach(btn=>{
+      btn.setAttribute('aria-pressed',String(btn.dataset.adminThemeChoice===safe));
+    });
+    return safe;
+  }
+  let saved='dark';
+  try{saved=localStorage.getItem(KEY)||'dark'}catch(e){}
+  applyAdminTheme(saved);
+  window.setAdminTheme=applyAdminTheme;
+  window.getAdminTheme=()=>document.documentElement.getAttribute('data-admin-theme')||'dark';
+  document.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-admin-theme-choice]');
+    if(btn)applyAdminTheme(btn.dataset.adminThemeChoice);
+  });
+})();
