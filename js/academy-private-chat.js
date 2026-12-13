@@ -62,7 +62,7 @@ async function loadContacts(){
 }
 async function openContact(uid){
  const c=contacts.find(x=>x.user_id===uid);if(!c)return;
- current=c;$('chatTitle').textContent=c.display_name;$('chatSubtitle').textContent=c.user_role==='teacher'?'Your assigned teacher':c.user_role==='admin'?'Academy Admin':'Assigned student';
+ current=c;$('chatTitle').textContent=c.display_name;$('chatSubtitle').textContent=['owner','admin'].includes(String(c.user_role||'').toLowerCase())?'Academy Admin':c.user_role==='teacher'?'Your assigned teacher':'Assigned student';
  $('messageInput').disabled=false;$('sendButton').disabled=false;
  const r=await db.rpc('academy_open_private_conversation',{p_other_user:uid});
  if(r.error){notice(r.error.message,true);return;}
