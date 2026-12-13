@@ -90,7 +90,7 @@ Deno.serve(async (req: Request) => {
       academy_id: academyId,
       user_id: invitation.user.id,
       role: "owner",
-      status: "invited"
+      status: "active"
     });
     if (membershipError) {
       await admin.auth.admin.deleteUser(invitation.user.id);
