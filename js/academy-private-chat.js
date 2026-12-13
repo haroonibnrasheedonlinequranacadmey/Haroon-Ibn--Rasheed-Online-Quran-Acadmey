@@ -93,10 +93,10 @@ async function sendMessage(){
 async function init(){
  if(!db){notice('Supabase configuration could not be loaded.',true);return;}
  const s=await db.auth.getSession();me=s.data?.session?.user;
- if(!me){location.href=role==='admin'?'../login.html':'../portal-login.html';return;}
+ if(!me){location.href=role==='owner'?'login.html':role==='admin'?'../login.html':'../portal-login.html';return;}
  const p=await db.from('profiles').select('role,full_name').eq('id',me.id).single();
- if(p.error||p.data?.role!==role){notice('This page is not available for your account role.',true);return;}
- const membership=await db.from('academy_members').select('academy_id,role,status').eq('user_id',me.id).eq('role',role).eq('status','active');
+ if(p.error||!(role==='owner'?['admin','owner'].includes(String(p.data?.role||'').toLowerCase()):p.data?.role===role)){notice('This page is not available for your account role.',true);return;}
+ const membership=await db.from('academy_members').select('academy_id,role,status').eq('user_id',me.id).in('role',role==='owner'?['owner','admin']:[role]).eq('status','active');
  if(membership.error||!membership.data||membership.data.length!==1){notice('No single active academy membership was found. Contact your Academy Admin.',true);return;}
  const academy=await db.from('academies').select('id,status,name,website_title,logo_url,favicon_url,primary_color,secondary_color,phone,whatsapp,contact_email,address,social_links,footer_content').eq('id',membership.data[0].academy_id).maybeSingle();
  if(academy.error||!academy.data||academy.data.status!=='active'){notice('Your academy is not currently active.',true);return;}
