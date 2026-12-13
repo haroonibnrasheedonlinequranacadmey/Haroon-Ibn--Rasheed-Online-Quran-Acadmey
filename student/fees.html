@@ -697,14 +697,14 @@ Payment Proof
 
 <input
   class="input"
-  type="url"
-  name="proof_url"
-  id="proofUrl"
-  placeholder="Paste payment proof URL">
+  type="file"
+  name="proof_file"
+  id="proofFile"
+  accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf"
+  required>
 
 <p class="proof-note">
-You can paste the uploaded receipt/proof link here.
-Storage upload can be connected later through Supabase.
+Attach a JPG, PNG, WebP or PDF receipt (maximum 10 MB). It is stored privately and only your academy staff can review it.
 </p>
 
 </div>
@@ -769,6 +769,8 @@ Payment History
 
 <th>Reference</th>
 
+<th>Proof</th>
+
 <th>Date</th>
 
 </tr>
@@ -812,7 +814,9 @@ Loading payments...
 'use strict';
 
 
-let currentStudentId = null;\nlet currentStudentRecordId = null;\nlet currentAcademyId = null;
+let currentStudentId = null;
+let currentStudentRecordId = null;
+let currentAcademyId = null;
 
 
 /* =========================================================
