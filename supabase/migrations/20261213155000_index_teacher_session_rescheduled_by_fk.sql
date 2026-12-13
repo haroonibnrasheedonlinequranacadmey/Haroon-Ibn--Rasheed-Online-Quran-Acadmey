@@ -1,0 +1,2 @@
+create index if not exists idx_teacher_class_sessions_rescheduled_by
+on public.teacher_class_sessions(rescheduled_by);
