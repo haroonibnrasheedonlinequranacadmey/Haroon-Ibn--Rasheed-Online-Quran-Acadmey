@@ -243,53 +243,59 @@ body.dashboard-management-app .main>.card:has(#managementCenterGrid.app-launcher
 }
 
 
-/* Final layout correction: continuous perimeter light on large sections; icon-only frames in launcher. */
-@keyframes academyPerimeterFlow{
- 0%{background-position:0 0,100% 0,100% 100%,0 100%,0 0}
- 100%{background-position:200% 0,100% 200%,200% 100%,0 200%,200% 0}
-}
+/* Straight animated LED perimeter on every dashboard panel — icon tiles stay clean. */
+@keyframes academyBorderTravel{to{background-position:300% 50%}}
+@keyframes academyBorderPulse{0%,100%{opacity:.78}50%{opacity:1}}
 .dashboard-topbar,.hero,.admin-wallpaper-tools,
-.dashboard-grid .card.stat,.visual-grid .chart-card,
-.dashboard-two>.card,.main>.card:has(#managementCenterGrid){
- position:relative;isolation:isolate;
+.dashboard-grid>.card.stat,.visual-grid>.card.chart-card,
+.main>.card,.dashboard-two>.card{
+ position:relative!important;
+ isolation:isolate;
+ border:2px solid transparent!important;
+ background-clip:padding-box!important;
 }
 .dashboard-topbar::before,.hero::before,.admin-wallpaper-tools::before,
-.dashboard-grid .card.stat::before,.visual-grid .chart-card::before,
-.dashboard-two>.card::before,.main>.card:has(#managementCenterGrid)::before{
- content:"";position:absolute;inset:0;padding:2px;border:0;border-radius:inherit;
- background:
-  linear-gradient(90deg,#12cfff,#21f3b0,#ffe15a,#ff4fbd,#8c63ff,#12cfff) top/200% 2px no-repeat,
-  linear-gradient(180deg,#12cfff,#21f3b0,#ffe15a,#ff4fbd,#8c63ff,#12cfff) right/2px 200% no-repeat,
-  linear-gradient(270deg,#12cfff,#21f3b0,#ffe15a,#ff4fbd,#8c63ff,#12cfff) bottom/200% 2px no-repeat,
-  linear-gradient(0deg,#12cfff,#21f3b0,#ffe15a,#ff4fbd,#8c63ff,#12cfff) left/2px 200% no-repeat;
- background-repeat:no-repeat;
- pointer-events:none;z-index:5;
- animation:academyPerimeterFlow 8s linear infinite,academyEdgeShimmer 2.8s ease-in-out infinite;
+.dashboard-grid>.card.stat::before,.visual-grid>.card.chart-card::before,
+.main>.card::before,.dashboard-two>.card::before{
+ content:""!important;
+ display:block!important;
+ position:absolute!important;
+ inset:-2px!important;
+ padding:2px!important;
+ border:0!important;
+ border-radius:inherit!important;
+ background:linear-gradient(90deg,#16d9ff,#20f3ad,#ffe16a,#ff64c7,#9274ff,#16d9ff) 0 50%/300% 100% border-box!important;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0)!important;
+ -webkit-mask-composite:xor!important;
+ mask-composite:exclude!important;
+ pointer-events:none!important;
+ z-index:20!important;
+ animation:academyBorderTravel 7s linear infinite,academyBorderPulse 2.7s ease-in-out infinite!important;
 }
-.dashboard-topbar::before{animation-duration:9s,3s}
-.hero::before{animation-duration:8s,2.8s}
-.admin-wallpaper-tools::before{animation-duration:10s,3.2s}
-/* Remove the oversized tile frames; keep each shortcut's original icon and label positions. */
+.dashboard-topbar::before{animation-duration:8s,3s!important}
+.hero::before{animation-duration:7s,2.6s!important}
+.admin-wallpaper-tools::before{animation-duration:9s,3s!important}
+.dashboard-grid>.card.stat:nth-child(2n)::before,
+.dashboard-two>.card:nth-child(2n)::before{animation-direction:reverse,alternate!important}
+/* The app launcher has no large outlined tiles: light follows only each icon edge. */
 #managementCenterGrid .quick-btn::before{content:none!important;display:none!important}
-#managementCenterGrid .quick-btn{isolation:auto}
-#managementCenterGrid .app-icon{
- position:relative;isolation:isolate;
- border:1px solid rgba(255,255,255,.32);
-}
+#managementCenterGrid .app-icon{position:relative;isolation:isolate}
 #managementCenterGrid .app-icon::after{
- content:"";position:absolute;inset:-2px;border:2px solid transparent;border-radius:inherit;
- background:linear-gradient(90deg,#12cfff,#21f3b0,#ffe15a,#ff4fbd,#8c63ff,#12cfff) 0 50%/300% 100% border-box;
- -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
- -webkit-mask-composite:xor;mask-composite:exclude;
- pointer-events:none;z-index:2;
- animation:academyEdgeFlow 5.5s linear infinite,academyEdgeShimmer 2.6s ease-in-out infinite;
+ content:""!important;display:block!important;position:absolute!important;inset:-2px!important;
+ border:2px solid transparent!important;border-radius:inherit!important;
+ background:linear-gradient(90deg,#16d9ff,#20f3ad,#ffe16a,#ff64c7,#9274ff,#16d9ff) 0 50%/300% 100% border-box!important;
+ -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0)!important;
+ -webkit-mask-composite:xor!important;mask-composite:exclude!important;
+ pointer-events:none!important;z-index:3!important;
+ animation:academyBorderTravel 5.5s linear infinite,academyBorderPulse 2.6s ease-in-out infinite!important;
 }
-#managementCenterGrid .quick-btn:nth-child(2n) .app-icon::after{animation-direction:reverse,alternate}
+#managementCenterGrid .quick-btn:nth-child(2n) .app-icon::after{animation-direction:reverse,alternate!important}
 @media(prefers-reduced-motion:reduce){
  .dashboard-topbar::before,.hero::before,.admin-wallpaper-tools::before,
- .dashboard-grid .card.stat::before,.visual-grid .chart-card::before,
- .dashboard-two>.card::before,.main>.card:has(#managementCenterGrid)::before,
- #managementCenterGrid .app-icon::after{animation:none;opacity:.9}
+ .dashboard-grid>.card.stat::before,.visual-grid>.card.chart-card::before,
+ .main>.card::before,.dashboard-two>.card::before,#managementCenterGrid .app-icon::after{
+  animation:none!important;opacity:.9!important
+ }
 }
 
 </style>
