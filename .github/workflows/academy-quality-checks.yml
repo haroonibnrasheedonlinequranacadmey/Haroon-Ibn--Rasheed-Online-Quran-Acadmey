@@ -1,0 +1,72 @@
+name: Academy Quality Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changed-files:
+    name: Check changed website files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check patch formatting
+        run: git diff --check ${{ github.event.pull_request.base.sha || 'HEAD^' }}...HEAD
+
+      - name: Validate changed HTML files
+        shell: bash
+        run: |
+          python - <<'PY'
+          import subprocess
+          from pathlib import Path
+          from html.parser import HTMLParser
+
+          base = "${{ github.event.pull_request.base.sha || 'HEAD^' }}"
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", f"{base}...HEAD"]
+          ).decode().split("\0")
+          files = [Path(p) for p in changed if p.lower().endswith((".html", ".htm")) and Path(p).is_file()]
+
+          class BasicHTMLParser(HTMLParser):
+              pass
+
+          for path in files:
+              parser = BasicHTMLParser()
+              parser.feed(path.read_text(encoding="utf-8"))
+              parser.close()
+              print(f"HTML parsed: {path}")
+          print(f"Checked {len(files)} changed HTML file(s).")
+          PY
+
+      - name: Check changed JavaScript syntax
+        shell: bash
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || 'HEAD^' }}"
+          COUNT=0
+          while IFS= read -r -d '' FILE; do
+            if [[ "$FILE" == *.js && -f "$FILE" ]]; then
+              node --check "$FILE"
+              echo "JavaScript syntax OK: $FILE"
+              COUNT=$((COUNT + 1))
+            fi
+          done < <(git diff --name-only -z "$BASE...HEAD")
+          echo "Checked $COUNT changed JavaScript file(s)."
