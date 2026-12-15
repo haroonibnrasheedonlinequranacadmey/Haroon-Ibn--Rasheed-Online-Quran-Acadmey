@@ -66,3 +66,24 @@ body.lml-launcher-wallpaper main{position:relative}
  .lml-launcher-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}
  .lml-app-icon{width:54px;height:54px;border-radius:15px}
 }
+
+/* Home-only app grid: keep the legacy tab controller in the DOM, but remove its menu UI. */
+.tabs{display:none!important}
+#appMenuToggle{display:none!important}
+.view .lml-launcher-title{color:#fff!important;text-shadow:0 2px 14px rgba(20,220,255,.28)}
+.lml-launcher{background:linear-gradient(145deg,rgba(5,20,43,.97),rgba(10,45,76,.96) 55%,rgba(19,28,66,.97));}
+.lml-lightbar{height:12px;gap:0;margin:-22px -22px 20px;position:relative;overflow:visible;border-radius:24px 24px 0 0}
+.lml-lightbar i{height:8px;flex:1;transform-origin:center;filter:blur(1px);animation:lmlBeam 1.05s ease-in-out infinite alternate}
+.lml-lightbar i:nth-child(1){box-shadow:0 0 9px 3px #20eaff,0 0 25px 7px #20eaff}
+.lml-lightbar i:nth-child(2){box-shadow:0 0 9px 3px #a76bff,0 0 25px 7px #a76bff}
+.lml-lightbar i:nth-child(3){box-shadow:0 0 9px 3px #21ffc2,0 0 25px 7px #21ffc2}
+.lml-lightbar i:nth-child(4){box-shadow:0 0 9px 3px #ffbd4a,0 0 25px 7px #ffbd4a}
+@keyframes lmlBeam{0%{opacity:.38;transform:translateY(2px) scaleY(.65)}50%{opacity:1;transform:translateY(-1px) scaleY(1.5)}100%{opacity:.62;transform:translateY(1px) scaleY(.85)}}
+.lml-additional-heading{display:flex;align-items:center;gap:12px;margin:26px 0 15px;padding:12px 14px;border:1px solid rgba(193,231,255,.22);border-radius:15px;background:linear-gradient(100deg,rgba(16,176,208,.17),rgba(153,93,255,.16));color:#fff}
+.lml-additional-heading>span{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#19b9df,#5146a8);font-size:22px;box-shadow:0 0 18px rgba(31,206,255,.3)}
+.lml-additional-heading b,.lml-additional-heading small{display:block}
+.lml-additional-heading b{font-size:16px}
+.lml-additional-heading small{color:#c7e6f5;font-size:11px;margin-top:2px}
+.lml-additional-grid{padding-bottom:8px}
+@media(max-width:420px){.lml-lightbar{margin:-17px -17px 17px;height:10px}}
+@media(prefers-reduced-motion:reduce){.lml-lightbar i{animation:none;opacity:.9}}
