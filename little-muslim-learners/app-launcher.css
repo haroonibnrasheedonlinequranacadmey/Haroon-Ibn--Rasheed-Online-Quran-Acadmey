@@ -32,3 +32,37 @@ body.lml-launcher-wallpaper{background-image:linear-gradient(135deg,rgba(3,12,29
 body.lml-launcher-wallpaper main{position:relative}
 @media(max-width:420px){.lml-launcher{padding:17px;border-radius:19px}.lml-lightbar{margin:-17px -17px 15px}.lml-launcher-grid{gap:15px 7px}.lml-app-icon{border-radius:19px}.lml-launcher-tools button,.lml-photo-label{padding:8px 9px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.lml-lightbar i,.lml-launcher-status:before{animation:none}}
+
+
+/* Responsive launcher density: adapt icon count and size to the real viewport. */
+.lml-launcher-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.lml-app-icon{width:clamp(58px,7vw,82px);height:clamp(58px,7vw,82px)}
+.lml-app-name{font-size:clamp(11px,.95vw,14px)}
+@media(max-width:359px){
+ .lml-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}
+ .lml-app-icon{width:clamp(54px,17vw,66px);height:clamp(54px,17vw,66px)}
+}
+@media(min-width:480px) and (max-width:699px){
+ .lml-launcher-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 10px}
+ .lml-app-icon{width:clamp(60px,11vw,76px);height:clamp(60px,11vw,76px)}
+}
+@media(min-width:700px) and (max-width:899px){
+ .lml-launcher-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:20px 12px}
+ .lml-app-icon{width:clamp(64px,9vw,82px);height:clamp(64px,9vw,82px)}
+}
+@media(min-width:900px) and (max-width:1199px){
+ .lml-launcher-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:22px 14px}
+ .lml-app-icon{width:clamp(66px,7vw,86px);height:clamp(66px,7vw,86px)}
+}
+@media(min-width:1200px) and (max-width:1599px){
+ .lml-launcher-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:24px 16px}
+ .lml-app-icon{width:clamp(68px,5.8vw,90px);height:clamp(68px,5.8vw,90px)}
+}
+@media(min-width:1600px){
+ .lml-launcher-grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:26px 18px}
+ .lml-app-icon{width:88px;height:88px}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+ .lml-launcher-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 8px}
+ .lml-app-icon{width:54px;height:54px;border-radius:15px}
+}
