@@ -674,7 +674,7 @@ function clear(){if(!confirm('Delete ALL local learner profiles and progress fro
 // One bubbling navigation handler serves both dynamically rendered Home cards and Menu tabs.
 // Bubbling lets the Menu's own closeMenu handler remove its backdrop before the page is rendered.
 document.addEventListener('click',e=>{
- const control=e.target.closest('.albayan-home-card[data-tab], .tabs .tab[data-tab]');
+ const control=e.target.closest('.lml-app-tile[data-tab], .albayan-home-card[data-tab], .tabs .tab[data-tab]');
  if(!control)return;
  const tab=control.dataset.tab;
  if(!tab)return;
