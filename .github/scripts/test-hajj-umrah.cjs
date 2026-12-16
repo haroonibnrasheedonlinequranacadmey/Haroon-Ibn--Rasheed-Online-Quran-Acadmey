@@ -3,6 +3,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 (async()=>{
+ fs.mkdirSync('artifacts',{recursive:true});
  const server=spawn('python3',['-m','http.server','4173','--directory','little-muslim-learners'],{stdio:'ignore'});
  const browser=await chromium.launch({headless:true});
  const errors=[];
@@ -20,7 +21,7 @@ const path = require('node:path');
    const language=page.locator('#pilPlusLanguage');
    await language.selectOption('ur');
    if((await page.locator('#pilScreenTitle').innerText()).trim()!=='ڈیش بورڈ')throw new Error('Urdu dashboard title failed');
-   if(await page.locator('.pil-plus-shell').getAttribute('dir')!=='rtl')throw new Error('Urdu RTL direction failed');
+   if(await page.locator('.pilgrimage-section').getAttribute('dir')!=='rtl')throw new Error('Urdu RTL direction failed');
    await language.selectOption('ar');
    if((await page.locator('#pilScreenTitle').innerText()).trim()!=='لوحة التحكم')throw new Error('Arabic dashboard title failed');
    if(await page.locator('.pil-plus-shell').getAttribute('dir')!=='rtl')throw new Error('Arabic RTL direction failed');
