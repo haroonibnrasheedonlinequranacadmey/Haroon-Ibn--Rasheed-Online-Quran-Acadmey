@@ -67,7 +67,7 @@ function mount(){
   nav.querySelector('.pil-plus-search span').textContent=chosen==='ur'?'اس حصے میں تلاش کریں':chosen==='ar'?'ابحث في هذا القسم':'Search this section';
   nav.querySelector('#pilPlusSearch').placeholder=chosen==='ur'?'حج، عمرہ، دعائیں، منیٰ تلاش کریں':chosen==='ar'?'ابحث عن الحج والعمرة والأدعية':'Search Hajj, Umrah, duas, Mina…';
  };
- languageSelect.addEventListener('change',()=>{applyLanguage(languageSelect.value);open(currentScreen,{replace:true});});
+ languageSelect.addEventListener('change',()=>{const lessonTitle=screenTitle.textContent;applyLanguage(languageSelect.value);if(currentScreen==='lesson'){screenTitle.textContent=lessonTitle;}else{open(currentScreen,{replace:true});}});
  applyLanguage(read('language','en'));
  const course=key=>{const picker=root.querySelector('[data-pilgrimage-course="'+key+'"]');if(picker)picker.click();const area=root.querySelector('#pilgrimageLessonArea');if(area){area.hidden=false;area.setAttribute('aria-label',key==='hajj'?'Hajj course lessons':'Umrah course lessons');panel.appendChild(area);}};
  let currentCourseId='hajj',currentLessonIndex=0;
