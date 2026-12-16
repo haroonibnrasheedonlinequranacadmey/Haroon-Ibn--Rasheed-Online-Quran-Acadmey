@@ -2,6 +2,14 @@ name: Validate Hajj and Umrah learning section
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "little-muslim-learners/app.js"
+      - "little-muslim-learners/hajj-umrah-*.js"
+      - "little-muslim-learners/hajj-umrah.css"
+      - "little-muslim-learners/index.html"
+      - "little-muslim-learners/sw.js"
+      - ".github/workflows/validate-hajj-umrah.yml"
   push:
     paths:
       - "little-muslim-learners/app.js"
