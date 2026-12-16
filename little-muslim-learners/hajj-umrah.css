@@ -219,3 +219,86 @@
 .pil-plus-read-aloud [role=status]{flex-basis:100%;font-size:12px;color:#475569;overflow-wrap:anywhere}
 .pil-plus-checks input[data-pil-qa]{margin-inline-end:7px}
 @media(max-width:640px){.pil-plus-read-aloud{align-items:stretch;flex-direction:column}.pil-plus-read-aloud label{justify-content:space-between}}
+
+
+/* Premium Hajj & Umrah home dashboard — isolated to this learning section */
+.pil-plus-shell{color:#23334b}
+.pil-plus-top{border:1px solid #dce5ef;background:linear-gradient(125deg,#fff 0%,#f5f8fc 58%,#edf3f8 100%);box-shadow:0 10px 28px rgba(16,29,53,.055)}
+.pil-plus-kicker,.pil-home-eyebrow{display:block;color:#a17a36;font-size:10px;font-weight:850;letter-spacing:.14em}
+.pil-plus-top h3{font-weight:850;letter-spacing:-.025em}
+.pil-plus-nav{background:#f8fafc;border-color:#dce5ef}
+.pil-plus-nav button{min-height:45px;border-radius:10px;transition:background .18s ease,color .18s ease}
+.pil-plus-nav button:hover:not([aria-current=page]){background:#edf2f7;color:#101d35}
+.pil-plus-nav button[aria-current=page]{background:linear-gradient(135deg,#101d35,#1d3858);box-shadow:0 5px 12px rgba(16,29,53,.16)}
+.pil-plus-panel{padding:clamp(14px,2vw,24px);border-color:#dce5ef;box-shadow:0 12px 30px rgba(16,29,53,.06)}
+.pil-home-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,.7fr);gap:16px;align-items:center;overflow:hidden;margin:0 0 24px;padding:clamp(20px,3vw,32px);border:1px solid #233d5d;border-radius:20px;background:radial-gradient(circle at 85% 20%,rgba(198,161,91,.2),transparent 28%),linear-gradient(125deg,#101d35 0%,#173654 62%,#234b68 100%);color:#fff}
+.pil-home-hero:after{position:absolute;inset:auto -35px -90px auto;width:230px;height:230px;border:1px solid rgba(255,255,255,.12);border-radius:50%;content:"";pointer-events:none}
+.pil-home-hero-copy{position:relative;z-index:1;max-width:650px}
+.pil-home-hero .pil-home-eyebrow{color:#e3c27f}
+.pil-home-hero h3{margin:9px 0 10px;color:#fff;font-size:clamp(23px,3vw,34px);line-height:1.16;letter-spacing:-.03em}
+.pil-home-hero p{max-width:560px;margin:0;color:#e1e8f0;line-height:1.75}
+.pil-home-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.pil-plus-panel .pil-home-hero-actions button{min-height:46px;margin:0;border:1px solid #d8bd82;background:#e7c984;color:#14243a}
+.pil-plus-panel .pil-home-hero-actions button+button{border-color:rgba(255,255,255,.38);background:rgba(255,255,255,.08);color:#fff}
+.pil-home-kaaba{display:grid;justify-items:center;gap:8px;position:relative;z-index:1}
+.pil-home-kaaba span{display:grid;place-items:center;width:clamp(100px,13vw,150px);aspect-ratio:1;border:1px solid rgba(229,198,133,.5);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));font-size:clamp(58px,8vw,88px);box-shadow:0 18px 38px rgba(0,0,0,.18)}
+.pil-home-kaaba small{color:#e9d7ad;font-size:11px;letter-spacing:.06em}
+.pil-home-welcome,.pil-home-section-heading{display:flex;justify-content:space-between;gap:14px;align-items:end;margin:0 0 14px}
+.pil-home-welcome h3,.pil-home-section-heading h3{margin:5px 0;color:#14243a;font-size:clamp(19px,2vw,24px);font-weight:850}
+.pil-home-welcome p{margin:0;color:#66758a;line-height:1.65}
+.pil-home-progress{display:grid;gap:3px;min-width:140px;padding:12px 15px;border:1px solid #e6dcc4;border-radius:13px;background:#fcfaf5;text-align:center}
+.pil-home-progress b{color:#173654;font-size:25px;line-height:1.1}
+.pil-home-progress span,.pil-home-progress small{color:#66758a;font-size:11px}
+.pil-home-primary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:14px 0 24px}
+.pil-plus-panel .pil-home-feature{display:flex;align-items:center;gap:15px;min-height:132px;margin:0;padding:17px;border:1px solid #dce5ef;border-radius:16px;background:linear-gradient(145deg,#fff,#f7f9fc);color:#14243a;text-align:left;box-shadow:0 5px 16px rgba(16,29,53,.045);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.pil-plus-panel .pil-home-feature:hover{transform:translateY(-2px);border-color:#c8b27e;box-shadow:0 12px 24px rgba(16,29,53,.09)}
+.pil-home-icon{display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:16px;background:#edf2f7;font-size:30px}
+.pil-feature-hajj .pil-home-icon{background:#eaf0f7}.pil-feature-umrah .pil-home-icon{background:#f4eff8}.pil-feature-duas .pil-home-icon{background:#edf5f0}.pil-feature-prepare .pil-home-icon{background:#f8f2e6}
+.pil-home-card-copy{display:grid;gap:5px;min-width:0}
+.pil-home-card-copy b{font-size:17px;font-weight:850;color:#14243a}
+.pil-home-card-copy small{color:#65748a;font-size:12px;font-weight:500;line-height:1.55}
+.pil-home-card-copy em{margin-top:3px;color:#8b692d;font-size:12px;font-style:normal;font-weight:850}
+.pil-home-secondary{padding:18px;border:1px solid #e0e7ef;border-radius:16px;background:#f8fafc}
+.pil-home-section-heading{align-items:center;margin-bottom:12px}
+.pil-home-section-heading h3{margin-bottom:0}
+.pil-home-section-heading>span{color:#77859a;font-size:11px}
+.pil-home-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pil-plus-panel .pil-home-shortcuts button{display:flex;align-items:center;gap:8px;min-height:48px;margin:0;padding:9px 10px;border:1px solid #e0e7ef;border-radius:11px;background:#fff;color:#34445b;text-align:left;font-size:12px;font-weight:750}
+.pil-plus-panel .pil-home-shortcuts button:hover{border-color:#c8b27e;background:#fffdf8}
+.pil-home-shortcuts button span{font-size:17px}
+.pil-home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0}
+.pil-home-stats article{display:grid;gap:3px;padding:12px;border:1px solid #e0e7ef;border-radius:12px;background:#fff;text-align:center}
+.pil-home-stats b{color:#173654;font-size:23px}
+.pil-home-stats span{color:#718096;font-size:11px}
+.pil-home-hero button:focus-visible,.pil-home-feature:focus-visible,.pil-home-shortcuts button:focus-visible{outline:3px solid #c6a15b;outline-offset:3px}
+@media(max-width:760px){
+ .pil-home-hero{grid-template-columns:minmax(0,1fr) 110px;gap:8px;padding:19px;border-radius:16px}
+ .pil-home-kaaba span{width:94px;border-radius:20px;font-size:56px}
+ .pil-home-primary-grid{gap:9px}
+ .pil-plus-panel .pil-home-feature{min-height:124px;padding:13px;gap:10px}
+ .pil-home-icon{flex-basis:46px;width:46px;height:46px;border-radius:13px;font-size:24px}
+ .pil-home-card-copy b{font-size:15px}
+ .pil-home-card-copy small{font-size:11px}
+ .pil-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .pil-home-hero{grid-template-columns:minmax(0,1fr) 78px;padding:16px}
+ .pil-home-kaaba span{width:70px;border-radius:15px;font-size:42px}
+ .pil-home-kaaba small{font-size:8px;text-align:center}
+ .pil-home-hero h3{font-size:22px}
+ .pil-home-hero p{font-size:13px}
+ .pil-home-welcome{align-items:stretch;flex-direction:column}
+ .pil-home-progress{grid-template-columns:auto 1fr;align-items:center;text-align:left;min-width:0}
+ .pil-home-progress b{grid-row:span 2;margin-right:6px}
+ .pil-home-primary-grid{grid-template-columns:1fr}
+ .pil-plus-panel .pil-home-feature{min-height:104px}
+ .pil-home-section-heading{align-items:flex-start;flex-direction:column;gap:4px}
+ .pil-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pil-home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .pil-home-hero{grid-template-columns:1fr}
+ .pil-home-kaaba{display:none}
+ .pil-home-shortcuts{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){.pil-plus-nav button,.pil-plus-panel .pil-home-feature{transition:none}}
