@@ -70,6 +70,20 @@ function mount(){
  languageSelect.addEventListener('change',()=>{applyLanguage(languageSelect.value);open(currentScreen,{replace:true});});
  applyLanguage(read('language','en'));
  const course=key=>{const picker=root.querySelector('[data-pilgrimage-course="'+key+'"]');if(picker)picker.click();const area=root.querySelector('#pilgrimageLessonArea');if(area){area.hidden=false;area.setAttribute('aria-label',key==='hajj'?'Hajj course lessons':'Umrah course lessons');panel.appendChild(area);}};
+ let currentCourseId='hajj',currentLessonIndex=0;
+ const openLessonScreen=index=>{
+  const area=root.querySelector('#pilgrimageLessonArea');if(!area)return;
+  const steps=[...area.querySelectorAll('.pilgrimage-step')];if(index<0||index>=steps.length)return;
+  currentCourseId=root.querySelector('[data-pilgrimage-course].active')?.dataset.pilgrimageCourse||currentCourseId;
+  currentLessonIndex=index;
+  const source=steps[index],copy=source.cloneNode(true);copy.open=true;
+  copy.querySelector('.pil-step-navigation')?.remove();
+  const title=source.querySelector('summary')?.textContent?.trim()||('Lesson '+(index+1));
+  if(area.parentElement===panel){const guide=root.querySelector('#pilgrimageVisualGuide');root.insertBefore(area,guide||null);}
+  screenHistory.push(currentScreen);currentScreen='lesson';screenTitle.textContent=title;backButton.hidden=false;
+  panel.innerHTML='<section class="pil-lesson-reader"><button type="button" class="pil-lesson-return" data-pil-back>← Back to '+(currentCourseId==='hajj'?'Hajj Course':'Umrah Course')+'</button><span class="pil-home-eyebrow">'+(currentCourseId==='hajj'?'HAJJ COURSE':'UMRAH COURSE')+' · LESSON '+(index+1)+' / '+steps.length+'</span><h3>'+esc(title)+'</h3><div class="pil-lesson-content"></div><div class="pil-lesson-pager"><button type="button" data-pil-lesson-prev '+(index===0?'disabled':'')+'>← Previous lesson</button><button type="button" data-pil-lesson-next '+(index===steps.length-1?'disabled':'')+'>Next lesson →</button></div></section>';
+  panel.querySelector('.pil-lesson-content').appendChild(copy);
+ };
  const restoreCourseArea=()=>{const area=root.querySelector('#pilgrimageLessonArea');if(area&&area.parentElement===panel){const guide=root.querySelector('#pilgrimageVisualGuide');root.insertBefore(area,guide||null);}};
  const open=(id,options={})=>{
   restoreCourseArea();
@@ -169,6 +183,8 @@ function mount(){
  nav.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.pilBack){const previous=screenHistory.pop()||'dashboard';open(previous,{fromBack:true});return;}
+  if(b.dataset.pilLessonPrev!==undefined){openLessonScreen(currentLessonIndex-1);return;}
+  if(b.dataset.pilLessonNext!==undefined){openLessonScreen(currentLessonIndex+1);return;}
   if(b.dataset.pilModule){open(b.dataset.pilModule);return}
   if(b.dataset.pilGo){open(b.dataset.pilGo);return}
   if(b.dataset.pilComplete){const a=read('done',[]);if(!a.includes(b.dataset.pilComplete))a.push(b.dataset.pilComplete);write('done',a);open('progress');return}
@@ -180,6 +196,7 @@ function mount(){
  });
  root.addEventListener('change',async e=>{const input=e.target.closest('[data-pil-import]');if(!input||!input.files?.[0])return;try{const payload=JSON.parse(await input.files[0].text());if(payload.app!=='Mishkat Al-Bayan Hajj & Umrah'||payload.version!==1||!payload.data||typeof payload.data!=='object')throw Error('Invalid backup');const valid={done:Array.isArray(payload.data.done)&&payload.data.done.every(x=>typeof x==='string'),bookmarks:Array.isArray(payload.data.bookmarks)&&payload.data.bookmarks.every(x=>typeof x==='string'),lessonDone:Array.isArray(payload.data.lessonDone)&&payload.data.lessonDone.every(x=>typeof x==='string'),lessonBookmarks:Array.isArray(payload.data.lessonBookmarks)&&payload.data.lessonBookmarks.every(x=>typeof x==='string'),checklist:Array.isArray(payload.data.checklist)&&payload.data.checklist.length<=8&&payload.data.checklist.every(x=>typeof x==='boolean'),textSize:Number.isInteger(payload.data.textSize)&&payload.data.textSize>=90&&payload.data.textSize<=130,language:['en','ur','ar'].includes(payload.data.language),emergencyContacts:!!payload.data.emergencyContacts&&typeof payload.data.emergencyContacts==='object'&&!Array.isArray(payload.data.emergencyContacts)&&Object.entries(payload.data.emergencyContacts).every(([k,v])=>['leader','leaderPhone','hotel','hotelPhone','meeting','mission'].includes(k)&&typeof v==='string'&&v.length<=120)};for(const key of Object.keys(valid)){if(Object.prototype.hasOwnProperty.call(payload.data,key)&&!valid[key])throw Error('Invalid '+key);}for(const key of Object.keys(valid)){if(valid[key]&&Object.prototype.hasOwnProperty.call(payload.data,key))write(key,payload.data[key]);}const status=root.querySelector('#pilPlusBackupStatus');if(status)status.textContent='Backup imported on this device. Refresh this section to update the progress view.';input.value='';}catch(err){const status=root.querySelector('#pilPlusBackupStatus');if(status)status.textContent='Backup could not be imported: the file is invalid.';input.value='';}});
  root.addEventListener('click',e=>{
+  const summary=e.target.closest('.pilgrimage-step summary');if(summary&&currentScreen!=='lesson'){e.preventDefault();const steps=[...root.querySelectorAll('#pilgrimageLessonArea .pilgrimage-step')];const index=steps.indexOf(summary.closest('.pilgrimage-step'));if(index>=0)openLessonScreen(index);return;}
   const stop=e.target.closest('[data-pil-speech-stop]');if(stop){if('speechSynthesis'in window)speechSynthesis.cancel();const status=stop.closest('.pil-plus-read-aloud')?.querySelector('[data-pil-speech-status]');if(status)status.textContent='Stopped.';return;}
   const play=e.target.closest('[data-pil-speak]');if(play){const body=play.closest('.pilgrimage-step-content');const box=play.closest('.pil-plus-read-aloud');const lang=box.querySelector('[data-pil-speech-language]').value;const status=box.querySelector('[data-pil-speech-status]');const tagged=[...body.querySelectorAll('[lang]')].filter(n=>n.lang.toLowerCase().startsWith(lang));const spoken=tagged.length?tagged.map(n=>n.innerText||n.textContent).join('. '):(body.innerText||body.textContent);speakOffline(spoken,lang,status);return;}
   const doneButton=e.target.closest('[data-pil-lesson-done]');
