@@ -56,9 +56,11 @@ function mount(){
  textSize.addEventListener('input',()=>applyTextSize(textSize.value));
  const applyLanguage=lang=>{
   const chosen=labels[lang]?lang:'en';write('language',chosen);languageSelect.value=chosen;
-  nav.querySelectorAll('[data-pil-module]').forEach((b,i)=>{const span=b.querySelector('span');b.textContent='';if(span)b.appendChild(span);b.appendChild(document.createTextNode(labels[chosen][i]));});
+  nav.querySelectorAll('.pil-plus-nav [data-pil-module]').forEach((b,i)=>{const span=b.querySelector('span');b.textContent='';if(span)b.appendChild(span);b.appendChild(document.createTextNode(labels[chosen][i]));});
   nav.querySelector('.pil-plus-nav').dir=chosen==='en'?'ltr':'rtl';
   nav.querySelector('.pil-plus-nav').lang=chosen;
+  const bottomLabels=chosen==='ur'?['ہوم','حج','عمرہ','مزید']:chosen==='ar'?['الرئيسية','الحج','العمرة','المزيد']:['Home','Hajj','Umrah','More'];
+  nav.querySelectorAll('.pil-app-bottom button small').forEach((el,i)=>{el.textContent=bottomLabels[i]||el.textContent});
   root.dir=chosen==='en'?'ltr':'rtl';root.lang=chosen;panel.dir=chosen==='en'?'ltr':'rtl';
   nav.querySelector('.pil-search-label').textContent=chosen==='ur'?'حج و عمرہ میں تلاش کریں':chosen==='ar'?'ابحث في الحج والعمرة':'Search Hajj & Umrah';
   nav.querySelector('.pil-language-label').textContent=chosen==='ur'?'زبان':chosen==='ar'?'اللغة':'Language';
@@ -68,7 +70,9 @@ function mount(){
  languageSelect.addEventListener('change',()=>{applyLanguage(languageSelect.value);open(currentScreen,{replace:true});});
  applyLanguage(read('language','en'));
  const course=key=>{const picker=root.querySelector('[data-pilgrimage-course="'+key+'"]');if(picker)picker.click();const area=root.querySelector('#pilgrimageLessonArea');if(area){area.hidden=false;area.setAttribute('aria-label',key==='hajj'?'Hajj course lessons':'Umrah course lessons');panel.appendChild(area);}};
+ const restoreCourseArea=()=>{const area=root.querySelector('#pilgrimageLessonArea');if(area&&area.parentElement===panel){const guide=root.querySelector('#pilgrimageVisualGuide');root.insertBefore(area,guide||null);}};
  const open=(id,options={})=>{
+  restoreCourseArea();
   if(!options.fromBack&&currentScreen!==id){screenHistory.push(currentScreen);}
   currentScreen=id;
   const currentLang=languageSelect.value||'en';
@@ -185,7 +189,7 @@ function mount(){
  });
  nav.addEventListener('change',e=>{if(e.target.matches('[data-pil-check]')){const a=read('checklist',[]);a[Number(e.target.dataset.pilCheck)]=e.target.checked;write('checklist',a);const t=panel.querySelector('#pilPlusCheckStatus');if(t)t.textContent=a.filter(Boolean).length+' of 8 completed'}if(e.target.matches('[data-pil-qa]')){const q=read('offlineQA',{});q[e.target.dataset.pilQa]=e.target.checked;write('offlineQA',q);const t=panel.querySelector('#pilOfflineQaStatus');if(t)t.textContent=Object.values(q).filter(Boolean).length+' of 5 checks marked.'}});
  const search=nav.querySelector('#pilPlusSearch');
- search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();nav.querySelectorAll('[data-pil-module]').forEach(b=>{const m=modules.find(x=>x[0]===b.dataset.pilModule);b.hidden=!!q&&!m.slice(0,3).join(' ').toLowerCase().includes(q)});if(q){const hits=[...root.querySelectorAll('.pilgrimage-step summary,.pilgrimage-panel h3,.pilgrimage-panel h4')].filter(x=>x.textContent.toLowerCase().includes(q));const resultButtons=hits.slice(0,20).map(x=>'<button type="button" data-pil-find="'+esc(x.textContent)+'">'+esc(x.textContent)+'</button>').join('');panel.innerHTML='<h3>Search results</h3><p>'+hits.length+' matching headings in the currently loaded learning content.</p>'+(resultButtons||'<p>No matching headings found. Try a broader word or open the Hajj/Umrah course first.</p>')}else{open('dashboard')}});
+ search.addEventListener('input',()=>{restoreCourseArea();const q=search.value.trim().toLowerCase();nav.querySelectorAll('[data-pil-module]').forEach(b=>{const m=modules.find(x=>x[0]===b.dataset.pilModule);b.hidden=!!q&&!m.slice(0,3).join(' ').toLowerCase().includes(q)});if(q){const hits=[...root.querySelectorAll('.pilgrimage-step summary,.pilgrimage-panel h3,.pilgrimage-panel h4')].filter(x=>x.textContent.toLowerCase().includes(q));const resultButtons=hits.slice(0,20).map(x=>'<button type="button" data-pil-find="'+esc(x.textContent)+'">'+esc(x.textContent)+'</button>').join('');panel.innerHTML='<h3>Search results</h3><p>'+hits.length+' matching headings in the currently loaded learning content.</p>'+(resultButtons||'<p>No matching headings found. Try a broader word or open the Hajj/Umrah course first.</p>')}else{open('dashboard')}});
  nav.addEventListener('click',e=>{const b=e.target.closest('[data-pil-find]');if(b){const el=[...root.querySelectorAll('.pilgrimage-step summary,.pilgrimage-panel h3,.pilgrimage-panel h4')].find(x=>x.textContent===b.dataset.pilFind);el?.scrollIntoView({behavior:'smooth',block:'center'});}});
  if(oldPicker){oldPicker.classList.add('pil-plus-legacy-courses');oldPicker.hidden=true;}
  if(hero)hero.hidden=true;
