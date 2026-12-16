@@ -79,7 +79,7 @@ function mount(){
   const source=steps[index],copy=source.cloneNode(true);copy.open=true;
   copy.querySelector('.pil-step-navigation')?.remove();
   const title=source.querySelector('summary')?.textContent?.trim()||('Lesson '+(index+1));
-  if(area.parentElement===panel){const guide=root.querySelector('#pilgrimageVisualGuide');root.insertBefore(area,guide||null);}
+  if(area.parentElement===panel){const guide=root.querySelector('#pilgrimageVisualGuide');root.insertBefore(area,guide||null);area.hidden=true;}
   screenHistory.push(currentScreen);currentScreen='lesson';screenTitle.textContent=title;backButton.hidden=false;
   panel.innerHTML='<section class="pil-lesson-reader"><button type="button" class="pil-lesson-return" data-pil-back>← Back to '+(currentCourseId==='hajj'?'Hajj Course':'Umrah Course')+'</button><span class="pil-home-eyebrow">'+(currentCourseId==='hajj'?'HAJJ COURSE':'UMRAH COURSE')+' · LESSON '+(index+1)+' / '+steps.length+'</span><h3>'+esc(title)+'</h3><div class="pil-lesson-content"></div><div class="pil-lesson-pager"><button type="button" data-pil-lesson-prev '+(index===0?'disabled':'')+'>← Previous lesson</button><button type="button" data-pil-lesson-next '+(index===steps.length-1?'disabled':'')+'>Next lesson →</button></div></section>';
   panel.querySelector('.pil-lesson-content').appendChild(copy);
