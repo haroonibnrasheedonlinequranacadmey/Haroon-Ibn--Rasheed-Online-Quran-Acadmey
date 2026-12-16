@@ -51,9 +51,9 @@ function mount(){
  const languageSelect=nav.querySelector('#pilPlusLanguage');
  const textSize=nav.querySelector('#pilPlusTextSize'),textSizeOut=nav.querySelector('#pilPlusTextSizeOut');
  let savedTextSize=Number(read('textSize',100));if(!Number.isFinite(savedTextSize))savedTextSize=100;
- const applyTextSize=value=>{const n=Math.max(90,Math.min(130,Number(value)||100));root.style.setProperty('--pil-reading-scale',String(n/100));textSize.value=String(n);textSizeOut.value=n+'%';write('textSize',n)};
+ const applyTextSize=value=>{const n=Math.max(90,Math.min(130,Number(value)||100));root.style.setProperty('--pil-reading-scale',String(n/100));if(textSize)textSize.value=String(n);if(textSizeOut)textSizeOut.value=n+'%';write('textSize',n)};
  applyTextSize(savedTextSize);
- textSize.addEventListener('input',()=>applyTextSize(textSize.value));
+ if(textSize)textSize.addEventListener('input',()=>applyTextSize(textSize.value));
  const applyLanguage=lang=>{
   const chosen=labels[lang]?lang:'en';write('language',chosen);languageSelect.value=chosen;
   nav.querySelectorAll('.pil-plus-nav [data-pil-module]').forEach((b,i)=>{const span=b.querySelector('span');b.textContent='';if(span)b.appendChild(span);b.appendChild(document.createTextNode(labels[chosen][i]));});
@@ -64,7 +64,6 @@ function mount(){
   root.dir=chosen==='en'?'ltr':'rtl';root.lang=chosen;panel.dir=chosen==='en'?'ltr':'rtl';
   nav.querySelector('.pil-search-label').textContent=chosen==='ur'?'حج و عمرہ میں تلاش کریں':chosen==='ar'?'ابحث في الحج والعمرة':'Search Hajj & Umrah';
   nav.querySelector('.pil-language-label').textContent=chosen==='ur'?'زبان':chosen==='ar'?'اللغة':'Language';
-  nav.querySelector('.pil-plus-search span').textContent=chosen==='ur'?'اس حصے میں تلاش کریں':chosen==='ar'?'ابحث في هذا القسم':'Search this section';
   nav.querySelector('#pilPlusSearch').placeholder=chosen==='ur'?'حج، عمرہ، دعائیں، منیٰ تلاش کریں':chosen==='ar'?'ابحث عن الحج والعمرة والأدعية':'Search Hajj, Umrah, duas, Mina…';
  };
  languageSelect.addEventListener('change',()=>{const lessonTitle=screenTitle.textContent;applyLanguage(languageSelect.value);if(currentScreen==='lesson'){screenTitle.textContent=lessonTitle;}else{open(currentScreen,{replace:true});}});
@@ -87,7 +86,7 @@ function mount(){
  const restoreCourseArea=()=>{const area=root.querySelector('#pilgrimageLessonArea');if(area&&area.parentElement===panel){const guide=root.querySelector('#pilgrimageVisualGuide');root.insertBefore(area,guide||null);area.hidden=true;}};
  const open=(id,options={})=>{
   restoreCourseArea();
-  if(!options.fromBack&&currentScreen!==id){screenHistory.push(currentScreen);}
+  if(!options.fromBack&&!options.replace&&currentScreen!==id){screenHistory.push(currentScreen);}
   currentScreen=id;
   const currentLang=languageSelect.value||'en';
   const titleIndex=modules.findIndex(m=>m[0]===id);
