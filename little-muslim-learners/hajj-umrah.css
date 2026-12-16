@@ -302,3 +302,33 @@
  .pil-home-shortcuts{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.pil-plus-nav button,.pil-plus-panel .pil-home-feature{transition:none}}
+
+/* Luxury mobile-app shell: scoped to the Hajj & Umrah module only. */
+.pil-plus-shell{--pil-emerald:#073f35;--pil-forest:#052e28;--pil-gold:#c9a45d;--pil-ivory:#fbf8ef;position:relative;width:min(100%,1040px);margin:12px auto 0;padding:0 0 92px;border:1px solid #d9c99f;border-radius:26px;background:var(--pil-ivory);box-shadow:0 18px 55px rgba(5,46,40,.12);overflow:visible;color:#173b32}
+.pil-app-topbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px clamp(14px,3vw,28px);border-radius:25px 25px 0 0;background:linear-gradient(125deg,#052e28,#0b5948);color:#fff;border-bottom:1px solid #c9a45d}
+.pil-app-heading{min-width:0}.pil-app-heading h3{margin:3px 0 0;color:#fff;font-size:clamp(18px,3vw,25px);font-weight:800}.pil-app-heading .pil-plus-kicker{color:#e6d4a5}
+.pil-back-button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 12px;border:1px solid #d9c48d;border-radius:13px;background:#ffffff12;color:#fff;font-weight:750;cursor:pointer}
+.pil-back-button[hidden]{visibility:hidden;display:inline-flex}
+.pil-plus-language{display:grid;gap:4px;color:#f5e9c9;font-size:12px;font-weight:700}.pil-plus-language select{max-width:118px;min-height:40px;border:1px solid #d7c18a;border-radius:12px;padding:7px 9px;background:#fff;color:#143c32;font-weight:700}
+.pil-app-search{display:grid;gap:5px;padding:13px clamp(14px,3vw,28px) 2px;background:var(--pil-ivory)}
+.pil-search-label{font-size:12px;font-weight:800;color:#49675c}.pil-app-search input{width:100%;min-height:44px;border:1px solid #d9d2bd;border-radius:13px;padding:10px 14px;background:#fff;color:#183c32;outline-color:#c9a45d}
+.pil-plus-layout{display:block!important;padding:12px clamp(12px,2.5vw,24px) 18px}.pil-plus-nav{display:none!important}.pil-plus-main{width:100%!important;min-width:0!important}.pil-plus-panel{width:100%;min-height:300px;padding:clamp(12px,2.5vw,24px);border:1px solid #e2d8bd;border-radius:20px;background:#fffefa;box-shadow:0 7px 24px rgba(32,55,43,.06);animation:pilScreenIn .22s ease both}
+.pil-plus-panel h3{color:#0a493c;font-size:clamp(21px,3vw,29px);margin:0 0 10px}.pil-plus-panel h4{color:#174d40}.pil-plus-panel p,.pil-plus-panel li{line-height:1.8}.pil-plus-panel a{color:#12634e;text-underline-offset:3px}
+.pil-app-bottom{position:fixed;z-index:1000;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,1040px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border:1px solid #c9a45d;border-bottom:0;border-radius:18px 18px 0 0;background:#052e28;box-shadow:0 -8px 26px rgba(0,0,0,.14)}
+.pil-app-bottom button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;border:0;border-radius:12px;background:transparent;color:#f6efd9;cursor:pointer;font:inherit}.pil-app-bottom button span{font-size:21px;line-height:1.1}.pil-app-bottom button small{font-size:11px;font-weight:750}.pil-app-bottom button[aria-current="page"]{background:#c9a45d;color:#092f28}
+.pil-home-hero{background:radial-gradient(circle at 85% 15%,#d5bb7a30,transparent 32%),linear-gradient(125deg,#052e28,#0b5948)!important;border:1px solid #c9a45d!important;color:#fff!important}.pil-home-hero h3,.pil-home-hero p{color:#fff!important}.pil-home-hero .pil-home-eyebrow{color:#ead9ad}
+.pil-home-feature{border:1px solid #e1d4b4!important;border-radius:18px!important;background:#fff!important;box-shadow:0 7px 18px rgba(5,46,40,.07)!important}.pil-home-feature b,.pil-home-feature em{color:#0a493c!important}.pil-home-icon{background:#edf4ef!important;color:#0a493c!important}
+.pil-home-secondary,.pil-home-stats article,.pil-more-card,.pil-course-screen{border:1px solid #e2d8bd!important;border-radius:16px!important;background:#fffefa!important}
+.pil-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:18px}.pil-more-card{display:grid;gap:6px;align-content:start;text-align:start;padding:15px;min-height:124px;color:#173b32;cursor:pointer}.pil-more-card>span{font-size:24px}.pil-more-card b{color:#0a493c}.pil-more-card small{color:#65776d;line-height:1.5}
+.pil-course-screen{padding:16px;margin-bottom:14px}.pil-course-screen .pil-home-eyebrow{color:#9a793b}
+.pil-plus-panel .pilgrimage-lesson-area{display:grid;gap:12px;margin-top:14px}.pil-plus-panel .pilgrimage-step{border:1px solid #e0d7c2;border-radius:15px;background:#fffefa;overflow:hidden}.pil-plus-panel .pilgrimage-step summary{padding:15px 16px;color:#0b493d;font-weight:800;cursor:pointer}.pil-plus-panel .pilgrimage-step-content{padding:4px 16px 16px}.pil-plus-panel .pil-plus-lesson-actions button,.pil-plus-panel button{border-radius:12px}
+.pil-plus-panel .pil-plus-types article,.pil-plus-panel .pil-dua-card,.pil-plus-panel .pil-place-link,.pil-plus-panel .pil-plus-resource-list article{border-color:#e2d8bd!important;background:#fffefa!important}
+.pil-plus-panel .pil-dua-arabic,.pil-plus-panel [lang="ar"]{font-family:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;line-height:2}
+.pil-plus-panel [lang="ur"]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;line-height:2}
+.pil-plus-panel input,.pil-plus-panel select,.pil-plus-panel textarea{max-width:100%}
+.pil-plus-panel table{display:block;max-width:100%;overflow-x:auto}
+.pil-plus-panel *{min-width:0;overflow-wrap:anywhere}
+@keyframes pilScreenIn{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:560px){.pil-plus-shell{margin:0 -6px;border-radius:0;border-left:0;border-right:0}.pil-app-topbar{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:13px 11px;border-radius:0}.pil-back-button{padding:8px 9px}.pil-back-button span{display:none}.pil-app-heading .pil-plus-kicker{font-size:8px}.pil-app-heading h3{font-size:17px}.pil-plus-language select{max-width:86px;font-size:12px}.pil-app-search{padding:11px 12px 0}.pil-plus-layout{padding:10px 10px 16px}.pil-plus-panel{padding:13px;border-radius:15px}.pil-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pil-more-card{min-height:116px;padding:11px}.pil-app-bottom{border-radius:15px 15px 0 0}.pil-app-bottom button{min-height:50px}}
+@media(max-width:350px){.pil-more-grid{grid-template-columns:1fr}.pil-app-heading h3{font-size:15px}.pil-plus-language select{max-width:76px}}
+@media(prefers-reduced-motion:reduce){.pil-plus-panel{animation:none}}
