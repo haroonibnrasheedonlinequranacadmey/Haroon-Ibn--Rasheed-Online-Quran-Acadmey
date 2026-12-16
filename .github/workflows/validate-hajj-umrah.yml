@@ -91,5 +91,8 @@ jobs:
           for (const phrase of ['#052e28','#c9a45d','#fbf8ef','pil-lesson-pager']) {
             if (!plusCss.includes(phrase)) throw new Error('Missing luxury responsive styling: ' + phrase);
           }
+          if (plus.includes("nav.querySelector('.pil-plus-search span')")) throw new Error('Missing search-label node is still referenced');
+          if (!plus.includes('if(textSize)textSize.value') || !plus.includes('if(textSize)textSize.addEventListener')) throw new Error('Optional reading-size controls are not guarded');
+          if (!plus.includes('!options.replace')) throw new Error('Language changes may corrupt Back navigation history');
           console.log('Hajj & Umrah integration checks passed.');
           NODE
