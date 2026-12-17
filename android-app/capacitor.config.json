@@ -1,9 +1,9 @@
 {
-  "appId": "com.haroonibnrasheed.academy",
-  "appName": "Haroon Quran Academy",
+  "appId": "com.haroonibnrasheed.mishkatalbayan",
+  "appName": "Mishkat Al-Bayan",
   "webDir": "www",
   "server": {
-    "url": "https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/",
+    "url": "https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/little-muslim-learners/",
     "cleartext": false,
     "allowNavigation": [
       "haroonibnrasheedonlinequranacadmey.github.io"
