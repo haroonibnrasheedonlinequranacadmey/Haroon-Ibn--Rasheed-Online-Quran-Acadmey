@@ -1,21 +1,20 @@
 {
-  "name": "haroon-ibn-rasheed-academy",
+  "name": "mishkat-al-bayan-desktop",
   "version": "1.0.0",
-  "description": "Haroon Ibn Rasheed Online Quran Academy desktop app",
+  "description": "Mishkat Al-Bayan Quran and Islamic learning desktop app",
   "main": "main.js",
   "author": "Haroon Ibn Rasheed Online Quran Academy",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis --publish never",
-    "dist:mac": "electron-builder --mac dmg --publish never"
+    "dist:win": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
     "electron": "^35.0.0",
     "electron-builder": "^26.0.0"
   },
   "build": {
-    "appId": "com.haroonibnrasheed.academy",
-    "productName": "Haroon Ibn Rasheed Academy",
+    "appId": "com.haroonibnrasheed.mishkatalbayan",
+    "productName": "Mishkat Al-Bayan",
     "directories": {
       "output": "dist"
     },
@@ -32,23 +31,11 @@
           ]
         }
       ],
-      "artifactName": "Haroon-Academy-Windows-Setup.exe"
+      "artifactName": "Mishkat-Al-Bayan-Windows-Setup.exe"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
-    },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "universal"
-          ]
-        }
-      ],
-      "artifactName": "Haroon-Academy-macOS.dmg",
-      "category": "public.app-category.education"
     }
   }
 }
