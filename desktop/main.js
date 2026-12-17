@@ -1,14 +1,13 @@
 const { app, BrowserWindow, shell } = require("electron");
-const path = require("path");
-const ACADEMY_URL = "https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/";
+const MISHKAT_URL = "https://haroonibnrasheedonlinequranacadmey.github.io/Haroon-Ibn--Rasheed-Online-Quran-Acadmey/little-muslim-learners/";
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280, height: 850, minWidth: 900, minHeight: 650,
-    title: "Haroon Ibn Rasheed Online Quran Academy",
+    title: "Mishkat Al-Bayan",
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
-  win.loadURL(ACADEMY_URL);
+  win.loadURL(MISHKAT_URL);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("https://") && !url.includes("haroonibnrasheedonlinequranacadmey.github.io")) {
       shell.openExternal(url);
