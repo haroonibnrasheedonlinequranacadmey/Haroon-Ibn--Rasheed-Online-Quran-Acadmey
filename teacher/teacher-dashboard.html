@@ -699,7 +699,32 @@ body.dashboard .teacher-top-layout .card{
 }
 </style>
 
-<script src="../js/academy-settings.js"></script></head>
+<script src="../js/academy-settings.js"></script><style id="teacher-today-classes-visibility-fix">
+body.dashboard .table-wrap{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+body.dashboard #todayClassRows{visibility:visible!important;opacity:1!important}
+body.dashboard table.table{width:100%!important;min-width:980px!important;border-collapse:separate!important;border-spacing:0!important;table-layout:auto!important}
+body.dashboard table.table thead th{position:static!important;background:#edf6fa!important;color:#173d55!important;font-weight:800!important;white-space:nowrap!important}
+body.dashboard table.table tbody tr.class-row>td{background-color:inherit!important;color:#173d47!important;border-bottom:1px solid rgba(20,55,75,.12)!important;vertical-align:middle!important}
+body.dashboard table.table tbody tr.class-row.status-upcoming>td{background-color:#f8fcff!important}
+body.dashboard table.table tbody tr.class-row.status-active>td{background-color:#fff0f2!important}
+body.dashboard table.table tbody tr.class-row.status-late>td{background-color:#fff1ed!important}
+body.dashboard table.table tbody tr.class-row.status-student_joined>td{background-color:#f2edff!important}
+body.dashboard table.table tbody tr.class-row.status-completed>td{background-color:#eaf8ed!important}
+body.dashboard table.table tbody tr.class-row.status-absent>td{background-color:#eaf5fc!important}
+body.dashboard table.table tbody tr.class-row.status-on_leave>td,body.dashboard table.table tbody tr.class-row.status-cancelled>td{background-color:#f3f5f7!important}
+body.dashboard .status-pill{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:27px!important;padding:5px 10px!important;border-radius:999px!important;font-size:11px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap!important;border:1px solid currentColor!important;opacity:1!important}
+body.dashboard .status-pill.status-upcoming{background:#e8f5fb!important;color:#087f99!important}
+body.dashboard .status-pill.status-active{background:#ffe1e7!important;color:#a52848!important}
+body.dashboard .status-pill.status-late{background:#ffe4dc!important;color:#b42318!important}
+body.dashboard .status-pill.status-student_joined{background:#e8ddff!important;color:#6236a2!important}
+body.dashboard .status-pill.status-completed{background:#d9f3df!important;color:#23783a!important}
+body.dashboard .status-pill.status-absent{background:#dceefa!important;color:#155b91!important}
+body.dashboard .status-pill.status-on_leave,body.dashboard .status-pill.status-cancelled{background:#eceff2!important;color:#586574!important}
+body.dashboard .action-group{min-width:150px;max-width:260px;flex-wrap:wrap;align-items:center}body.dashboard .action-group>*{flex:0 0 auto}
+body.dashboard .lesson-modal{z-index:100500!important}body.dashboard .lesson-modal.show{display:flex!important;visibility:visible!important;opacity:1!important}
+@media(max-width:700px){body.dashboard table.table{min-width:980px!important}body.dashboard .action-group{flex-direction:row!important;min-width:150px}body.dashboard .action-group button,body.dashboard .action-group a{width:auto!important}}
+</style>
+</head>
 <body class="dashboard" data-page="teacher-dashboard"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="teacher-top-header">
 <div class="teacher-brand-row">
@@ -1752,7 +1777,8 @@ status,
 started_at,
 completed_at,
 student_joined_at,
-session_timezone
+session_timezone,
+lesson_name
 `)
 .in("schedule_id",scheduleIds)
 .eq("class_date",todayDate);
