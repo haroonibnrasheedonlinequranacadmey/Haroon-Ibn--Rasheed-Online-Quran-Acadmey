@@ -2501,19 +2501,12 @@ document.getElementById("scheduleForm").addEventListener("submit",async function
   }
   const classTime=String(hour24).padStart(2,"0")+":"+String(minute).padStart(2,"0")+":00";
 
-  let duplicateQuery=db.from("class_schedules").select("id")
-    .eq("teacher_id",teacherId).eq("student_id",studentId)
-    .eq("class_time",classTime).eq("active",true);
-  if(editingScheduleId)duplicateQuery=duplicateQuery.neq("id",editingScheduleId);
-  const duplicate=await duplicateQuery.limit(1);
-  if(duplicate.error){
-    showMsg("msg",duplicate.error.message,"error");
-    return;
-  }
-  if(duplicate.data?.length){
-    showMsg("msg","An active schedule already exists for this teacher, student and time.","error");
-    return;
-  }
+  // Do not block schedules using a teacher/student/time-only lookup here.
+  // It incorrectly treats classes on different weekdays as duplicates and
+  // does not understand back-to-back class boundaries. The database trigger
+  // prevent_recurring_class_overlap() is the authoritative overlap validator:
+  // it checks selected weekdays and real duration ranges, allowing 7:00-7:30
+  // followed by 7:30-8:00 while still preventing genuine overlaps.
 
   const scheduleData={
     teacher_id:teacherId,
@@ -2533,7 +2526,16 @@ document.getElementById("scheduleForm").addEventListener("submit",async function
     : await db.from("class_schedules").insert(scheduleData);
 
   if(result.error){
-    showMsg("msg",result.error.message,"error");
+    const overlapError =
+      result.error.code === "23P01" ||
+      /already has a class during the selected time/i.test(result.error.message || "");
+    showMsg(
+      "msg",
+      overlapError
+        ? "Schedule conflict: this teacher or student already has a class during this time on one or more selected days. Back-to-back 30-minute classes (for example, 7:00–7:30 and 7:30–8:00) are allowed."
+        : result.error.message,
+      "error"
+    );
     return;
   }
 
