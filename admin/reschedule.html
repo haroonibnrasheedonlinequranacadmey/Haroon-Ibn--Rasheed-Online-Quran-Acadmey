@@ -3,6 +3,13 @@
 <body><div class="admin-layout"><aside class="sidebar"><div class="brand">HR Admin<span>Haroon Ibn Rasheed Online Quran Academy</span></div><nav class="nav"><a href="dashboard.html">Dashboard</a><a href="students.html">Students</a><a href="teachers.html">Teachers</a><a href="schedule.html">Schedule</a><a href="classes.html">Classes</a><a href="attendance.html">Attendance</a><a href="leaves.html">Leaves</a><a class="active" href="reschedule.html">Reschedule Sessions</a><a href="payments.html">Payments</a><a href="financial-reports.html">Financial Reports</a><a href="../index.html">View Website</a><a href="#" onclick="adminLogout();return false">Logout</a></nav></aside>
 <main class="main"><div class="top"><div><h1>Reschedule Affected Classes</h1><p class="note">Approved teacher/student leave marks upcoming sessions as On Leave. Choose a new date; the server checks leave, holidays, teacher availability and teacher/student time conflicts before saving.</p></div><button class="btn" type="button" id="refresh">Refresh</button></div><div id="msg" class="msg" role="status" aria-live="polite"></div>
 <section class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Original Date</th><th>Teacher</th><th>Student</th><th>Course</th><th>Class Time</th><th>Status</th><th>New Date / Note</th></tr></thead><tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody></table></div></section>
+<section class="card" style="margin-top:18px">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+  <div><h2 style="margin:0 0 5px">Today's Shifted Classes</h2><p class="note">One-day time changes made by teachers. The recurring weekly class time stays unchanged and automatically returns on the next scheduled day.</p></div>
+  <button class="btn" type="button" id="refreshShifted">Refresh Shifted List</button>
+ </div>
+ <div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Teacher</th><th>Student</th><th>Course</th><th>Regular Time</th><th>Shifted Time</th><th>Status / Note</th><th>Changed By</th></tr></thead><tbody id="shiftedRows"><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
+</section>
 </main></div>
 <script>
 const $=id=>document.getElementById(id),safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -19,6 +26,7 @@ async function boot(){
 }
 async function loadRows(){
  message('Loading affected sessions…');
+ await loadShiftedRows();
  const r=await db.from('teacher_class_sessions').select('id,schedule_id,teacher_id,student_id,class_date,status,session_timezone,original_class_date,rescheduled_from,reschedule_note,status_note')
   .eq('academy_id',academyId).in('status',['on_leave','cancelled']).gte('class_date',today()).order('class_date',{ascending:true}).limit(200);
  if(r.error){message(r.error.message,true);$('rows').innerHTML='<tr><td colspan="7">Unable to load sessions.</td></tr>';return;}
@@ -44,6 +52,29 @@ async function loadRows(){
  }).join('');
  message(sessionCache.length+' affected session(s) loaded.');
 }
+async function loadShiftedRows(){
+ const box=$('shiftedRows');
+ const r=await db.from('teacher_class_sessions')
+  .select('id,schedule_id,teacher_id,student_id,class_date,status,original_class_time,rescheduled_class_time,rescheduled_at,rescheduled_by,reschedule_note,status_note')
+  .eq('academy_id',academyId).not('rescheduled_class_time','is',null)
+  .gte('class_date',today()).order('rescheduled_at',{ascending:false}).limit(100);
+ if(r.error){box.innerHTML='<tr><td colspan="8">Unable to load shifted classes: '+safe(r.error.message)+'</td></tr>';return;}
+ const list=r.data||[];
+ if(!list.length){box.innerHTML='<tr><td colspan="8">No shifted classes recorded today.</td></tr>';return;}
+ const scheduleIds=[...new Set(list.map(x=>x.schedule_id))];
+ const teacherIds=[...new Set(list.map(x=>x.teacher_id))],studentIds=[...new Set(list.map(x=>x.student_id))],actorIds=[...new Set(list.map(x=>x.rescheduled_by).filter(Boolean))];
+ const [sr,tr,st,pr]=await Promise.all([
+  db.from('class_schedules').select('id,course,class_time,duration_minutes').eq('academy_id',academyId).in('id',scheduleIds),
+  db.from('teachers').select('id,name,full_name').eq('academy_id',academyId).in('id',teacherIds),
+  db.from('students').select('id,full_name').eq('academy_id',academyId).in('id',studentIds),
+  actorIds.length?db.from('profiles').select('id,full_name').in('id',actorIds):Promise.resolve({data:[]})
+ ]);
+ const sm=new Map((sr.data||[]).map(x=>[x.id,x])),tm=new Map((tr.data||[]).map(x=>[x.id,x.full_name||x.name||'Teacher'])),stm=new Map((st.data||[]).map(x=>[x.id,x.full_name||'Student'])),pm=new Map((pr.data||[]).map(x=>[x.id,x.full_name||'Teacher']));
+ box.innerHTML=list.map(x=>{
+  const sch=sm.get(x.schedule_id)||{};
+  return '<tr><td>'+safe(x.class_date)+'</td><td>'+safe(tm.get(x.teacher_id)||'Teacher')+'</td><td>'+safe(stm.get(x.student_id)||'Student')+'</td><td>'+safe(sch.course||'Quran')+'</td><td>'+safe(String(x.original_class_time||sch.class_time||'—').slice(0,5))+'</td><td><strong style="color:#b91c1c">'+safe(String(x.rescheduled_class_time).slice(0,5))+'</strong></td><td><span style="display:inline-block;background:#fee2e2;color:#b91c1c;padding:4px 8px;border-radius:20px;font-weight:900;font-size:11px">SHIFTED TODAY</span><div class="note">'+safe(x.reschedule_note||x.status_note||'')+'</div></td><td>'+safe(pm.get(x.rescheduled_by)||'Teacher')+'</td></tr>';
+ }).join('');
+}
 async function reschedule(id){
  const date=$('date-'+id)?.value,note=$('note-'+id)?.value||'';
  if(!date){message('Choose a new class date.',true);return;}
@@ -55,6 +86,6 @@ async function reschedule(id){
  await loadRows();
 }
 $('rows').addEventListener('click',e=>{const button=e.target.closest('[data-reschedule]');if(button)reschedule(button.dataset.reschedule);});
-$('refresh').addEventListener('click',loadRows);boot();
+$('refresh').addEventListener('click',loadRows);$('refreshShifted').addEventListener('click',loadShiftedRows);boot();
 </script><script src="../js/admin-theme.js?v=20261213-readable"></script><script src="../js/admin-wallpaper.js?v=20261213-global"></script>
 </body></html>
