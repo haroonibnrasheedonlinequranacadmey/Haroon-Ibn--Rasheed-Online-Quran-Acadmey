@@ -2334,6 +2334,8 @@ async function loadDashboard(){
                           `
                             <a
                               class="join-btn"
+                              data-class-join="true"
+                              data-schedule-id="${escapeHTML(schedule.id)}"
                               href="${escapeHTML(
                                 schedule.google_meet_url
                               )}"
