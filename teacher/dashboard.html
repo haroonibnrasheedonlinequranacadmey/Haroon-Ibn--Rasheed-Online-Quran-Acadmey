@@ -1995,6 +1995,15 @@ now >= endClassOpens;
 // class only becomes Completed at its scheduled end time.
 if(session?.lesson_name && now >= classEnds){
   status = "completed";
+  if(session.status !== "completed" && session.id){
+    db.from("teacher_class_sessions")
+      .update({status:"completed",completed_at:classEnds.toUTC().toISO()})
+      .eq("id",session.id)
+      .eq("teacher_id",schedule.teacher_id)
+      .then(function(finishResult){
+        if(finishResult.error) console.warn("Class completion sync:",finishResult.error);
+      });
+  }
 }
 
 
