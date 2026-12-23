@@ -1799,15 +1799,13 @@ async function loadStudentSchedule(){
     if(scheduleIds.length){
       const sessionResult = await db
         .from("teacher_class_sessions")
-        .select("id,schedule_id,class_date,rescheduled_class_time,original_class_time,rescheduled_at,reschedule_note,status_note")
+        .select("id,schedule_id,class_date,rescheduled_class_time,original_class_time,rescheduled_at,reschedule_note,status_note,status,completed_at")
         .in("schedule_id",scheduleIds)
         .gte("class_date",today)
         .lte("class_date",lastDate);
       if(!sessionResult.error){
         (sessionResult.data || []).forEach(session => {
-          if(session.rescheduled_class_time){
-            shiftedSessionMap.set(String(session.schedule_id)+"|"+String(session.class_date).slice(0,10),session);
-          }
+          shiftedSessionMap.set(String(session.schedule_id)+"|"+String(session.class_date).slice(0,10),session);
         });
       }else{
         console.warn("One-day shifted class lookup:",sessionResult.error);
@@ -1817,16 +1815,20 @@ async function loadStudentSchedule(){
     occurrences.forEach(item => {
       const shifted = shiftedSessionMap.get(String(item.schedule.id)+"|"+String(item.baseDate).slice(0,10));
       if(!shifted) return;
-      const sourceTimezone = safeTimezone(item.schedule.schedule_timezone || BASE_TIMEZONE);
-      item.converted = convertOccurrence(
-        item.baseDate,
-        shifted.rescheduled_class_time,
-        sourceTimezone,
-        studentTimezone,
-        item.schedule.duration_minutes
-      );
-      item.shiftedToday = true;
-      item.shiftNote = shifted.reschedule_note || "";
+      item.sessionStatus = String(shifted.status || "").toLowerCase();
+      item.absentNote = shifted.status_note || "";
+      if(shifted.rescheduled_class_time){
+        const sourceTimezone = safeTimezone(item.schedule.schedule_timezone || BASE_TIMEZONE);
+        item.converted = convertOccurrence(
+          item.baseDate,
+          shifted.rescheduled_class_time,
+          sourceTimezone,
+          studentTimezone,
+          item.schedule.duration_minutes
+        );
+        item.shiftedToday = true;
+        item.shiftNote = shifted.reschedule_note || "";
+      }
     });
 
 
@@ -2024,19 +2026,14 @@ async function loadStudentSchedule(){
             let statusBadge = "";
 
 
-            if(isLive){
-
+            if(item.sessionStatus === "absent"){
               statusBadge = `
-
-                <span
-                  class="today-badge">
-
-                  LIVE
-
-                </span>
-
+                <span style="display:inline-block;background:#dbeafe;color:#1e40af;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:900;margin-left:7px">ABSENT</span>
               `;
-
+            }else if(isLive){
+              statusBadge = `
+                <span class="today-badge">LIVE</span>
+              `;
             }
 
 
@@ -2045,9 +2042,13 @@ async function loadStudentSchedule(){
             ========================================= */
 
             let actions = "";
+            if(item.sessionStatus === "absent"){
+              actions = '<span style="display:inline-block;padding:8px 12px;border-radius:7px;background:#dbeafe;color:#1e40af;font-size:12px;font-weight:800">Teacher marked you Absent</span>';
+            }
 
 
             if(
+              item.sessionStatus !== "absent" &&
               schedule.google_meet_url
             ){
 
@@ -2077,6 +2078,7 @@ async function loadStudentSchedule(){
             ========================================= */
 
             if(
+              item.sessionStatus !== "absent" &&
               schedule.classroom_code
             ){
 
