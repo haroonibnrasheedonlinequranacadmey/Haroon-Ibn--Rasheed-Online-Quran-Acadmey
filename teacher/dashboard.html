@@ -2281,7 +2281,12 @@ async function(scheduleId){
   );
   if(suggested === null) return;
   const newTime = String(suggested).trim();
-  if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(newTime)){
+  const timeParts = newTime.split(":");
+  const validTime = timeParts.length === 2 &&
+    timeParts[0].length === 2 && timeParts[1].length === 2 &&
+    Number.isInteger(Number(timeParts[0])) && Number(timeParts[0]) >= 0 && Number(timeParts[0]) <= 23 &&
+    Number.isInteger(Number(timeParts[1])) && Number(timeParts[1]) >= 0 && Number(timeParts[1]) <= 59;
+  if(!validTime){
     alert("Enter a valid 24-hour time such as 21:00.");
     return;
   }
