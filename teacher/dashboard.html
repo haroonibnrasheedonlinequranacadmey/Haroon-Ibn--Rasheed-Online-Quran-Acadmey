@@ -395,6 +395,34 @@
   font-weight:700;
 }
 
+
+/* Premium teacher lesson dialogs */
+.lesson-modal{backdrop-filter:blur(7px);background:rgba(4,20,38,.68);padding:clamp(10px,3vw,28px)}
+.lesson-modal-box{max-width:760px;border-radius:20px;border:1px solid #dce9ef;box-shadow:0 24px 80px rgba(0,20,40,.32)}
+.lesson-modal-header{background:linear-gradient(115deg,#062b4d,#087f9a 70%,#0aa6b8);padding:19px 24px}
+.lesson-modal-header h3{font-size:19px;font-weight:800;letter-spacing:.1px}
+.lesson-modal-body{padding:24px;background:linear-gradient(180deg,#fff 0%,#f7fbfd 100%)}
+.lesson-student-info{border:1px solid #cdeaf0;border-left:4px solid #0798b5;border-radius:12px;padding:13px 16px;line-height:1.8}
+#lessonForm{display:block}
+#lessonForm .lesson-row{gap:14px}
+#lessonForm .lesson-field{background:#fff;border:1px solid #e1edf1;border-radius:12px;padding:12px 13px;margin-bottom:14px;box-shadow:0 3px 12px rgba(9,54,75,.035)}
+#lessonForm .lesson-field label{color:#173d55;font-size:12px;letter-spacing:.2px}
+#lessonForm .lesson-field input,#lessonForm .lesson-field textarea{border:1px solid #d5e4e9;border-radius:9px;background:#fbfdfe;padding:11px 12px;outline:none;transition:border-color .18s,box-shadow .18s}
+#lessonForm .lesson-field input:focus,#lessonForm .lesson-field textarea:focus{border-color:#0798b5;box-shadow:0 0 0 3px rgba(7,152,181,.12)}
+#lessonForm .lesson-field textarea{min-height:82px}
+#lessonForm .performance-options{gap:9px}
+#lessonForm .performance-option label{border-radius:9px;padding:10px 14px}
+.lesson-submit-row{padding-top:12px;border-top:1px solid #e3edf0}
+.lesson-btn{border-radius:10px;padding:11px 19px;transition:transform .15s,filter .15s}
+.lesson-btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.lesson-btn.submit{background:linear-gradient(110deg,#087f9a,#0aa6b8);box-shadow:0 5px 14px rgba(8,127,154,.2)}
+.lesson-btn.cancel{background:#eaf1f4}
+#openLessonContent{background:transparent;border:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.open-lesson-line{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 15px;border:1px solid #dcebf0;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(8,48,70,.05);color:#123c53;font-weight:750;line-height:1.4}
+.open-lesson-number{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:#e5f6fa;color:#087f9a;display:grid;place-items:center;font-size:12px}
+.open-lesson-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.lesson-modal-box{max-height:calc(100dvh - 20px);overflow:auto;border-radius:16px}.lesson-modal-body{padding:15px}.lesson-modal-header{padding:15px 17px}#lessonForm .lesson-row{grid-template-columns:1fr}.lesson-submit-row{position:sticky;bottom:-15px;background:#f7fbfd;padding:12px 0 2px;z-index:2}.lesson-btn{flex:1}.open-lesson-line{min-height:48px}}
+
 @media(max-width:700px){
 
   .table-wrap{
@@ -1954,6 +1982,21 @@ getTeacherTimezone()
 const now =
 getTeacherNow();
 
+const classEnds =
+start.plus({minutes:duration});
+
+const endClassOpens =
+classEnds.minus({minutes:2});
+
+const canEndNow =
+now >= endClassOpens;
+
+// A lesson may be entered shortly before the end, but the
+// class only becomes Completed at its scheduled end time.
+if(session?.lesson_name && now >= classEnds){
+  status = "completed";
+}
+
 
 /*
   If teacher has NOT activated:
@@ -2039,7 +2082,9 @@ else if(status === "active"){
   actionHTML = `
     <div class="action-group">
       <span class="class-waiting">Waiting for student to join</span>
-      <button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>
+      ${canEndNow
+        ? `<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>`
+        : `<span class="class-waiting">End Class opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}</span>`}
       ${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
       ${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join Classroom</a>` : ""}
       <button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
@@ -2049,7 +2094,9 @@ else if(status === "active"){
 else if(status === "student_joined"){
   actionHTML = `
     <div class="action-group">
-      <button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>
+      ${canEndNow
+        ? `<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>`
+        : `<span class="class-waiting">End Class opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}</span>`}
       ${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
       ${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join Classroom</a>` : ""}
       <button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
@@ -2208,19 +2255,34 @@ async function(scheduleId){
 ===================================================== */
 
 window.teacherEndClass =
-function(
+async function(
 scheduleId,
 studentName,
 classInfo
 ){
+  const db = window.academyDB;
+  if(!db){ alert("Database connection is not ready."); return; }
+  const auth = await db.auth.getUser();
+  const user = auth?.data?.user;
+  if(auth?.error || !user){ alert("Please sign in again."); return; }
 
-openLessonModal(
-scheduleId,
-studentName,
-classInfo,
-"end"
-);
+  const result = await db.from("class_schedules")
+    .select("id,teacher_id,class_time,duration_minutes,schedule_timezone")
+    .eq("id",scheduleId).eq("teacher_id",user.id).maybeSingle();
+  if(result.error || !result.data){ alert("This class could not be verified."); return; }
 
+  const timezone = result.data.schedule_timezone || window.currentTeacherTimezone || "Asia/Karachi";
+  const classDate = new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  const startAt = getScheduleDateTime(classDate,result.data.class_time,timezone);
+  const endAt = startAt.plus({minutes:Number(result.data.duration_minutes || 30)});
+  const opensAt = endAt.minus({minutes:2});
+  const nowAt = luxon.DateTime.now().setZone(timezone);
+  if(nowAt < opensAt){
+    alert("End Class will be available at " + opensAt.toFormat("h:mm a") + ".");
+    return;
+  }
+
+  openLessonModal(scheduleId,studentName,classInfo,"end");
 };
 
 
@@ -2493,7 +2555,7 @@ try {
  if(auth?.error || !user){ throw new Error("Teacher login has expired. Please sign in again."); }
 
  const scheduleResult = await db.from("class_schedules")
-   .select("id,teacher_id,student_id,schedule_timezone")
+   .select("id,teacher_id,student_id,schedule_timezone,class_time,duration_minutes")
    .eq("id", scheduleId)
    .eq("teacher_id", user.id)
    .maybeSingle();
@@ -2504,11 +2566,18 @@ try {
  const classDate = new Intl.DateTimeFormat("en-CA", {
    timeZone: timezone, year:"numeric", month:"2-digit", day:"2-digit"
  }).format(new Date());
+ const nowDate = luxon.DateTime.now().setZone(timezone);
+ const classStart = getScheduleDateTime(classDate,scheduleResult.data.class_time,timezone);
+ const classEnd = classStart.plus({minutes:Number(scheduleResult.data.duration_minutes || 30)});
+ const endOpens = classEnd.minus({minutes:2});
+ if(nowDate < endOpens){
+   throw new Error("You can add the lesson and end this class from " + endOpens.toFormat("h:mm a") + ".");
+ }
  const now = new Date().toISOString();
 
  // Read today's existing class session first so we update it instead of creating duplicates.
  const existingResult = await db.from("teacher_class_sessions")
-   .select("id,started_at")
+   .select("id,started_at,status")
    .eq("schedule_id", scheduleId)
    .eq("teacher_id", user.id)
    .eq("class_date", classDate)
@@ -2521,9 +2590,11 @@ try {
    student_id: scheduleResult.data.student_id,
    class_date: classDate,
    session_timezone: timezone,
-   status: "completed",
+   status: nowDate >= classEnd
+     ? "completed"
+     : (existingResult.data?.status || "student_joined"),
    started_at: existingResult.data?.started_at || now,
-   completed_at: now,
+   completed_at: nowDate >= classEnd ? now : null,
    // Use the dedicated lesson columns. The current table does not have
    // legacy class/session/test columns, so do not send those fields.
    // Detailed lesson fields (added by lesson-columns.sql).
@@ -2556,7 +2627,24 @@ try {
  closeLessonModal();
  const form = document.getElementById("lessonForm");
  form?.reset();
- alert("Lesson saved successfully. You can open it later using Open Lesson.");
+ if(nowDate < classEnd){
+   const waitMs = Math.max(0,classEnd.toMillis()-Date.now());
+   window.setTimeout(async function(){
+     try{
+       const finishAt = classEnd.toUTC().toISO();
+       const finish = await db.from("teacher_class_sessions")
+         .update({status:"completed",completed_at:finishAt})
+         .eq("schedule_id",scheduleId)
+         .eq("teacher_id",user.id)
+         .eq("class_date",classDate);
+       if(finish.error) console.warn("Scheduled class completion:",finish.error);
+       if(typeof window.loadTeacherToday === "function") await window.loadTeacherToday();
+     }catch(finishError){ console.warn("Scheduled class completion skipped:",finishError); }
+   },waitMs);
+   alert("Lesson saved. This class will be marked Completed at " + classEnd.toFormat("h:mm a") + ".");
+ }else{
+   alert("Lesson saved and class completed successfully.");
+ }
  if(typeof window.loadTeacherToday === "function") await window.loadTeacherToday();
  return false;
 
@@ -2670,16 +2758,10 @@ async function(scheduleId, studentName){
       : `<div class="lesson-view-item"><small>Teacher Page URL</small><span>Not added</span></div>`;
 
     return `
-      <section class="lesson-view-box" style="margin-bottom:14px;padding:14px;">
-        <div class="lesson-view-item"><small>Lesson Date</small><strong>${esc(lesson.class_date || "—")}</strong></div>
-        <div class="lesson-view-item"><small>Lesson / Subject</small><strong>${esc(lessonName)}</strong></div>
-        <div class="lesson-view-item"><small>Juz Number</small><span>${esc(lesson.juz_number ?? "—")}</span></div>
-        <div class="lesson-view-item"><small>Page Number</small><span>${esc(pageNo ?? "—")}</span></div>
-        <div class="lesson-view-item"><small>Description</small><span>${esc(lesson.description || "—")}</span></div>
-        <div class="lesson-view-item"><small>Lesson Details</small><span>${esc(details)}</span></div>
-        <div class="lesson-view-item"><small>Student Performance</small><span>${esc(performance)}</span></div>
-        ${urlBlock}
-      </section>`;
+      <div class="open-lesson-line" title="${esc(lessonName)}">
+        <span class="open-lesson-number">${index+1}</span>
+        <span class="open-lesson-name">${esc(lessonName)}</span>
+      </div>`;
   }).join("");
  } catch(error){
   console.error("Open previous lesson error:", error);
