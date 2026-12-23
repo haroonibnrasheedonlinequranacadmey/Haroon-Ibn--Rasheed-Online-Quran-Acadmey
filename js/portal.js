@@ -90,6 +90,7 @@ function detectPortalPage(){
 
     const teacherPages = {
       dashboard:'teacher-dashboard',
+      'teacher-dashboard':'teacher-dashboard',
       students:'teacher-students',
       classes:'teacher-classes',
       schedule:'teacher-schedule',
@@ -4615,9 +4616,25 @@ async function runTeacherPage(g){
 
   if(page === 'teacher-dashboard'){
 
-    await loadTeacherDashboard(
-      g
-    );
+    /*
+      The dedicated teacher/dashboard.html page owns its
+      Today Classes renderer, End Class flow, status rules
+      and row colors. Do not run the legacy portal renderer
+      here: it rewrites the same table with static Upcoming
+      rows and Meet-only actions, hiding the newer controls.
+      Keep portal authentication, academy branding, shared
+      profile data and teacher timezone initialization.
+    */
+    const teacherTimezone = await getTeacherTimezone(g.s.user.id);
+
+    window.currentTeacherTimezone = teacherTimezone;
+    window.teacherTimezone = teacherTimezone;
+
+    localStorage.setItem('teacher_timezone', teacherTimezone);
+
+    document.dispatchEvent(new CustomEvent('teacherTimezoneReady',{
+      detail:{timezone:teacherTimezone}
+    }));
 
     return;
   }
