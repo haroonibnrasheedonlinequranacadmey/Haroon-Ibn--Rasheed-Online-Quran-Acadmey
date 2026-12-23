@@ -2090,17 +2090,17 @@ const rowClass =
 
 /* Inline cell colors guarantee the complete status row stays colored. */
 const statusPalette = {
-  upcoming:{row:"#e8f5fb",text:"#087f99"},
-  active:{row:"#ffe1e7",text:"#a52848"},
-  late:{row:"#ffe4dc",text:"#b42318"},
-  student_joined:{row:"#e8ddff",text:"#6236a2"},
-  completed:{row:"#d9f3df",text:"#23783a"},
-  absent:{row:"#dceefa",text:"#155b91"},
-  on_leave:{row:"#eceff2",text:"#586574"},
-  cancelled:{row:"#eceff2",text:"#586574"}
+  upcoming:{row:"#d6eff8",text:"#075b78"},
+  active:{row:"#ffd6df",text:"#9b1c3d"},
+  late:{row:"#ffddcf",text:"#a83212"},
+  student_joined:{row:"#e3d6ff",text:"#51258e"},
+  completed:{row:"#ccefd4",text:"#17652c"},
+  absent:{row:"#c9e6fa",text:"#104f80"},
+  on_leave:{row:"#e4e9ee",text:"#465463"},
+  cancelled:{row:"#e4e9ee",text:"#465463"}
 };
 const statusColors=statusPalette[status]||statusPalette.upcoming;
-const statusCellStyle="background:"+statusColors.row+" !important;color:#173d47 !important;border-bottom:1px solid rgba(20,55,75,.12) !important;";
+const statusCellStyle="background-color:"+statusColors.row+" !important;background:"+statusColors.row+" !important;color:#173d47 !important;border-bottom:1px solid rgba(20,55,75,.16) !important;";
 const statusBadgeStyle="display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap;border:1px solid "+statusColors.text+";background:"+statusColors.row+";color:"+statusColors.text+";";
 
 
