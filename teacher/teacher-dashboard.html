@@ -41,6 +41,16 @@
 .action-group a:hover{
   opacity:.9;
 }
+.action-group button:disabled{
+  opacity:.78;
+  cursor:not-allowed;
+  filter:saturate(.72);
+}
+.action-group .end-class-locked{
+  background:#c96a7b;
+  color:#fff;
+  border:1px solid #a94458;
+}
 
 .action-group .danger-action{
   background:#f18b82;
@@ -2009,14 +2019,14 @@ const rowClass =
 
 /* Inline cell colors guarantee the complete status row stays colored. */
 const statusPalette = {
-  upcoming:{row:"#d6eff8",text:"#075b78"},
-  active:{row:"#ffd6df",text:"#9b1c3d"},
-  late:{row:"#ffddcf",text:"#a83212"},
-  student_joined:{row:"#e3d6ff",text:"#51258e"},
-  completed:{row:"#ccefd4",text:"#17652c"},
-  absent:{row:"#c9e6fa",text:"#104f80"},
-  on_leave:{row:"#e4e9ee",text:"#465463"},
-  cancelled:{row:"#e4e9ee",text:"#465463"}
+  upcoming:{row:"#c5e7f5",text:"#075b78"},
+  active:{row:"#ffc1cc",text:"#8f1836"},
+  late:{row:"#ffd0bf",text:"#9b2c12"},
+  student_joined:{row:"#d8c5ff",text:"#51258e"},
+  completed:{row:"#bce8c7",text:"#17652c"},
+  absent:{row:"#b9dcf5",text:"#104f80"},
+  on_leave:{row:"#dce3ea",text:"#465463"},
+  cancelled:{row:"#dce3ea",text:"#465463"}
 };
 const statusColors=statusPalette[status]||statusPalette.upcoming;
 const statusCellStyle="background-color:"+statusColors.row+" !important;background:"+statusColors.row+" !important;color:#173d47 !important;border-bottom:1px solid rgba(20,55,75,.16) !important;";
@@ -2063,7 +2073,7 @@ else if(status === "active"){
       <span class="class-waiting">Waiting for student to join</span>
       ${canEndNow
         ? `<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>`
-        : `<span class="class-waiting">End Class opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}</span>`}
+        : `<button type="button" class="danger-action end-class-locked" disabled aria-disabled="true" title="End Class opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}">End Class · opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}</button>`}
       ${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
       ${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join Classroom</a>` : ""}
       <button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
