@@ -473,6 +473,13 @@
 
 }
 
+
+.shift-modal{display:none;position:fixed;inset:0;z-index:10020;background:rgba(7,20,35,.68);padding:16px;overflow:auto;align-items:center;justify-content:center}
+.shift-modal.show{display:flex}.shift-modal-card{width:100%;max-width:620px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 20px 65px rgba(0,0,0,.3);color:#173d47}
+.shift-modal-head{padding:18px 22px;background:#0b4968;color:#fff}.shift-modal-head h2{margin:0;font-size:20px}.shift-modal-head p{margin:6px 0 0;font-size:13px;opacity:.9}
+.shift-modal-body{padding:20px}.shift-info{padding:12px;background:#eef7fa;border-left:4px solid #0b9fbb;border-radius:8px;margin-bottom:16px;font-size:13px;line-height:1.6}
+.shift-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.shift-fields label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}.shift-fields input,.shift-fields select,.shift-fields textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbdde2;border-radius:8px;font:inherit;background:#fff;color:#173d47}.shift-fields textarea{min-height:76px;resize:vertical}.shift-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.shift-actions button{border:0;border-radius:8px;padding:10px 16px;font-weight:800;cursor:pointer}.shift-cancel{background:#e7eef0;color:#31515b}.shift-save{background:#0b9fbb;color:#fff}.shift-save:disabled{opacity:.6;cursor:wait}.shift-modal-foot{padding:0 20px 18px;color:#64748b;font-size:12px}@media(max-width:520px){.shift-fields{grid-template-columns:1fr}.shift-modal{padding:8px}}
+
 </style>
 <style id="teacher-top-header-style">
 /* ===== TEACHER HEADER ONLY =====
@@ -2275,31 +2282,36 @@ classInfo
    RESCHEDULE
 ===================================================== */
 
-window.teacherRescheduleClass = async function(scheduleId){
- const db=window.academyDB;
- if(!db){alert("Database connection is not ready. Please refresh the dashboard.");return;}
+let teacherShiftScheduleId=null;
+window.closeTeacherShiftModal=function(){document.getElementById("teacherShiftModal")?.classList.remove("show");};
+window.teacherRescheduleClass=async function(scheduleId){
+ const db=window.academyDB;if(!db){alert("Database connection is not ready. Refresh the page.");return;}
+ const auth=await db.auth.getUser(),user=auth?.data?.user;if(auth.error||!user){alert("Please sign in again.");return;}
+ const result=await db.from("class_schedules").select("id,teacher_id,student_id,class_time,duration_minutes,schedule_timezone,active,course").eq("id",scheduleId).eq("active",true).maybeSingle();
+ if(result.error||!result.data){alert("Could not load this class. Please refresh.");return;}
+ const schedule=result.data;teacherShiftScheduleId=scheduleId;
+ const zone=schedule.schedule_timezone||"Asia/Karachi";const now=luxon.DateTime.now().setZone(zone);
+ const dateInput=document.getElementById("teacherShiftDate");dateInput.min=now.toFormat("yyyy-MM-dd");dateInput.value=now.toFormat("yyyy-MM-dd");
+ let old=String(schedule.class_time||"").slice(0,5).split(":");let hh=Number(old[0]||"19"),mm=old[1]||"00";
+ const ap=hh>=12?"PM":"AM";hh=hh%12||12;
+ document.getElementById("teacherShiftHour").value=String(hh);document.getElementById("teacherShiftMinute").value=mm;
+ document.getElementById("teacherShiftAmPm").value=ap;document.getElementById("teacherShiftReason").value="";
+ document.getElementById("teacherShiftClassInfo").textContent=(schedule.course||"Quran Class")+" · Regular time: "+now.set({hour:Number(old[0]),minute:Number(mm)}).toFormat("h:mm a")+" · "+(schedule.duration_minutes||30)+" minutes. Select any date from today onward.";
+ document.getElementById("teacherShiftModal").classList.add("show");
+};
+window.saveTeacherShift=async function(){
+ const db=window.academyDB,id=teacherShiftScheduleId;if(!db||!id)return;
+ const date=document.getElementById("teacherShiftDate").value,hour=Number(document.getElementById("teacherShiftHour").value),minute=document.getElementById("teacherShiftMinute").value,ampm=document.getElementById("teacherShiftAmPm").value;
+ if(!date||!hour){alert("Please select the new class date and time.");return;}
+ const h24=(hour%12)+(ampm==="PM"?12:0),time=String(h24).padStart(2,"0")+":"+minute+":00";
+ const button=document.getElementById("teacherShiftSave");button.disabled=true;button.textContent="Saving…";
  try{
-  const auth=await db.auth.getUser(),user=auth?.data?.user;
-  if(auth.error||!user){alert("Your teacher session has expired. Please sign in again.");return;}
-  const result=await db.from("class_schedules")
-   .select("id,teacher_id,student_id,class_time,duration_minutes,schedule_timezone,active")
-   .eq("id",scheduleId).eq("active",true).maybeSingle();
-  if(result.error||!result.data){alert("Could not find this class. Refresh the dashboard and try again.");console.error("Reschedule lookup:",result.error);return;}
-  const schedule=result.data,zone=schedule.schedule_timezone||window.currentTeacherTimezone||"Asia/Karachi";
-  const classDate=luxon.DateTime.now().setZone(zone).toFormat("yyyy-MM-dd");
-  const originalTime=String(schedule.class_time||"").slice(0,5);
-  const suggested=prompt("RESCHEDULE MISSED CLASS\n\nYou can reschedule even after the scheduled start time has passed and the class shows Late.\nEnter a new time for TODAY in 24-hour format, e.g. 21:00.\nThe regular weekly schedule will not change.",originalTime);
-  if(suggested===null)return;
-  const newTime=String(suggested).trim(),p=newTime.split(":");
-  const valid=p.length===2&&p[0].length===2&&p[1].length===2&&Number.isInteger(Number(p[0]))&&Number(p[0])>=0&&Number(p[0])<=23&&Number.isInteger(Number(p[1]))&&Number(p[1])>=0&&Number(p[1])<=59;
-  if(!valid){alert("Enter a valid time such as 21:00.");return;}
-  if(newTime===originalTime){alert("Choose a new time different from the regular weekly time.");return;}
-  const note=prompt("Reason for rescheduling (shown to Admin):","Missed class - teacher rescheduled")||"";
-  const rpc=await db.rpc("teacher_shift_today_class",{p_schedule_id:scheduleId,p_class_date:classDate,p_new_time:newTime,p_note:note});
-  if(rpc.error){console.error("Reschedule RPC:",rpc.error);alert("Rescheduling failed: "+rpc.error.message);return;}
-  alert("Class successfully rescheduled to "+newTime+". The regular weekly schedule remains unchanged.");
+  const rpc=await db.rpc("teacher_reschedule_class_session",{p_schedule_id:id,p_class_date:date,p_new_time:time,p_note:document.getElementById("teacherShiftReason").value.trim()||null});
+  if(rpc.error)throw rpc.error;
+  window.closeTeacherShiftModal();alert("Class scheduled successfully for "+date+" at "+hour+":"+minute+" "+ampm+". The weekly schedule is unchanged.");
   await loadTeacherToday();
- }catch(error){console.error("Reschedule error:",error);alert("Unable to reschedule: "+(error?.message||"Unknown error"));}
+ }catch(error){console.error("Teacher reschedule:",error);alert("Unable to save this class: "+(error?.message||"Please try again."));}
+ finally{button.disabled=false;button.textContent="Save New Schedule";}
 };
 
 
