@@ -2564,7 +2564,15 @@ try {
    timeZone: timezone, year:"numeric", month:"2-digit", day:"2-digit"
  }).format(new Date());
  const nowDate = luxon.DateTime.now().setZone(timezone);
- const classStart = getScheduleDateTime(classDate,scheduleResult.data.class_time,timezone);
+ const shiftTimeResult = await db.from("teacher_class_sessions")
+   .select("rescheduled_class_time")
+   .eq("schedule_id",scheduleId)
+   .eq("teacher_id",user.id)
+   .eq("class_date",classDate)
+   .maybeSingle();
+ if(shiftTimeResult.error) throw shiftTimeResult.error;
+ const effectiveClassTime = shiftTimeResult.data?.rescheduled_class_time || scheduleResult.data.class_time;
+ const classStart = getScheduleDateTime(classDate,effectiveClassTime,timezone);
  const classEnd = classStart.plus({minutes:Number(scheduleResult.data.duration_minutes || 30)});
  const endOpens = classEnd.minus({minutes:2});
  if(nowDate < endOpens){
@@ -2574,7 +2582,7 @@ try {
 
  // Read today's existing class session first so we update it instead of creating duplicates.
  const existingResult = await db.from("teacher_class_sessions")
-   .select("id,started_at,status")
+   .select("id,started_at,status,rescheduled_class_time")
    .eq("schedule_id", scheduleId)
    .eq("teacher_id", user.id)
    .eq("class_date", classDate)
