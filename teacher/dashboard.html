@@ -895,6 +895,25 @@ Submit Lesson
 </div>
 </div>
 </div>
+<!-- ONE-DAY CLASS SHIFT MODAL -->
+<div class="shift-modal" id="teacherShiftModal" role="dialog" aria-modal="true" aria-labelledby="teacherShiftTitle">
+ <div class="shift-modal-card">
+  <div class="shift-modal-head"><h2 id="teacherShiftTitle">Reschedule This Class</h2><p>Choose a new date and time for this one class only.</p></div>
+  <div class="shift-modal-body">
+   <div class="shift-info" id="teacherShiftClassInfo">Loading class information…</div>
+   <div class="shift-fields">
+    <div><label for="teacherShiftDate">New class date</label><input id="teacherShiftDate" type="date" required></div>
+    <div><label for="teacherShiftHour">Hour</label><select id="teacherShiftHour"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></div>
+    <div><label for="teacherShiftMinute">Minute</label><select id="teacherShiftMinute"><option>00</option><option>15</option><option>30</option><option>45</option></select></div>
+    <div><label for="teacherShiftAmPm">AM / PM</label><select id="teacherShiftAmPm"><option>AM</option><option>PM</option></select></div>
+    <div style="grid-column:1/-1"><label for="teacherShiftReason">Reason (optional)</label><textarea id="teacherShiftReason" placeholder="Write a short reason…"></textarea></div>
+   </div>
+   <div class="shift-actions"><button type="button" class="shift-cancel" onclick="closeTeacherShiftModal()">Cancel</button><button type="button" class="shift-save" id="teacherShiftSave" onclick="saveTeacherShift()">Save New Schedule</button></div>
+  </div>
+  <div class="shift-modal-foot">Only this selected date will change. Your weekly recurring schedule remains unchanged.</div>
+ </div>
+</div>
+
 <!-- OPEN LESSON MODAL -->
 <div aria-hidden="true" class="lesson-modal" id="openLessonModal">
 <div class="lesson-modal-box">
@@ -2134,6 +2153,7 @@ else if(status === "completed"){
   actionHTML = `
     <div class="action-group">
       <button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
+      ${session?.lesson_name ? '' : `<button type="button" class="action-absent" onclick="teacherMarkStudentAbsent('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Mark Student Absent</button>`}
     </div>
   `;
 }
@@ -2296,6 +2316,31 @@ classInfo
 
 
 /* =====================================================
+   MARK STUDENT ABSENT
+===================================================== */
+window.teacherMarkStudentAbsent=async function(scheduleId,studentName){
+ const db=window.academyDB;if(!db){alert("Database connection is not ready.");return;}
+ if(!confirm("Mark "+(studentName||"this student")+" as Absent for this class?"))return;
+ try{
+  const auth=await db.auth.getUser(),user=auth?.data?.user;if(auth?.error||!user)throw new Error("Please sign in again.");
+  const sch=await db.from("class_schedules").select("id,teacher_id,student_id,schedule_timezone,class_time,duration_minutes").eq("id",scheduleId).eq("teacher_id",user.id).maybeSingle();
+  if(sch.error||!sch.data)throw sch.error||new Error("This class is not assigned to your account.");
+  const zone=sch.data.schedule_timezone||"Asia/Karachi";
+  const classDate=luxon.DateTime.now().setZone(zone).toFormat("yyyy-MM-dd");
+  const existing=await db.from("teacher_class_sessions").select("id,status,lesson_name").eq("schedule_id",scheduleId).eq("teacher_id",user.id).eq("class_date",classDate).maybeSingle();
+  if(existing.error)throw existing.error;
+  if(existing.data?.lesson_name)throw new Error("A lesson has already been submitted for this class. Attendance cannot be changed to Absent.");
+  const payload={schedule_id:scheduleId,teacher_id:user.id,student_id:sch.data.student_id,class_date:classDate,session_timezone:zone,status:"absent",completed_at:new Date().toISOString(),status_note:"Student marked absent by teacher"};
+  const saved=existing.data?.id
+   ? await db.from("teacher_class_sessions").update(payload).eq("id",existing.data.id).eq("teacher_id",user.id)
+   : await db.from("teacher_class_sessions").insert(payload);
+  if(saved.error)throw saved.error;
+  alert("Student marked Absent. The status will appear in the Student Portal.");
+  await loadTeacherToday();
+ }catch(error){console.error("Mark absent:",error);alert("Unable to mark absent: "+(error?.message||error));}
+};
+
+/* =====================================================
    RESCHEDULE
 ===================================================== */
 
@@ -2396,8 +2441,8 @@ loadTeacherToday();
 );
 
 
-window.loadTeacherTodayClasses =
-loadTeacherToday;
+window.loadTeacherToday = loadTeacherToday;
+window.loadTeacherTodayClasses = loadTeacherToday;
 
 
 /* =====================================================
