@@ -1932,8 +1932,11 @@ String(schedule.id)
 
 const now = getTeacherNow();
 
+const effectiveSchedule = session?.rescheduled_class_time
+  ? {...schedule,class_time:session.rescheduled_class_time}
+  : schedule;
 let status =
-resolveClassStatus(schedule, session, now);
+resolveClassStatus(effectiveSchedule, session, now);
 
 
 const duration =
@@ -1942,9 +1945,6 @@ schedule.duration_minutes || 30
 );
 
 
-const effectiveSchedule = session?.rescheduled_class_time
-  ? {...schedule,class_time:session.rescheduled_class_time}
-  : schedule;
 const timing = getScheduleTiming(effectiveSchedule, getTeacherNow());
 const teacherTime = formatTime(
   timing.classDate,
