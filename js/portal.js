@@ -4994,3 +4994,35 @@ if(
 
 /* Global floating message assistant */
 (function(){try{var base=document.currentScript&&document.currentScript.src; if(!base)return; var u=new URL("floating-messages.js",base); if(!document.querySelector("script[data-hr-floating-loader]")){var x=document.createElement("script");x.src=u.href;x.dataset.hrFloatingLoader="1";document.head.appendChild(x);}}catch(e){}})();
+
+
+/* Student Meet clicks: notify the teacher dashboard without blocking the Meet tab. */
+(function(){
+  window.markStudentClassJoined = async function(scheduleId){
+    const client = window.academyDB;
+    if(!client || !scheduleId) return;
+    try{
+      const result = await client.rpc("mark_student_class_joined",{
+        p_schedule_id:scheduleId
+      });
+      if(result.error){
+        console.warn("Class join status was not updated:",result.error.message);
+        return;
+      }
+      window.dispatchEvent(new CustomEvent("studentClassJoinRecorded",{
+        detail:{scheduleId:scheduleId,result:result.data}
+      }));
+    }catch(error){
+      console.warn("Class join status update failed:",error);
+    }
+  };
+
+  document.addEventListener("click",function(event){
+    const link = event.target && event.target.closest
+      ? event.target.closest("a[data-class-join][data-schedule-id]")
+      : null;
+    if(!link) return;
+    /* Do not prevent the default link: Google Meet must open immediately. */
+    window.markStudentClassJoined(link.getAttribute("data-schedule-id"));
+  },true);
+})();
