@@ -1836,89 +1836,20 @@ getTeacherNow();
 
 
 todaySchedules.forEach(function(schedule){
+  const session = sessionMap.get(String(schedule.id));
+  const status = resolveClassStatus(schedule, session, nowTeacher);
 
-const session =
-sessionMap.get(
-String(schedule.id)
-);
+  if(status === "completed"){
+    completedCount++;
+    return;
+  }
 
-const status =
-resolveClassStatus(schedule, session, nowTeacher);
+  if(status === "absent" || status === "on_leave" || status === "cancelled"){
+    return;
+  }
 
-
-if(status === "completed"){
-
-completedCount++;
-
-return;
-
-}
-
-
-if(
-status === "absent" ||
-status === "on_leave" ||
-status === "cancelled"
-){
-
-return;
-
-}
-
-
-if(status === "upcoming"){
-
-const start =
-getScheduleDateTime(
-todayDate,
-schedule.class_time,
-schedule.schedule_timezone
-).setZone(
-getTeacherTimezone()
-);
-
-
-if(nowTeacher >= start){
-
-lateCount++;
-
-}
-
-leftCount++;
-
-}
-
-
-if(
-session &&
-session.started_at
-){
-
-const start =
-getScheduleDateTime(
-todayDate,
-schedule.class_time,
-schedule.schedule_timezone
-).setZone(
-getTeacherTimezone()
-);
-
-const started =
-luxon.DateTime.fromISO(
-session.started_at
-).setZone(
-getTeacherTimezone()
-);
-
-
-if(started >= start){
-
-lateCount++;
-
-}
-
-}
-
+  if(status === "late") lateCount++;
+  leftCount++;
 });
 
 
