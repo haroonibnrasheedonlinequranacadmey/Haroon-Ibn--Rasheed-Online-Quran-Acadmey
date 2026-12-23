@@ -2142,7 +2142,7 @@ else if(status === "active"){
     <div class="action-group">
       <span class="class-waiting">Waiting for student to join</span>
       ${canEndNow
-        ? `<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>`
+        ? `<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button><button type="button" class="action-absent" onclick="teacherMarkStudentAbsent('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Mark Absent</button>`
         : `<button type="button" class="danger-action end-class-locked" disabled aria-disabled="true" title="End Class opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}">End Class · opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}</button>`}
       ${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
       ${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join Classroom</a>` : ""}
@@ -2154,7 +2154,7 @@ else if(status === "student_joined"){
   actionHTML = `
     <div class="action-group">
       ${canEndNow
-        ? `<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>`
+        ? `<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button><button type="button" class="action-absent" onclick="teacherMarkStudentAbsent('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Mark Absent</button>`
         : `<span class="class-waiting">End Class opens at ${escapeHTML(endClassOpens.toFormat("h:mm a"))}</span>`}
       ${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
       ${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join Classroom</a>` : ""}
