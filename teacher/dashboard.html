@@ -2258,55 +2258,54 @@ classInfo
    RESCHEDULE
 ===================================================== */
 
-window.teacherRescheduleClass =
-async function(scheduleId){
-  const db = window.academyDB;
-  if(!db){ alert("Database connection is not ready."); return; }
-  const auth = await db.auth.getUser();
-  const user = auth?.data?.user;
-  if(auth?.error || !user){ alert("Please sign in again."); return; }
+window.teacherRescheduleClass = async function(scheduleId){
+  const db=window.academyDB;
+  if(!db){alert("Database connection is not ready. Please refresh the dashboard.");return;}
+  try{
+    const auth=await db.auth.getUser(),user=auth?.data?.user;
+    if(auth.error||!user){alert("Your teacher session has expired. Please sign in again.");return;}
 
-  const result = await db.from("class_schedules")
-    .select("id,teacher_id,student_id,class_time,duration_minutes,schedule_timezone,active")
-    .eq("id",scheduleId).eq("teacher_id",user.id).eq("active",true).maybeSingle();
-  if(result.error || !result.data){ alert("This class could not be verified: " + (result.error?.message || "Not found")); return; }
+    // Do not filter by auth user UUID here: teacher_id may be the linked
+    // teacher-profile UUID. The database RPC below verifies ownership.
+    const result=await db.from("class_schedules")
+      .select("id,teacher_id,student_id,class_time,duration_minutes,schedule_timezone,active")
+      .eq("id",scheduleId).eq("active",true).maybeSingle();
+    if(result.error||!result.data){
+      alert("Could not find this class. Refresh the dashboard and try again.");
+      console.error("Reschedule schedule lookup:",result.error);
+      return;
+    }
 
-  const schedule = result.data;
-  const zone = schedule.schedule_timezone || window.currentTeacherTimezone || "Asia/Karachi";
-  const classDate = luxon.DateTime.now().setZone(zone).toFormat("yyyy-MM-dd");
-  const originalTime = String(schedule.class_time || "").slice(0,5);
-  const suggested = prompt(
-    "Shift ONLY today's class to what time?\nEnter 24-hour time, for example 21:00.\nThe regular weekly class time will remain " + originalTime + ".",
-    originalTime
-  );
-  if(suggested === null) return;
-  const newTime = String(suggested).trim();
-  const timeParts = newTime.split(":");
-  const validTime = timeParts.length === 2 &&
-    timeParts[0].length === 2 && timeParts[1].length === 2 &&
-    Number.isInteger(Number(timeParts[0])) && Number(timeParts[0]) >= 0 && Number(timeParts[0]) <= 23 &&
-    Number.isInteger(Number(timeParts[1])) && Number(timeParts[1]) >= 0 && Number(timeParts[1]) <= 59;
-  if(!validTime){
-    alert("Enter a valid 24-hour time such as 21:00.");
-    return;
+    const schedule=result.data;
+    const zone=schedule.schedule_timezone||window.currentTeacherTimezone||"Asia/Karachi";
+    const classDate=luxon.DateTime.now().setZone(zone).toFormat("yyyy-MM-dd");
+    const originalTime=String(schedule.class_time||"").slice(0,5);
+    const suggested=prompt(
+      "RESCHEDULE MISSED CLASS\n\nThis works even if the class start time has already passed and its status is Late.\nEnter the new time for TODAY in 24-hour format (example: 21:00).\nYour regular weekly schedule will not change.",
+      originalTime
+    );
+    if(suggested===null)return;
+    const newTime=String(suggested).trim(),parts=newTime.split(":");
+    const valid=parts.length===2&&parts[0].length===2&&parts[1].length===2&&
+      Number.isInteger(Number(parts[0]))&&Number(parts[0])>=0&&Number(parts[0])<=23&&
+      Number.isInteger(Number(parts[1]))&&Number(parts[1])>=0&&Number(parts[1])<=59;
+    if(!valid){alert("Enter a valid time such as 21:00.");return;}
+    if(newTime===originalTime){alert("Choose a new time different from the regular weekly time.");return;}
+    const note=prompt("Reason for rescheduling (shown to Admin):","Missed class - teacher rescheduled")||"";
+    const rpc=await db.rpc("teacher_shift_today_class",{
+      p_schedule_id:scheduleId,p_class_date:classDate,p_new_time:newTime,p_note:note
+    });
+    if(rpc.error){
+      console.error("Reschedule class RPC:",rpc.error);
+      alert("Rescheduling failed: "+rpc.error.message);
+      return;
+    }
+    alert("Class successfully rescheduled to "+newTime+". The regular weekly schedule remains unchanged.");
+    await loadTeacherToday();
+  }catch(error){
+    console.error("Reschedule class error:",error);
+    alert("Unable to reschedule this class: "+(error?.message||"Unknown error"));
   }
-  if(newTime === originalTime){
-    alert("This is already the regular class time.");
-    return;
-  }
-  const note = prompt("Optional note for Admin (for example: Student requested 9 PM):","") || "";
-  const rpc = await db.rpc("teacher_shift_today_class",{
-    p_schedule_id:scheduleId,
-    p_class_date:classDate,
-    p_new_time:newTime,
-    p_note:note
-  });
-  if(rpc.error){
-    alert("Unable to shift today's class: " + rpc.error.message);
-    return;
-  }
-  alert("Today's class has been shifted to " + newTime + ". The regular weekly schedule is unchanged.");
-  await loadTeacherToday();
 };
 
 
