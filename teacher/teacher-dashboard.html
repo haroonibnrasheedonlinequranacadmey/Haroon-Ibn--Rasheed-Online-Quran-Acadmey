@@ -699,31 +699,7 @@ body.dashboard .teacher-top-layout .card{
 }
 </style>
 
-<script src="../js/academy-settings.js"></script><style id="teacher-today-classes-visibility-fix">
-body.dashboard .table-wrap{display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-body.dashboard #todayClassRows{visibility:visible!important;opacity:1!important}
-body.dashboard table.table{width:100%!important;min-width:980px!important;border-collapse:separate!important;border-spacing:0!important;table-layout:auto!important}
-body.dashboard table.table thead th{position:static!important;background:#edf6fa!important;color:#173d55!important;font-weight:800!important;white-space:nowrap!important}
-body.dashboard table.table tbody tr.class-row>td{background-color:inherit!important;color:#173d47!important;border-bottom:1px solid rgba(20,55,75,.12)!important;vertical-align:middle!important}
-body.dashboard table.table tbody tr.class-row.status-upcoming>td{background-color:#f8fcff!important}
-body.dashboard table.table tbody tr.class-row.status-active>td{background-color:#fff0f2!important}
-body.dashboard table.table tbody tr.class-row.status-late>td{background-color:#fff1ed!important}
-body.dashboard table.table tbody tr.class-row.status-student_joined>td{background-color:#f2edff!important}
-body.dashboard table.table tbody tr.class-row.status-completed>td{background-color:#eaf8ed!important}
-body.dashboard table.table tbody tr.class-row.status-absent>td{background-color:#eaf5fc!important}
-body.dashboard table.table tbody tr.class-row.status-on_leave>td,body.dashboard table.table tbody tr.class-row.status-cancelled>td{background-color:#f3f5f7!important}
-body.dashboard .status-pill{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:27px!important;padding:5px 10px!important;border-radius:999px!important;font-size:11px!important;font-weight:800!important;line-height:1.2!important;white-space:nowrap!important;border:1px solid currentColor!important;opacity:1!important}
-body.dashboard .status-pill.status-upcoming{background:#e8f5fb!important;color:#087f99!important}
-body.dashboard .status-pill.status-active{background:#ffe1e7!important;color:#a52848!important}
-body.dashboard .status-pill.status-late{background:#ffe4dc!important;color:#b42318!important}
-body.dashboard .status-pill.status-student_joined{background:#e8ddff!important;color:#6236a2!important}
-body.dashboard .status-pill.status-completed{background:#d9f3df!important;color:#23783a!important}
-body.dashboard .status-pill.status-absent{background:#dceefa!important;color:#155b91!important}
-body.dashboard .status-pill.status-on_leave,body.dashboard .status-pill.status-cancelled{background:#eceff2!important;color:#586574!important}
-body.dashboard .action-group{min-width:150px;max-width:260px;flex-wrap:wrap;align-items:center}body.dashboard .action-group>*{flex:0 0 auto}
-body.dashboard .lesson-modal{z-index:100500!important}body.dashboard .lesson-modal.show{display:flex!important;visibility:visible!important;opacity:1!important}
-@media(max-width:700px){body.dashboard table.table{min-width:980px!important}body.dashboard .action-group{flex-direction:row!important;min-width:150px}body.dashboard .action-group button,body.dashboard .action-group a{width:auto!important}}
-</style>
+<script src="../js/academy-settings.js"></script>
 </head>
 <body class="dashboard" data-page="teacher-dashboard"><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="teacher-top-header">
@@ -1240,11 +1216,46 @@ return "upcoming";
 }
 
 
+function getScheduleTiming(schedule, referenceNow){
+  const zone = schedule.schedule_timezone || BASE_TIMEZONE;
+  const now = (referenceNow || getTeacherNow()).setZone(zone);
+  const classDate = now.toFormat("yyyy-MM-dd");
+  const start = getScheduleDateTime(classDate, schedule.class_time, zone);
+  const duration = Number(schedule.duration_minutes || 30);
+  return { zone, now, classDate, start, classEnds: start.plus({minutes:duration}), duration };
+}
+
+function resolveClassStatus(schedule, session, referenceNow){
+  const timing = getScheduleTiming(schedule, referenceNow);
+  let status = calculateStatus(session);
+
+  // A saved lesson completes only when the scheduled end has passed.
+  if(session?.lesson_name && timing.now.toMillis() >= timing.classEnds.toMillis()){
+    return "completed";
+  }
+
+  // A class with no activation is Late once its scheduled start has passed.
+  if(status === "upcoming" && timing.now.toMillis() >= timing.start.toMillis()){
+    return "late";
+  }
+
+  // Do not leave an unfinished active/joined session marked as running
+  // after its scheduled end; it needs the teacher's lesson/end action.
+  if(
+    (status === "active" || status === "student_joined") &&
+    timing.now.toMillis() >= timing.classEnds.toMillis()
+  ){
+    return "late";
+  }
+
+  return status;
+}
+
 function statusText(status){
 
 const map = {
 
-upcoming:"Not Active",
+upcoming:"Upcoming",
 active:"Ready - Waiting for Student",
 late:"Late",
 student_joined:"Running",
@@ -1525,8 +1536,7 @@ return;
 
 const uid = user.id;
 
-const todayDate = todayISO();
-const currentDay = todayName();
+const teacherNowForSchedule = getTeacherNow();
 
 
 /* =====================================================
@@ -1580,12 +1590,9 @@ scheduleResult.data || [];
 
 const todaySchedules =
 allSchedules.filter(function(schedule){
-
-return dayMatches(
-schedule.class_days,
-currentDay
-);
-
+  const scheduleZone = schedule.schedule_timezone || BASE_TIMEZONE;
+  const scheduleDay = teacherNowForSchedule.setZone(scheduleZone).toFormat("cccc");
+  return dayMatches(schedule.class_days, scheduleDay);
 });
 
 
@@ -1781,7 +1788,9 @@ session_timezone,
 lesson_name
 `)
 .in("schedule_id",scheduleIds)
-.eq("class_date",todayDate);
+.in("class_date",Array.from(new Set(todaySchedules.map(function(schedule){
+  return teacherNowForSchedule.setZone(schedule.schedule_timezone || BASE_TIMEZONE).toFormat("yyyy-MM-dd");
+}))));
 
 
 if(!sessionResult.error){
@@ -1834,7 +1843,7 @@ String(schedule.id)
 );
 
 const status =
-calculateStatus(session);
+resolveClassStatus(schedule, session, nowTeacher);
 
 
 if(status === "completed"){
@@ -1987,7 +1996,7 @@ String(schedule.id)
 
 
 let status =
-calculateStatus(session);
+resolveClassStatus(schedule, session, now);
 
 
 const duration =
@@ -1996,29 +2005,15 @@ schedule.duration_minutes || 30
 );
 
 
-const teacherTime =
-formatTime(
-todayDate,
-schedule.class_time,
-schedule.schedule_timezone
+const timing = getScheduleTiming(schedule, getTeacherNow());
+const teacherTime = formatTime(
+  timing.classDate,
+  schedule.class_time,
+  schedule.schedule_timezone
 );
-
-
-const start =
-getScheduleDateTime(
-todayDate,
-schedule.class_time,
-schedule.schedule_timezone
-).setZone(
-getTeacherTimezone()
-);
-
-
-const now =
-getTeacherNow();
-
-const classEnds =
-start.plus({minutes:duration});
+const start = timing.start.setZone(getTeacherTimezone());
+const now = getTeacherNow();
+const classEnds = timing.classEnds.setZone(getTeacherTimezone());
 
 const endClassOpens =
 classEnds.minus({minutes:2});
@@ -2028,7 +2023,7 @@ now >= endClassOpens;
 
 // A lesson may be entered shortly before the end, but the
 // class only becomes Completed at its scheduled end time.
-if(session?.lesson_name && now >= classEnds){
+if(session?.lesson_name && now.toMillis() >= classEnds.toMillis()){
   status = "completed";
   if(session.status !== "completed" && session.id){
     db.from("teacher_class_sessions")
@@ -2051,14 +2046,7 @@ if(session?.lesson_name && now >= classEnds){
   The system does NOT automatically activate.
 */
 
-if(
-status === "upcoming" &&
-now >= start
-){
-
-status = "late";
-
-}
+/* Status has already been resolved by resolveClassStatus(). */
 
 
 /* Keep the saved Ready or Running state; do not turn a running class into Late. */
