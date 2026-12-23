@@ -1795,7 +1795,11 @@ started_at,
 completed_at,
 student_joined_at,
 session_timezone,
-lesson_name
+lesson_name,
+rescheduled_class_time,
+original_class_time,
+rescheduled_at,
+reschedule_note
 `)
 .in("schedule_id",scheduleIds)
 .in("class_date",Array.from(new Set(todaySchedules.map(function(schedule){
@@ -1937,8 +1941,11 @@ String(schedule.id)
 
 const now = getTeacherNow();
 
+const effectiveSchedule = session?.rescheduled_class_time
+  ? {...schedule,class_time:session.rescheduled_class_time}
+  : schedule;
 let status =
-resolveClassStatus(schedule, session, now);
+resolveClassStatus(effectiveSchedule, session, now);
 
 
 const duration =
@@ -1947,10 +1954,10 @@ schedule.duration_minutes || 30
 );
 
 
-const timing = getScheduleTiming(schedule, getTeacherNow());
+const timing = getScheduleTiming(effectiveSchedule, getTeacherNow());
 const teacherTime = formatTime(
   timing.classDate,
-  schedule.class_time,
+  effectiveSchedule.class_time,
   schedule.schedule_timezone
 );
 const start = timing.start.setZone(getTeacherTimezone());
@@ -2111,7 +2118,7 @@ return `
 class="${rowClass}"
 data-schedule-id="${escapeHTML(schedule.id)}">
 
-<td style="${statusCellStyle}">${escapeHTML(teacherTime)}</td>
+<td style="${statusCellStyle}">${escapeHTML(teacherTime)}${session?.rescheduled_class_time ? '<div style="margin-top:4px;color:#b91c1c;font-size:11px;font-weight:900">SHIFTED TODAY</div>' : ''}</td>
 <td style="${statusCellStyle}"><strong>${escapeHTML(studentName)}</strong></td>
 <td style="${statusCellStyle}">${escapeHTML(course)}</td>
 <td style="${statusCellStyle}">${escapeHTML(duration + " min")}</td>
@@ -2252,26 +2259,26 @@ classInfo
    RESCHEDULE
 ===================================================== */
 
-window.teacherRescheduleClass =
-function(scheduleId){
-
-if(
-typeof window.openRescheduleClass ===
-"function"
-){
-
-window.openRescheduleClass(
-scheduleId
-);
-
-return;
-
-}
-
-alert(
-"Please use the Schedule page to reschedule this class."
-);
-
+window.teacherRescheduleClass = async function(scheduleId){
+  const db=window.academyDB;
+  if(!db){alert("Database connection is not ready.");return;}
+  const auth=await db.auth.getUser(),user=auth?.data?.user;
+  if(auth?.error||!user){alert("Please sign in again.");return;}
+  const result=await db.from("class_schedules").select("id,teacher_id,student_id,class_time,duration_minutes,schedule_timezone,active").eq("id",scheduleId).eq("teacher_id",user.id).eq("active",true).maybeSingle();
+  if(result.error||!result.data){alert("This class could not be verified: "+(result.error?.message||"Not found"));return;}
+  const schedule=result.data,zone=schedule.schedule_timezone||window.currentTeacherTimezone||"Asia/Karachi";
+  const classDate=luxon.DateTime.now().setZone(zone).toFormat("yyyy-MM-dd"),originalTime=String(schedule.class_time||"").slice(0,5);
+  const suggested=prompt("Shift ONLY today's class to what time? Enter 24-hour time, for example 21:00. The regular weekly class time will remain "+originalTime+".",originalTime);
+  if(suggested===null)return;
+  const newTime=String(suggested).trim(),parts=newTime.split(":");
+  const valid=parts.length===2&&parts[0].length===2&&parts[1].length===2&&Number.isInteger(Number(parts[0]))&&Number(parts[0])>=0&&Number(parts[0])<=23&&Number.isInteger(Number(parts[1]))&&Number(parts[1])>=0&&Number(parts[1])<=59;
+  if(!valid){alert("Enter a valid 24-hour time such as 21:00.");return;}
+  if(newTime===originalTime){alert("This is already the regular class time.");return;}
+  const note=prompt("Optional note for Admin (for example: Student requested 9 PM):","")||"";
+  const rpc=await db.rpc("teacher_shift_today_class",{p_schedule_id:scheduleId,p_class_date:classDate,p_new_time:newTime,p_note:note});
+  if(rpc.error){alert("Unable to shift today's class: "+rpc.error.message);return;}
+  alert("Today's class has been shifted to "+newTime+". The regular weekly schedule is unchanged.");
+  await loadTeacherToday();
 };
 
 
