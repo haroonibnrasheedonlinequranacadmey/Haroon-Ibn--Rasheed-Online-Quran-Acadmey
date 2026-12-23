@@ -2134,7 +2134,7 @@ async function(scheduleId){
   const today = todayISO();
   const scheduleResult = await db
     .from("class_schedules")
-    .select("id,teacher_id,student_id,class_time,duration_minutes,schedule_timezone,active")
+    .select("id,teacher_id,student_id,class_days,class_time,duration_minutes,schedule_timezone,active")
     .eq("id",scheduleId)
     .eq("teacher_id",user.id)
     .eq("active",true)
@@ -2142,6 +2142,10 @@ async function(scheduleId){
 
   if(scheduleResult.error){ alert("Schedule error: " + scheduleResult.error.message); return; }
   if(!scheduleResult.data){ alert("Class schedule not found or is inactive."); return; }
+  if(!dayMatches(scheduleResult.data.class_days,todayName())){
+    alert("This class is not scheduled for today.");
+    return;
+  }
 
   const schedule = scheduleResult.data;
   const duration = Number(schedule.duration_minutes || 30);
