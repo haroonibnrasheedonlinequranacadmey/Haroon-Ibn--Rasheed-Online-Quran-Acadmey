@@ -899,6 +899,8 @@ function createClassCard(schedule, session){
       joinButton = `
         <a
           class="join-button"
+          data-class-join="true"
+          data-schedule-id="${escapeHtml(schedule.id)}"
           href="${url}"
           target="_blank"
           rel="noopener noreferrer">
