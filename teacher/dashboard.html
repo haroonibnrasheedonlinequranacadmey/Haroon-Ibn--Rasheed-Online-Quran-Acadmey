@@ -2045,21 +2045,21 @@ if(status === "upcoming" || status === "late"){
     actionHTML = `
       <div class="action-group">
         <button type="button" class="activate-action" onclick="teacherActivateClass('${escapeHTML(schedule.id)}')">Activate Class</button>
-        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Reschedule</button>
+        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Shift Today</button>
       </div>
     `;
   }else if(now < activationOpens){
     actionHTML = `
       <div class="action-group">
         <span class="class-waiting">Activation opens at ${escapeHTML(activationOpens.toFormat("h:mm a"))}</span>
-        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Reschedule</button>
+        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Shift Today</button>
       </div>
     `;
   }else{
     actionHTML = `
       <div class="action-group">
         <span class="class-closed">Activation window closed</span>
-        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Reschedule</button>
+        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Shift Today</button>
       </div>
     `;
   }
