@@ -2264,30 +2264,11 @@ alert(
    REFRESH
 ===================================================== */
 
-let dashboardRefreshTimer = null;
-
-
-function startDashboardRefresh(){
-
-if(dashboardRefreshTimer){
-
-clearInterval(
-dashboardRefreshTimer
-);
-
-}
-
-dashboardRefreshTimer =
-setInterval(
-function(){
-
-loadTeacherToday();
-
-},
-5000
-);
-
-}
+/*
+  Today Classes loads once when the dashboard opens.
+  No automatic polling/reloading: teachers can refresh
+  manually with the browser Refresh button or F5.
+*/
 
 
 document.addEventListener(
@@ -2334,8 +2315,6 @@ function(){
 })();
 
 loadTeacherToday();
-
-startDashboardRefresh();
 
 },
 700
