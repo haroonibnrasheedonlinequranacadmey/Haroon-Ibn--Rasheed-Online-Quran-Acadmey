@@ -2038,7 +2038,6 @@ let actionHTML = "";
 
 
 const activationOpens = start.minus({minutes:5});
-const classEnds = start.plus({minutes:duration});
 const canActivateNow = now >= activationOpens && now < classEnds;
 const meet = safeURL(schedule.google_meet_url);
 const classroom = getClassroomURL(schedule.classroom_code);
