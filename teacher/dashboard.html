@@ -1916,6 +1916,7 @@ sessionMap.get(
 String(schedule.id)
 );
 
+const now = getTeacherNow();
 
 let status =
 resolveClassStatus(schedule, session, now);
@@ -1934,7 +1935,6 @@ const teacherTime = formatTime(
   schedule.schedule_timezone
 );
 const start = timing.start.setZone(getTeacherTimezone());
-const now = getTeacherNow();
 const classEnds = timing.classEnds.setZone(getTeacherTimezone());
 
 const endClassOpens =
