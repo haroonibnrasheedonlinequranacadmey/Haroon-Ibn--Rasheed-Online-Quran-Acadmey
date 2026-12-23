@@ -601,7 +601,7 @@ async function loadTeacherPage(){
       const course = courseMap.get(schedule.course_id) || "Quran Class";
       const dateText = schedule.class_date ? new Date(`${schedule.class_date}T00:00:00`).toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"short",day:"numeric"}) : "Date not set";
       const status = schedule.status || "scheduled";
-      const meetButton = schedule.meeting_link ? `<a class="meet-btn" href="${escapeHtml(schedule.meeting_link)}" target="_blank" rel="noopener">Join Class</a>` : "";
+      const meetButton = schedule.meeting_link ? `<a class="meet-btn" data-class-join="true" data-schedule-id="${escapeHtml(schedule.id)}" href="${escapeHtml(schedule.meeting_link)}" target="_blank" rel="noopener">Join Class</a>` : "";
       item.innerHTML = `
         <div class="schedule-top"><div class="course">${escapeHtml(course)}</div><div class="day">${escapeHtml(dateText)}</div></div>
         <div class="schedule-info"><span>👨‍🏫 ${escapeHtml(teacher.name || "Teacher")}</span><span>🕐 ${escapeHtml(schedule.start_time ? formatTime(schedule.start_time) : "Time not set")}${schedule.end_time ? ` - ${escapeHtml(formatTime(schedule.end_time))}` : ""}</span><span>● ${escapeHtml(status)}</span></div>
