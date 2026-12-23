@@ -2079,6 +2079,22 @@ student?.course ||
 const rowClass =
 "class-row status-" + status;
 
+/* Inline cell colors guarantee the complete status row stays colored. */
+const statusPalette = {
+  upcoming:{row:"#e8f5fb",text:"#087f99"},
+  active:{row:"#ffe1e7",text:"#a52848"},
+  late:{row:"#ffe4dc",text:"#b42318"},
+  student_joined:{row:"#e8ddff",text:"#6236a2"},
+  completed:{row:"#d9f3df",text:"#23783a"},
+  absent:{row:"#dceefa",text:"#155b91"},
+  on_leave:{row:"#eceff2",text:"#586574"},
+  cancelled:{row:"#eceff2",text:"#586574"}
+};
+const statusColors=statusPalette[status]||statusPalette.upcoming;
+const statusCellStyle="background:"+statusColors.row+" !important;color:#173d47 !important;border-bottom:1px solid rgba(20,55,75,.12) !important;";
+const statusBadgeStyle="display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.2;white-space:nowrap;border:1px solid "+statusColors.text+";background:"+statusColors.row+";color:"+statusColors.text+";";
+
+
 
 let actionHTML = "";
 
@@ -2158,40 +2174,14 @@ return `
 class="${rowClass}"
 data-schedule-id="${escapeHTML(schedule.id)}">
 
-<td>
-${escapeHTML(teacherTime)}
+<td style="${statusCellStyle}">${escapeHTML(teacherTime)}</td>
+<td style="${statusCellStyle}"><strong>${escapeHTML(studentName)}</strong></td>
+<td style="${statusCellStyle}">${escapeHTML(course)}</td>
+<td style="${statusCellStyle}">${escapeHTML(duration + " min")}</td>
+<td style="${statusCellStyle}">
+<span class="status-pill status-${escapeHTML(status)}" style="${statusBadgeStyle}">${escapeHTML(statusText(status))}</span>
 </td>
-
-<td>
-
-<strong>
-${escapeHTML(studentName)}
-</strong>
-
-</td>
-
-<td>
-${escapeHTML(course)}
-</td>
-
-<td>
-${escapeHTML(duration + " min")}
-</td>
-
-<td>
-
-<span
-class="status-pill status-${escapeHTML(status)}">
-
-${escapeHTML(statusText(status))}
-
-</span>
-
-</td>
-
-<td>
-${actionHTML}
-</td>
+<td style="${statusCellStyle}">${actionHTML}</td>
 
 </tr>
 
