@@ -47,6 +47,31 @@
   color:#07394a;
 }
 
+.action-group .activate-action{
+  background:#d97706;
+  color:#fff;
+}
+
+.action-group .class-waiting{
+  display:inline-block;
+  padding:7px 10px;
+  border-radius:7px;
+  background:#eef2f7;
+  color:#43536a;
+  font-size:12px;
+  font-weight:700;
+}
+
+.action-group .class-closed{
+  display:inline-block;
+  padding:7px 10px;
+  border-radius:7px;
+  background:#f3f4f6;
+  color:#6b7280;
+  font-size:12px;
+  font-weight:700;
+}
+
 .action-group .reschedule-action{
   background:#7bb9d9;
   color:#fff;
@@ -80,7 +105,7 @@
 }
 
 .class-row.status-student_joined{
-  background:#fff2a8;
+  background:#d9c8ff;
 }
 
 .class-row.status-completed{
@@ -125,8 +150,8 @@
 }
 
 .status-student_joined{
-  background:#fff2a8;
-  color:#735c00;
+  background:#d9c8ff;
+  color:#55319b;
 }
 
 .status-completed{
@@ -1167,9 +1192,9 @@ function statusText(status){
 const map = {
 
 upcoming:"Not Active",
-active:"Active",
+active:"Ready - Waiting for Student",
 late:"Late",
-student_joined:"Student Joined",
+student_joined:"Running",
 completed:"Completed",
 absent:"Absent",
 on_leave:"On Leave",
@@ -1690,9 +1715,6 @@ status,
 started_at,
 completed_at,
 student_joined_at,
-class,
-test,
-session,
 session_timezone
 `)
 .in("schedule_id",scheduleIds)
@@ -1952,36 +1974,7 @@ status = "late";
 }
 
 
-/*
-  If teacher DID activate:
-  - before scheduled time = Active / Pink
-  - at or after scheduled time = Late
-*/
-
-if(
-session &&
-session.started_at &&
-(
-status === "active" ||
-status === "student_joined"
-)
-){
-
-const started =
-luxon.DateTime.fromISO(
-session.started_at
-).setZone(
-getTeacherTimezone()
-);
-
-
-if(started >= start){
-
-status = "late";
-
-}
-
-}
+/* Keep the saved Ready or Running state; do not turn a running class into Late. */
 
 
 /*
@@ -2012,278 +2005,70 @@ const rowClass =
 let actionHTML = "";
 
 
-/* ===================================================
-   UPCOMING / LATE — NO ACTIVATE BUTTON
-   Show class actions immediately without requiring activation.
-=================================================== */
-
-if(
-(status === "upcoming" || status === "late") &&
-!session?.started_at
-){
-
+const activationOpens = start.minus({minutes:5});
+const classEnds = start.plus({minutes:duration});
+const canActivateNow = now >= activationOpens && now < classEnds;
 const meet = safeURL(schedule.google_meet_url);
 const classroom = getClassroomURL(schedule.classroom_code);
 
-actionHTML = `
-<div class="action-group">
-<button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>
-${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
-${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join with Classroom</a>` : ""}
-<button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
-<button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Reschedule</button>
-</div>
-`;
-
+if(status === "upcoming" || status === "late"){
+  if(canActivateNow){
+    actionHTML = `
+      <div class="action-group">
+        <button type="button" class="activate-action" onclick="teacherActivateClass('${escapeHTML(schedule.id)}')">Activate Class</button>
+        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Reschedule</button>
+      </div>
+    `;
+  }else if(now < activationOpens){
+    actionHTML = `
+      <div class="action-group">
+        <span class="class-waiting">Activation opens at ${escapeHTML(activationOpens.toFormat("h:mm a"))}</span>
+        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Reschedule</button>
+      </div>
+    `;
+  }else{
+    actionHTML = `
+      <div class="action-group">
+        <span class="class-closed">Activation window closed</span>
+        <button type="button" class="reschedule-action" onclick="teacherRescheduleClass('${escapeHTML(schedule.id)}')">Reschedule</button>
+      </div>
+    `;
+  }
 }
-
-
-/* ===================================================
-   ACTIVE
-   OR LATE AFTER TEACHER ACTIVATED
-=================================================== */
-
-else if(
-status === "active" ||
-(
-status === "late" &&
-session?.started_at
-)
-){
-
-const meet =
-safeURL(
-schedule.google_meet_url
-);
-
-const classroom =
-getClassroomURL(
-schedule.classroom_code
-);
-
-actionHTML = `
-
-<div class="action-group">
-
-<button
-type="button"
-class="danger-action"
-onclick="teacherEndClass(
-'${escapeHTML(schedule.id)}',
-'${escapeHTML(studentName)}',
-'${escapeHTML(course + " • " + teacherTime)}'
-)">
-End Class
-</button>
-
-${
-meet
-?
-`
-<a
-href="${escapeHTML(meet)}"
-target="_blank"
-rel="noopener"
-class="join-meeting">
-Join Meeting
-</a>
-`
-:
-""
+else if(status === "active"){
+  actionHTML = `
+    <div class="action-group">
+      <span class="class-waiting">Waiting for student to join</span>
+      <button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>
+      ${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
+      ${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join Classroom</a>` : ""}
+      <button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
+    </div>
+  `;
 }
-
-${
-classroom
-?
-`
-<a
-href="${escapeHTML(classroom)}"
-target="_blank"
-rel="noopener"
-class="join-classroom">
-Join Classroom
-</a>
-`
-:
-""
+else if(status === "student_joined"){
+  actionHTML = `
+    <div class="action-group">
+      <button type="button" class="danger-action" onclick="teacherEndClass('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}','${escapeHTML(course + " • " + teacherTime)}')">End Class</button>
+      ${meet ? `<a href="${escapeHTML(meet)}" target="_blank" rel="noopener" class="join-meeting">Join with Meet</a>` : ""}
+      ${classroom ? `<a href="${escapeHTML(classroom)}" target="_blank" rel="noopener" class="join-classroom">Join Classroom</a>` : ""}
+      <button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
+    </div>
+  `;
 }
-
-<button
-type="button"
-class="lesson-action"
-onclick="showOpenLessonModal(
-'${escapeHTML(schedule.id)}',
-'${escapeHTML(studentName)}'
-)">
-Open Lesson
-</button>
-
-</div>
-
-`;
-
-}
-
-
-/* ===================================================
-   STUDENT JOINED
-=================================================== */
-
-else if(
-status === "student_joined"
-){
-
-const meet =
-safeURL(
-schedule.google_meet_url
-);
-
-const classroom =
-getClassroomURL(
-schedule.classroom_code
-);
-
-actionHTML = `
-
-<div class="action-group">
-
-<button
-type="button"
-class="danger-action"
-onclick="teacherEndClass(
-'${escapeHTML(schedule.id)}',
-'${escapeHTML(studentName)}',
-'${escapeHTML(course + " • " + teacherTime)}'
-)">
-End Class
-</button>
-
-${
-meet
-?
-`
-<a
-href="${escapeHTML(meet)}"
-target="_blank"
-rel="noopener"
-class="join-meeting">
-Join Meeting
-</a>
-`
-:
-""
-}
-
-${
-classroom
-?
-`
-<a
-href="${escapeHTML(classroom)}"
-target="_blank"
-rel="noopener"
-class="join-classroom">
-Join Classroom
-</a>
-`
-:
-""
-}
-
-<button
-type="button"
-class="lesson-action"
-onclick="showOpenLessonModal(
-'${escapeHTML(schedule.id)}',
-'${escapeHTML(studentName)}'
-)">
-Open Lesson
-</button>
-
-</div>
-
-`;
-
-}
-
-
-/* ===================================================
-   COMPLETED
-=================================================== */
-
 else if(status === "completed"){
-
-actionHTML = `
-
-<div class="action-group">
-
-<button
-type="button"
-class="lesson-action"
-onclick="showOpenLessonModal(
-'${escapeHTML(schedule.id)}',
-'${escapeHTML(studentName)}'
-)">
-Open Lesson
-</button>
-
-</div>
-
-`;
-
+  actionHTML = `
+    <div class="action-group">
+      <button type="button" class="lesson-action" onclick="showOpenLessonModal('${escapeHTML(schedule.id)}','${escapeHTML(studentName)}')">Open Lesson</button>
+    </div>
+  `;
 }
-
-
-/* ===================================================
-   ABSENT
-=================================================== */
-
 else if(status === "absent"){
-
-actionHTML = `
-
-<div class="action-group">
-
-<span class="action-absent">
-Absent
-</span>
-
-</div>
-
-`;
-
+  actionHTML = `<div class="action-group"><span class="action-absent">Absent</span></div>`;
 }
-
-
-/* ===================================================
-   LEAVE / CANCELLED
-=================================================== */
-
-else if(
-status === "on_leave" ||
-status === "cancelled"
-){
-
-actionHTML = `
-
-<div class="action-group">
-
-<span class="action-done">
-${
-status === "on_leave"
-?
-"On Leave"
-:
-"Cancelled"
+else if(status === "on_leave" || status === "cancelled"){
+  actionHTML = `<div class="action-group"><span class="action-done">${status === "on_leave" ? "On Leave" : "Cancelled"}</span></div>`;
 }
-</span>
-
-</div>
-
-`;
-
-}
-
 
 return `
 
@@ -2341,136 +2126,76 @@ ${actionHTML}
 
 window.teacherActivateClass =
 async function(scheduleId){
+  if(!db) return;
+  const auth = await db.auth.getUser();
+  const user = auth?.data?.user;
+  if(!user){ alert("Teacher login required."); return; }
 
-if(!db)
-return;
+  const today = todayISO();
+  const scheduleResult = await db
+    .from("class_schedules")
+    .select("id,teacher_id,student_id,class_time,duration_minutes,schedule_timezone,active")
+    .eq("id",scheduleId)
+    .eq("teacher_id",user.id)
+    .eq("active",true)
+    .maybeSingle();
 
+  if(scheduleResult.error){ alert("Schedule error: " + scheduleResult.error.message); return; }
+  if(!scheduleResult.data){ alert("Class schedule not found or is inactive."); return; }
 
-const auth =
-await db.auth.getUser();
+  const schedule = scheduleResult.data;
+  const duration = Number(schedule.duration_minutes || 30);
+  const scheduledStart = getScheduleDateTime(today,schedule.class_time,schedule.schedule_timezone).setZone(getTeacherTimezone());
+  const now = getTeacherNow();
+  const opensAt = scheduledStart.minus({minutes:5});
+  const endsAt = scheduledStart.plus({minutes:duration});
 
-const user =
-auth?.data?.user;
+  if(now < opensAt || now >= endsAt){
+    alert("You can activate this class only from 5 minutes before its scheduled start until the end of its " + duration + "-minute duration.");
+    return;
+  }
 
+  const existingResult = await db
+    .from("teacher_class_sessions")
+    .select("id,status,student_joined_at")
+    .eq("schedule_id",scheduleId)
+    .eq("teacher_id",user.id)
+    .eq("class_date",today)
+    .maybeSingle();
 
-if(!user){
+  if(existingResult.error){ alert("Unable to check class status: " + existingResult.error.message); return; }
+  const existingStatus = String(existingResult.data?.status || "").toLowerCase();
+  if(existingStatus === "student_joined" || existingStatus === "completed"){
+    alert("This class has already started or been completed. It cannot be activated again.");
+    return;
+  }
+  if(existingStatus === "active"){
+    alert("This class is already activated and is waiting for the student.");
+    return;
+  }
 
-alert("Teacher login required.");
+  const result = await db
+    .from("teacher_class_sessions")
+    .upsert({
+      schedule_id:scheduleId,
+      teacher_id:user.id,
+      student_id:schedule.student_id,
+      class_date:today,
+      status:"active",
+      started_at:null,
+      student_joined_at:null,
+      completed_at:null,
+      session_timezone:getTeacherTimezone()
+    },{
+      onConflict:"schedule_id,class_date"
+    });
 
-return;
-
-}
-
-
-const today =
-todayISO();
-
-
-/*
-  Verify this schedule belongs to this teacher.
-*/
-
-const scheduleResult =
-await db
-.from("class_schedules")
-.select(`
-id,
-teacher_id,
-student_id,
-class_time,
-duration_minutes,
-schedule_timezone
-`)
-.eq("id",scheduleId)
-.eq("teacher_id",user.id)
-.maybeSingle();
-
-
-if(scheduleResult.error){
-
-alert(
-"Schedule error: " +
-scheduleResult.error.message
-);
-
-return;
-
-}
-
-
-if(!scheduleResult.data){
-
-alert("Class schedule not found.");
-
-return;
-
-}
-
-
-/*
-  IMPORTANT:
-
-  teacher_id IS NOW INCLUDED.
-
-  This fixes:
-
-  "new row violates row-level security
-   policy for table teacher_class_sessions"
-
-  Because the RLS policy requires:
-
-  teacher_id = auth.uid()
-*/
-
-
-const result =
-await db
-.from("teacher_class_sessions")
-.upsert(
-{
-schedule_id:scheduleId,
-
-teacher_id:user.id,
-
-student_id:
-scheduleResult.data.student_id,
-
-class_date:today,
-
-status:"active",
-
-started_at:
-new Date().toISOString(),
-
-session_timezone:
-getTeacherTimezone()
-
-},
-{
-onConflict:"schedule_id,class_date"
-}
-);
-
-
-if(result.error){
-
-console.error(
-"Activate class error:",
-result.error
-);
-
-alert(
-"Unable to activate class: " +
-result.error.message
-);
-
-return;
-
-}
-
-
-await loadTeacherToday();
-
+  if(result.error){
+    console.error("Activate class error:",result.error);
+    alert("Unable to activate class: " + result.error.message);
+    return;
+  }
+  await loadTeacherToday();
 };
 
 
@@ -2546,7 +2271,7 @@ function(){
 loadTeacherToday();
 
 },
-30000
+5000
 );
 
 }
