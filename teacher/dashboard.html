@@ -1612,6 +1612,26 @@ allSchedules.filter(function(schedule){
   return dayMatches(schedule.class_days, scheduleDay);
 });
 
+/* Include one-off shifted sessions even when their selected date is not a
+   normal weekly class day. This makes tomorrow/another weekday visible when
+   that date arrives, without changing class_schedules.class_days. */
+if(allSchedules.length){
+ const allIds=allSchedules.map(x=>x.id);
+ const dateSet=[...new Set(allSchedules.map(x=>teacherNowForSchedule.setZone(x.schedule_timezone||BASE_TIMEZONE).toFormat("yyyy-MM-dd")))];
+ const oneOff=await db.from("teacher_class_sessions").select("schedule_id,class_date,rescheduled_class_time")
+  .in("schedule_id",allIds).in("class_date",dateSet).not("rescheduled_class_time","is",null);
+ if(!oneOff.error){
+  const included=new Set(todaySchedules.map(x=>String(x.id)));
+  (oneOff.data||[]).forEach(session=>{
+   const schedule=allSchedules.find(x=>String(x.id)===String(session.schedule_id));
+   if(schedule && session.class_date===teacherNowForSchedule.setZone(schedule.schedule_timezone||BASE_TIMEZONE).toFormat("yyyy-MM-dd") && !included.has(String(schedule.id))){
+    todaySchedules.push(schedule);included.add(String(schedule.id));
+   }
+  });
+ }
+}
+
+
 
 /* =====================================================
    STUDENT NAME HELPER
