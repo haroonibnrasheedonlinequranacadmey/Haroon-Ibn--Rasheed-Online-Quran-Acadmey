@@ -1840,6 +1840,17 @@ session
 
 });
 
+// Sort today's timetable by the effective time. A one-day reschedule
+// moves the row to its new chronological position instead of leaving it
+// at the original weekly slot.
+todaySchedules.sort(function(a,b){
+  const sa=sessionMap.get(String(a.id));
+  const sb=sessionMap.get(String(b.id));
+  const ta=String(sa?.rescheduled_class_time || a.class_time || "").slice(0,5);
+  const tb=String(sb?.rescheduled_class_time || b.class_time || "").slice(0,5);
+  return ta.localeCompare(tb);
+});
+
 
 /* =====================================================
    SUMMARY
@@ -1855,7 +1866,10 @@ getTeacherNow();
 
 todaySchedules.forEach(function(schedule){
   const session = sessionMap.get(String(schedule.id));
-  const status = resolveClassStatus(schedule, session, nowTeacher);
+  const effectiveSchedule = session?.rescheduled_class_time
+    ? {...schedule,class_time:session.rescheduled_class_time}
+    : schedule;
+  const status = resolveClassStatus(effectiveSchedule, session, nowTeacher);
 
   if(status === "completed"){
     completedCount++;
