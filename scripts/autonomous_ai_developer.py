@@ -43,7 +43,7 @@ def eligible(path):
     p = Path(path)
     if p.suffix != ".js" or not any(path.startswith(root + "/") for root in ALLOWED_ROOTS):
         return False
-    if any(part in p.name.lower() for part in DENIED_NAME_PARTS):
+    if any(part in path.lower() for part in DENIED_NAME_PARTS):
         return False
     if any(x in path.lower() for x in ("/vendor/", "/node_modules/", "/dist/")):
         return False
@@ -53,7 +53,7 @@ def gather():
     files = []
     total = 0
     for base in ALLOWED_ROOTS:
-        for p in sorted(Path(base).rglob("*.js")) if Path(base).exists() else []:
+        for p in (sorted(Path(base).rglob("*.js")) if Path(base).exists() else []):
             rel = p.as_posix()
             if not eligible(rel) or not p.is_file() or p.stat().st_size > 14000:
                 continue
