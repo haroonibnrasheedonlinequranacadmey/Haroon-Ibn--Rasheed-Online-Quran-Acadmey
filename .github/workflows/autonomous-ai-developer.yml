@@ -1,0 +1,86 @@
+name: 24/7 Autonomous AI Developer
+
+on:
+  schedule:
+    # 02:17 Pakistan Standard Time (UTC+5)
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: autonomous-ai-developer
+  cancel-in-progress: false
+
+jobs:
+  daily-maintenance:
+    name: Daily AI code review and improvement
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate agent script syntax
+        run: python -m py_compile scripts/autonomous_ai_developer.py
+
+      - name: Run AI developer (free Gemini API quota)
+        id: agent
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            {
+              echo "## Autonomous AI Developer"
+              echo "The daily runner is active, but AI coding is paused because the repository secret `GEMINI_API_KEY` has not been added."
+              echo "Add a free-tier Gemini API key in Settings → Secrets and variables → Actions, then run this workflow again."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python scripts/autonomous_ai_developer.py
+
+      - name: Validate changed JavaScript
+        if: steps.agent.outputs.changed == 'true'
+        run: |
+          while IFS= read -r file; do
+            [ -z "$file" ] || node --check "$file"
+          done < changed-files.txt
+
+      - name: Create isolated branch and draft pull request
+        if: steps.agent.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_DATE: ${{ github.run_id }}
+          SUMMARY: ${{ steps.agent.outputs.summary }}
+        run: |
+          set -euo pipefail
+          BRANCH="ai/daily-maintenance-${RUN_DATE}-${RUN_NUMBER}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          while IFS= read -r file; do
+            [ -z "$file" ] || git add -- "$file"
+          done < changed-files.txt
+          git commit -m "chore(ai): daily maintenance improvements"
+          git push origin "$BRANCH"
+          gh pr create --draft --base "${GITHUB_REF_NAME:-main}" --head "$BRANCH" \
+            --title "AI maintenance: daily improvements" \
+            --body "Automated, limited-scope changes proposed by the repository's AI maintenance agent.\n\n**Summary:** $SUMMARY\n\nJavaScript syntax checks passed. Review the diff and run the application tests before merging. This workflow never deploys or modifies Supabase."
