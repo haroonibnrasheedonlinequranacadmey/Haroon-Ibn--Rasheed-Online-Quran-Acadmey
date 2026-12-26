@@ -1792,6 +1792,39 @@ async function loadStudentSchedule(){
         6
       );
 
+    // Apply teacher-confirmed dated reschedules to the student's timetable.
+    // The recurring weekly schedule remains unchanged.
+    const scheduleIds = schedules.map(item => item.id).filter(Boolean);
+    if(scheduleIds.length){
+      const sessionStart = getDateAfter(today,-2);
+      const sessionEnd = getDateAfter(lastDate,2);
+      const shiftedResult = await db.from("teacher_class_sessions")
+        .select("id,schedule_id,student_id,class_date,rescheduled_from,rescheduled_class_time,original_class_time,reschedule_note,status,status_note")
+        .in("schedule_id",scheduleIds).in("student_id",[studentId])
+        .not("rescheduled_class_time","is",null)
+        .gte("class_date",sessionStart).lte("class_date",sessionEnd);
+      if(shiftedResult.error){
+        console.warn("Student shifted sessions:",shiftedResult.error);
+      }else{
+        (shiftedResult.data || []).forEach(session => {
+          const schedule = schedules.find(item => String(item.id) === String(session.schedule_id));
+          if(!schedule || !session.class_date || !session.rescheduled_class_time) return;
+          const originalDate = String(session.rescheduled_from || session.class_date).slice(0,10);
+          const newDate = String(session.class_date).slice(0,10);
+          for(let i=occurrences.length-1;i>=0;i--){
+            if(String(occurrences[i].schedule.id) === String(schedule.id) &&
+               String(occurrences[i].baseDate).slice(0,10) === originalDate) occurrences.splice(i,1);
+          }
+          const sourceTimezone = safeTimezone(schedule.schedule_timezone || BASE_TIMEZONE);
+          const converted = convertOccurrence(newDate,session.rescheduled_class_time,sourceTimezone,studentTimezone,schedule.duration_minutes);
+          occurrences.push({schedule:schedule,baseDate:newDate,converted:converted,shiftedToday:true,
+            shiftedFromTime:session.original_class_time || schedule.class_time,
+            shiftNote:session.reschedule_note || session.status_note || ""});
+        });
+        occurrences.sort((a,b) => a.converted.utcDate - b.converted.utcDate);
+      }
+    }
+
 
     /* ===============================================
        GROUP BY LOCAL DAY
@@ -2085,6 +2118,7 @@ async function loadStudentSchedule(){
                     ${safeHtml(
                       item.converted.time
                     )}
+                    ${item.shiftedToday ? '<span style="display:inline-block;margin-left:7px;padding:4px 8px;border-radius:999px;background:#fff7ed;color:#9a3412;font-size:10px;font-weight:900">TIME / DATE CHANGED BY TEACHER</span>' : ""}
 
                     ${
                       isToday
@@ -2155,6 +2189,8 @@ async function loadStudentSchedule(){
                     ""
                   }
 
+
+                  ${item.shiftedToday ? '<div class="class-duration" style="color:#9a3412;font-weight:700">This class was rescheduled by your teacher. Previous time: ' + safeHtml(item.shiftedFromTime || "—") + (item.shiftNote ? '<br>' + safeHtml(item.shiftNote) : '') + '</div>' : ''}
 
                   <div
                     class="class-duration">
