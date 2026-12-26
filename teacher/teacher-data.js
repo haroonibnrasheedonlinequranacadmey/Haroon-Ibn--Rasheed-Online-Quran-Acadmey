@@ -103,11 +103,25 @@
     if(!document.getElementById('classRows') || document.body.dataset.page!=='teacher-attendance') return;
     const rows=document.getElementById('classRows'); rows.innerHTML='<tr><td colspan="7" style="text-align:center;padding:28px">Loading attendance…</td></tr>';
     try{
-      const ctx=await teacherContext(); setHeader(ctx); const map=await studentMap(ctx); const r=await db.from('teacher_class_sessions').select('id,schedule_id,teacher_id,student_id,class_date,status,started_at,completed_at,student_joined_at,class,test,session,session_timezone').in('teacher_id',ctx.ids).order('class_date',{ascending:false}).limit(200);
+      const ctx=await teacherContext(); setHeader(ctx); const map=await studentMap(ctx); const r=await db.from('teacher_class_sessions').select('id,schedule_id,teacher_id,student_id,class_date,status,status_note,started_at,completed_at,student_joined_at,class,test,session,session_timezone').in('teacher_id',ctx.ids).order('class_date',{ascending:false}).limit(200);
       if(r.error) throw r.error; const sessions=r.data||[];
       if(!sessions.length){rows.innerHTML='<tr><td colspan="7" style="text-align:center;padding:28px">No attendance records found yet.</td></tr>';return;}
-      rows.innerHTML=sessions.map(x=>{const st=map.get(String(x.student_id));const status=x.status||'Scheduled';return `<tr><td>${fmtDate(x.class_date)}</td><td>${fmtTime(x.started_at||'')}</td><td><strong>${esc(st?.full_name||'Student')}</strong><br><small>${esc(st?.phone||st?.email||'')}</small></td><td>${esc(st?.course||'—')}</td><td><strong>${esc(status)}</strong></td><td><button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="present">Present</button> <button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="absent">Absent</button></td><td>${esc(x.class||x.session||'—')}</td></tr>`;}).join('');
-      rows.querySelectorAll('.teacher-mark-att').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;const rr=await db.from('teacher_class_sessions').update({status:btn.dataset.status}).eq('id',btn.dataset.id).in('teacher_id',ctx.ids);btn.disabled=false;if(rr.error) alert(rr.error.message);else loadAttendance();}));
+      rows.innerHTML=sessions.map(x=>{const st=map.get(String(x.student_id));const status=x.status||'Scheduled';return `<tr><td>${fmtDate(x.class_date)}</td><td>${fmtTime(x.started_at||'')}</td><td><strong>${esc(st?.full_name||'Student')}</strong><br><small>${esc(st?.phone||st?.email||'')}</small></td><td>${esc(st?.course||'—')}</td><td><strong>${esc(status==='on_leave'?'On Leave':status)}</strong>${x.status_note?`<br><small>${esc(x.status_note)}</small>`:''}</td><td><button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="present">Present</button> <button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="absent">Absent</button> <button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="on_leave">Leave</button></td><td>${esc(x.class||x.session||'—')}</td></tr>`;}).join('');
+      rows.querySelectorAll('.teacher-mark-att').forEach(btn=>btn.addEventListener('click',async()=>{
+        btn.disabled=true;
+        try{
+          const session=sessions.find(x=>String(x.id)===String(btn.dataset.id));
+          if(!session) throw new Error('Attendance session not found.');
+          const status=btn.dataset.status;
+          const label=status==='on_leave'?'On Leave':status.charAt(0).toUpperCase()+status.slice(1);
+          const note='Teacher marked student '+label.toLowerCase()+'.';
+          const rr=await db.from('teacher_class_sessions').update({status,status_note:note}).eq('id',session.id).in('teacher_id',ctx.ids);
+          if(rr.error) throw rr.error;
+          const ar=await db.from('attendance').upsert({schedule_id:session.schedule_id,student_id:session.student_id,teacher_id:ctx.user.id,status,notes:note},{onConflict:'schedule_id,student_id'});
+          if(ar.error) throw ar.error;
+          await loadAttendance();
+        }catch(e){alert(e.message||'Unable to save attendance.');btn.disabled=false;}
+      }));
     }catch(e){rows.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:28px;color:#991b1b">${esc(e.message||'Unable to load attendance.')}</td></tr>`;}
   }
 
