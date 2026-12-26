@@ -1455,6 +1455,7 @@ function buildOccurrences(
         occurrences.push({
 
           schedule:schedule,
+          baseDate:[baseDate.year,String(baseDate.month).padStart(2,"0"),String(baseDate.day).padStart(2,"0")].join("-"),
           instant:instant,
           localParts:localParts,
           localDate:localDate,
@@ -2183,6 +2184,64 @@ async function loadDashboard(){
             7
           );
 
+        // Use the same dated session record as the teacher panel so a
+        // confirmed shift appears in the student's dashboard as well.
+        const studentTodayParts = getDateParts(new Date(), studentTimeZone);
+        const shiftStart = addDays(studentTodayParts.year, studentTodayParts.month, studentTodayParts.day, -2);
+        const shiftEnd = addDays(studentTodayParts.year, studentTodayParts.month, studentTodayParts.day, 10);
+        const dateKey = p => [p.year,String(p.month).padStart(2,"0"),String(p.day).padStart(2,"0")].join("-");
+        const shiftedSessionsResult = await db
+          .from("teacher_class_sessions")
+          .select("id,schedule_id,student_id,class_date,rescheduled_from,rescheduled_class_time,original_class_time,reschedule_note,status,status_note")
+          .eq("student_id", studentId)
+          .not("rescheduled_class_time", "is", null)
+          .gte("class_date", dateKey(shiftStart))
+          .lte("class_date", dateKey(shiftEnd));
+
+        if(shiftedSessionsResult.error){
+          console.warn("Student dashboard shifted classes:", shiftedSessionsResult.error);
+        }else{
+          (shiftedSessionsResult.data || []).forEach(shiftedSession => {
+            const schedule = schedules.find(item => String(item.id) === String(shiftedSession.schedule_id));
+            if(!schedule || !shiftedSession.class_date || !shiftedSession.rescheduled_class_time) return;
+            const originalDate = String(shiftedSession.rescheduled_from || shiftedSession.class_date).slice(0,10);
+            const newDate = String(shiftedSession.class_date).slice(0,10);
+
+            for(let i=occurrences.length-1;i>=0;i--){
+              if(String(occurrences[i].schedule.id) === String(schedule.id) &&
+                 String(occurrences[i].baseDate || "") === originalDate){
+                occurrences.splice(i,1);
+              }
+            }
+
+            const dateParts = newDate.split("-").map(Number);
+            if(dateParts.length !== 3 || dateParts.some(n => !Number.isFinite(n))) return;
+            const timeParts = String(shiftedSession.rescheduled_class_time).split(":").map(Number);
+            const sourceZone = safeTimeZone(schedule.schedule_timezone || DEFAULT_SCHEDULE_TIMEZONE);
+            const shiftedInstant = zonedDateTimeToUTC(
+              dateParts[0],dateParts[1],dateParts[2],
+              timeParts[0] || 0,timeParts[1] || 0,timeParts[2] || 0,
+              sourceZone
+            );
+            const localParts = getDateParts(shiftedInstant, studentTimeZone);
+            const localDate = new Date(Date.UTC(localParts.year,localParts.month-1,localParts.day));
+            const localDateKeyValue = [localParts.year,String(localParts.month).padStart(2,"0"),String(localParts.day).padStart(2,"0")].join("-");
+            occurrences.push({
+              schedule:schedule,
+              baseDate:newDate,
+              instant:shiftedInstant,
+              localParts:localParts,
+              localDate:localDate,
+              localDateKey:localDateKeyValue,
+              localTime:formatLocalTime(shiftedInstant,studentTimeZone),
+              shiftedToday:true,
+              shiftedFromTime:shiftedSession.original_class_time || schedule.class_time,
+              shiftNote:shiftedSession.reschedule_note || shiftedSession.status_note || ""
+            });
+          });
+          occurrences.sort((a,b) => a.instant - b.instant);
+        }
+
         const now =
           new Date();
 
@@ -2259,8 +2318,15 @@ async function loadDashboard(){
                     <div class="today-class">
 
                       <div class="today-label">
-                        Today's Class
+                        ${item.shiftedToday ? "Class Time Changed by Teacher" : "Today's Class"}
                       </div>
+                      ${item.shiftedToday ? (
+                        '<div style="margin:6px 0;padding:8px 10px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:12px;font-weight:700">Updated class time: ' +
+                        escapeHTML(item.localTime) +
+                        (item.shiftedFromTime ? ' · Previous time: ' + escapeHTML(item.shiftedFromTime) : '') +
+                        (item.shiftNote ? '<br>' + escapeHTML(item.shiftNote) : '') +
+                        '</div>'
+                      ) : ''}
 
                       <div class="today-course">
                         ${escapeHTML(
@@ -2442,17 +2508,10 @@ async function loadDashboard(){
                         </strong>
 
                         <span>
-
-                          ${escapeHTML(
-                            item.localTime
-                          )}
-
+                          ${escapeHTML(item.localTime)}
                           ·
-
-                          ${escapeHTML(
-                            teacherName
-                          )}
-
+                          ${escapeHTML(teacherName)}
+                          ${item.shiftedToday ? " · TIME CHANGED BY TEACHER" : ""}
                         </span>
 
                       </div>
