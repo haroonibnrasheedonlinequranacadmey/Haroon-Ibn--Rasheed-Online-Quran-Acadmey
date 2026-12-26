@@ -2151,6 +2151,10 @@ onclick="showOpenLessonModal(
 )">
 Open Lesson
 </button>
+<button type="button" style="background:#4d9ed8;color:#fff;border:0;border-radius:7px;padding:7px 10px;font-weight:800;cursor:pointer" onclick="teacherMarkClassStatus('${escapeHTML(schedule.id)}','absent')">Mark Absent</button>
+<button type="button" style="background:#8b7bb9;color:#fff;border:0;border-radius:7px;padding:7px 10px;font-weight:800;cursor:pointer" onclick="teacherMarkClassStatus('${escapeHTML(schedule.id)}','on_leave')">Mark Leave</button>
+<button type="button" style="background:#4d9ed8;color:#fff;border:0;border-radius:7px;padding:7px 10px;font-weight:800;cursor:pointer" onclick="teacherMarkClassStatus('${escapeHTML(schedule.id)}','absent')">Mark Absent</button>
+<button type="button" style="background:#8b7bb9;color:#fff;border:0;border-radius:7px;padding:7px 10px;font-weight:800;cursor:pointer" onclick="teacherMarkClassStatus('${escapeHTML(schedule.id)}','on_leave')">Mark Leave</button>
 
 </div>
 
@@ -2508,6 +2512,50 @@ await loadTeacherToday();
 
 };
 
+
+/* =====================================================
+   RECORD STUDENT ATTENDANCE — ABSENT / LEAVE
+===================================================== */
+
+window.teacherMarkClassStatus = async function(scheduleId, attendanceStatus){
+  if(!["absent","on_leave"].includes(attendanceStatus)) return;
+  const auth=await db.auth.getUser();
+  const user=auth?.data?.user;
+  if(auth.error || !user){alert("Teacher login required.");return;}
+  const today=todayISO();
+  const scheduleResult=await db.from("class_schedules")
+    .select("id,teacher_id,student_id,course")
+    .eq("id",scheduleId).eq("teacher_id",user.id).maybeSingle();
+  if(scheduleResult.error || !scheduleResult.data){
+    alert("Unable to verify this class: "+(scheduleResult.error?.message||"Class not found"));
+    return;
+  }
+  const schedule=scheduleResult.data;
+  const label=attendanceStatus==="absent"?"Absent":"On Leave";
+  if(!confirm("Mark this student as "+label+" for this class?")) return;
+  const note=attendanceStatus==="absent"?"Teacher marked student absent.":"Teacher marked student on leave.";
+  const sessionResult=await db.from("teacher_class_sessions")
+    .upsert({
+      schedule_id:scheduleId,teacher_id:user.id,student_id:schedule.student_id,
+      class_date:today,status:attendanceStatus,status_note:note,
+      session_timezone:getTeacherTimezone()
+    },{onConflict:"schedule_id,class_date"});
+  if(sessionResult.error){
+    alert("Could not update class status: "+sessionResult.error.message);
+    return;
+  }
+  const attendanceResult=await db.from("attendance").upsert({
+    schedule_id:scheduleId,student_id:schedule.student_id,teacher_id:user.id,
+    status:attendanceStatus,notes:note
+  },{onConflict:"schedule_id,student_id"});
+  if(attendanceResult.error){
+    console.error("Attendance history save failed:",attendanceResult.error);
+    alert("Class status was updated, but attendance history could not be saved: "+attendanceResult.error.message);
+    await loadTeacherToday();
+    return;
+  }
+  await loadTeacherToday();
+};
 
 /* =====================================================
    END CLASS
