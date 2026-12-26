@@ -64,7 +64,7 @@ My Attendance | Haroon Ibn Rasheed Online Quran Academy
 
 .attendance-stats{
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(5,minmax(0,1fr));
   gap:14px;
   margin-bottom:20px;
 }
@@ -221,6 +221,11 @@ My Attendance | Haroon Ibn Rasheed Online Quran Academy
 .status-late{
   background:#fef3c7;
   color:#92400e;
+}
+
+.status-leave{
+  background:#ede9fe;
+  color:#5b21b6;
 }
 
 .status-other{
@@ -514,6 +519,22 @@ Late attendance
 
 </div>
 
+<div class="attendance-stat">
+
+<div class="stat-label">
+On Leave
+</div>
+
+<div class="stat-value" id="leaveClasses">
+—
+</div>
+
+<div class="stat-sub">
+Teacher recorded leave
+</div>
+
+</div>
+
 </div>
 
 <div class="percentage-card">
@@ -688,6 +709,16 @@ function attendanceStatus(status){
 
   }
 
+  if(value === "on_leave" || value === "leave"){
+
+    return `
+      <span class="status-badge status-leave">
+        On Leave
+      </span>
+    `;
+
+  }
+
   return `
     <span class="status-badge status-other">
       ${safeAttendanceHtml(status || "Unknown")}
@@ -714,6 +745,9 @@ async function loadAttendance(){
   const lateEl =
     document.getElementById("lateClasses");
 
+  const leaveEl =
+    document.getElementById("leaveClasses");
+
   const percentageEl =
     document.getElementById("attendancePercentage");
 
@@ -736,6 +770,7 @@ async function loadAttendance(){
   presentEl.textContent = "—";
   absentEl.textContent = "—";
   lateEl.textContent = "—";
+  leaveEl.textContent = "—";
 
   percentageEl.textContent = "0%";
   progressEl.style.width = "0%";
@@ -835,6 +870,7 @@ async function loadAttendance(){
       presentEl.textContent = "0";
       absentEl.textContent = "0";
       lateEl.textContent = "0";
+      leaveEl.textContent = "0";
 
       percentageEl.textContent = "0%";
       progressEl.style.width = "0%";
@@ -871,6 +907,7 @@ async function loadAttendance(){
     let present = 0;
     let absent = 0;
     let late = 0;
+    let onLeave = 0;
 
 
     attendance.forEach(record => {
@@ -891,6 +928,9 @@ async function loadAttendance(){
       else if(status === "late"){
         late++;
       }
+      else if(status === "on_leave" || status === "leave"){
+        onLeave++;
+      }
 
     });
 
@@ -901,10 +941,11 @@ async function loadAttendance(){
     const attended =
       present + late;
 
+    const eligibleClasses = Math.max(0,total - onLeave);
     const percentage =
-      total
+      eligibleClasses
         ? Math.round(
-            (attended / total) * 100
+            (attended / eligibleClasses) * 100
           )
         : 0;
 
@@ -913,6 +954,7 @@ async function loadAttendance(){
     presentEl.textContent = present;
     absentEl.textContent = absent;
     lateEl.textContent = late;
+    leaveEl.textContent = onLeave;
 
     percentageEl.textContent =
       percentage + "%";
