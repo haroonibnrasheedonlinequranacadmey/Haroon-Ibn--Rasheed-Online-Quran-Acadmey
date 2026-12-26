@@ -1462,6 +1462,7 @@ await db
 id,
 teacher_id,
 student_id,
+academy_id,
 course,
 class_days,
 class_time,
@@ -2407,6 +2408,7 @@ await db
 id,
 teacher_id,
 student_id,
+academy_id,
 class_time,
 duration_minutes,
 schedule_timezone
@@ -2536,7 +2538,7 @@ window.teacherMarkClassStatus = async function(scheduleId, attendanceStatus){
     return;
   }
   const attendanceResult=await db.from("attendance").upsert({
-    schedule_id:scheduleId,student_id:schedule.student_id,teacher_id:user.id,
+    schedule_id:scheduleId,student_id:schedule.student_id,teacher_id:user.id,academy_id:schedule.academy_id,
     status:attendanceStatus,notes:note
   },{onConflict:"schedule_id,student_id"});
   if(attendanceResult.error){
