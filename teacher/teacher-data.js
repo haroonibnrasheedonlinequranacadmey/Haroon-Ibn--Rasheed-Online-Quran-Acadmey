@@ -37,7 +37,7 @@
   async function schedules(ctx){
     const rows=[]; const seen=new Set();
     for(const tid of ctx.ids){
-      const r=await db.from('class_schedules').select('id,teacher_id,student_id,course,class_days,class_time,duration_minutes,google_meet_url,classroom_code,active,schedule_timezone').eq('teacher_id',tid).order('class_time',{ascending:true});
+      const r=await db.from('class_schedules').select('id,teacher_id,student_id,academy_id,course,class_days,class_time,duration_minutes,google_meet_url,classroom_code,active,schedule_timezone').eq('teacher_id',tid).order('class_time',{ascending:true});
       if(!r.error) (r.data||[]).forEach(x=>{ if(!seen.has(x.id)){seen.add(x.id);rows.push(x);} });
     }
     return rows;
@@ -103,7 +103,7 @@
     if(!document.getElementById('classRows') || document.body.dataset.page!=='teacher-attendance') return;
     const rows=document.getElementById('classRows'); rows.innerHTML='<tr><td colspan="7" style="text-align:center;padding:28px">Loading attendance…</td></tr>';
     try{
-      const ctx=await teacherContext(); setHeader(ctx); const map=await studentMap(ctx); const r=await db.from('teacher_class_sessions').select('id,schedule_id,teacher_id,student_id,class_date,status,status_note,started_at,completed_at,student_joined_at,class,test,session,session_timezone').in('teacher_id',ctx.ids).order('class_date',{ascending:false}).limit(200);
+      const ctx=await teacherContext(); setHeader(ctx); const map=await studentMap(ctx); const r=await db.from('teacher_class_sessions').select('id,schedule_id,teacher_id,student_id,academy_id,class_date,status,status_note,started_at,completed_at,student_joined_at,class,test,session,session_timezone').in('teacher_id',ctx.ids).order('class_date',{ascending:false}).limit(200);
       if(r.error) throw r.error; const sessions=r.data||[];
       if(!sessions.length){rows.innerHTML='<tr><td colspan="7" style="text-align:center;padding:28px">No attendance records found yet.</td></tr>';return;}
       rows.innerHTML=sessions.map(x=>{const st=map.get(String(x.student_id));const status=x.status||'Scheduled';return `<tr><td>${fmtDate(x.class_date)}</td><td>${fmtTime(x.started_at||'')}</td><td><strong>${esc(st?.full_name||'Student')}</strong><br><small>${esc(st?.phone||st?.email||'')}</small></td><td>${esc(st?.course||'—')}</td><td><strong>${esc(status==='on_leave'?'On Leave':status)}</strong>${x.status_note?`<br><small>${esc(x.status_note)}</small>`:''}</td><td><button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="present">Present</button> <button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="absent">Absent</button> <button type="button" class="btn-small teacher-mark-att" data-id="${esc(x.id)}" data-status="on_leave">Leave</button></td><td>${esc(x.class||x.session||'—')}</td></tr>`;}).join('');
@@ -117,7 +117,7 @@
           const note='Teacher marked student '+label.toLowerCase()+'.';
           const rr=await db.from('teacher_class_sessions').update({status,status_note:note}).eq('id',session.id).in('teacher_id',ctx.ids);
           if(rr.error) throw rr.error;
-          const ar=await db.from('attendance').upsert({schedule_id:session.schedule_id,student_id:session.student_id,teacher_id:ctx.user.id,status,notes:note},{onConflict:'schedule_id,student_id'});
+          const ar=await db.from('attendance').upsert({schedule_id:session.schedule_id,student_id:session.student_id,teacher_id:ctx.user.id,academy_id:session.academy_id,status,notes:note},{onConflict:'schedule_id,student_id'});
           if(ar.error) throw ar.error;
           await loadAttendance();
         }catch(e){alert(e.message||'Unable to save attendance.');btn.disabled=false;}
