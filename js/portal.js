@@ -185,47 +185,52 @@ async function profile(uid){
 
 async function guard(role){
 
-  const s =
-    await session();
-
+  const s = await session();
   if(!s) return;
 
-  const p =
-    await profile(s.user.id);
+  const requiredRole = String(role || '').trim().toLowerCase();
+  let p = null;
+  let memberships = [];
+  let lastError = null;
 
-  const actualRole =
-    String(
-      p?.role || ''
-    ).trim().toLowerCase();
+  // Retry brief Supabase/network/RLS propagation failures instead of
+  // redirecting a valid signed-in student back to login immediately.
+  for(let attempt = 0; attempt < 3; attempt++){
+    const [profileResult, membershipResult] = await Promise.all([
+      db.from('profiles').select('id,full_name,role').eq('id',s.user.id).maybeSingle(),
+      db.from('academy_members').select('academy_id,role,status')
+        .eq('user_id',s.user.id).eq('role',requiredRole).eq('status','active')
+    ]);
 
-  const requiredRole =
-    String(
-      role || ''
-    ).trim().toLowerCase();
+    p = profileResult.data || null;
+    memberships = membershipResult.data || [];
+    lastError = profileResult.error || membershipResult.error || null;
 
-  const membershipResult = await db
-    .from('academy_members')
-    .select('academy_id,role,status')
-    .eq('user_id',s.user.id)
-    .eq('role',requiredRole)
-    .eq('status','active');
+    if(!lastError && p && String(p.role || '').trim().toLowerCase() === requiredRole && memberships.length === 1) break;
+    if(attempt < 2) await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+  }
 
-  const memberships = membershipResult.data || [];
-
-  if(!p || actualRole !== requiredRole || membershipResult.error || memberships.length !== 1){
-
-    console.error('Portal tenant membership check failed:', {
-      requiredRole, actualRole, membershipError:membershipResult.error?.message,
-      membershipCount:memberships.length, page, userId:s.user.id
-    });
-
+  const actualRole = String(p?.role || '').trim().toLowerCase();
+  if(lastError){
+    console.error('Portal access check temporarily failed:', lastError);
     const warning = document.querySelector('[data-portal-message]') || document.querySelector('main');
-    if(warning && memberships.length>1) warning.insertAdjacentHTML('afterbegin','<p role="alert" style="padding:12px;background:#fff3cd;color:#664d03;border-radius:8px">This account is linked to more than one academy. Ask the platform administrator to configure the correct academy access.</p>');
-    if(memberships.length!==1 || membershipResult.error){
-      location.href = '../portal-login.html';
-      return;
+    if(warning){
+      warning.innerHTML = '<section role="alert" style="max-width:620px;margin:30px auto;padding:22px;border:1px solid #d7e5ed;border-radius:14px;background:#f7fbfd;color:#18354b"><h2>We could not verify your account yet</h2><p>Your account has not been logged out. Please check your internet connection and try again.</p><button type="button" onclick="location.reload()">Retry</button></section>';
     }
-    location.href = '../portal-login.html';
+    return;
+  }
+
+  if(!p || actualRole !== requiredRole || memberships.length !== 1){
+    console.error('Portal tenant membership check failed:', {
+      requiredRole, actualRole, membershipCount:memberships.length, page, userId:s.user.id
+    });
+    const warning = document.querySelector('[data-portal-message]') || document.querySelector('main');
+    if(warning){
+      const reason = memberships.length > 1
+        ? 'This account is linked to more than one academy. Please contact the academy administrator.'
+        : 'Your account is signed in, but its academy access is not ready. Please contact the academy administrator.';
+      warning.innerHTML = '<section role="alert" style="max-width:620px;margin:30px auto;padding:22px;border:1px solid #d7e5ed;border-radius:14px;background:#f7fbfd;color:#18354b"><h2>Account access needs attention</h2><p>' + reason + '</p><a href="../portal-login.html">Return to portal login</a></section>';
+    }
     return;
   }
 
